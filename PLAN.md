@@ -3,7 +3,6 @@
 Build the game in `DESIGN.md` through eight milestones.
 End each milestone with something to judge on a Samsung Galaxy S25.
 Serve each milestone from GitHub Pages, so each is public.
-Lines marked Assumed await a decision.
 
 Have a lawyer read the design now, since it is already public.
 Have the lawyer read the game before Release.
@@ -14,23 +13,23 @@ Have the lawyer read the game before Release.
    Handle the phone: multitouch, blocked browser gestures, and automatic pause.
    Show a build ID on screen to catch stale caches.
    Add the smoke test and continuous integration.
-   - Assumed: pass at 60 frames per second with 300 shots on screen.
+   - Pass at 60 frames per second with 300 shots on screen.
 2. **Fight.** Add auto-fire, the grass snake, the grasshopper, the damage bar, Pokiness, and alerts.
    Add replays. Settle feel here.
-   - Assumed: pass when Rhys calls the feel settled and a replay repeats exactly.
+   - Pass when Rhys calls the feel settled and a replay repeats exactly.
 3. **Level 1.** Drive the level from data. Add the opening sign, six stretches, the sibling boss, lives, the boss checkpoint, and restarts.
    Add the bots.
-   - Assumed: pass when the level runs about three minutes and the competent bot finishes it.
+   - Pass when the level runs about three minutes and the competent bot finishes it.
 4. **Art trial.** Finish the art for one stretch of level 1.
-   - Assumed: pass when the frame rate holds and shots stay easy to see.
+   - Pass when the frame rate holds and shots stay easy to see.
 5. **Level 2.** Add its data, enemies, boss, and fence sign.
-   - Assumed: pass on the same bar as level 1.
+   - Pass on the same bar as level 1.
 6. **Level 3.** Add its data, enemies, boss pair, and fence sign.
-   - Assumed: pass on the same bar as level 1.
+   - Pass on the same bar as level 1.
 7. **Mother.** Add her fight, her signs, the love meter, and the ending.
-   - Assumed: pass when the fight runs about one minute and the competent bot collects three hearts.
+   - Pass when the fight runs about one minute and the competent bot collects three hearts.
 8. **Release.** Finish the art and sound.
-   - Assumed: pass when the lawyer clears the game and it plays through on the S25.
+   - Pass when the lawyer clears the game and it plays through on the S25.
 
 Use placeholder shapes until the art trial, and produce no art before the lawyer reads the design.
 
@@ -65,7 +64,7 @@ Report level length, deaths by cause, and Pokiness use.
 
 The first three expose dominant strategies. The last proves that the game can be won.
 Run thousands of games when tuning balance.
-Assumed: run 100 on each pull request.
+Run 100 on each pull request.
 
 Bots find broken balance, not fun. Judge fun by hand.
 
@@ -83,7 +82,7 @@ Draw these:
 - The controls, damage bar, Pokiness meter, hearts, and love meter
 - The quilt and the empty bowl
 
-Assumed: make these sounds:
+Make these sounds:
 
 - Shots, hits, and kills
 - One alert for each sense
