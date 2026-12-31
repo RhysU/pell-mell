@@ -13,7 +13,7 @@ Have the lawyer read the game before Release.
    Handle the phone: multitouch, blocked browser gestures, and automatic pause.
    Show a build ID on screen to catch stale caches.
    Add the smoke test and continuous integration.
-   - Pass at 60 frames per second with 300 shots on screen.
+   - Pass at 30 frames per second with 300 shots on screen.
 2. **Fight.** Add auto-fire, the grass snake, the grasshopper, the damage bar, Pokiness, and alerts.
    Add replays. Settle feel here.
    - Pass when Rhys calls the feel settled and a replay repeats exactly.

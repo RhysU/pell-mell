@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14161c">
+  <title>Pell-mell</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <svg id="paw" viewBox="-12 -12 24 24" hidden>
+    <ellipse cy="4" rx="6" ry="5"/>
+    <circle cx="-8" cy="-2" r="2.5"/>
+    <circle cx="-3" cy="-7" r="2.5"/>
+    <circle cx="3" cy="-7" r="2.5"/>
+    <circle cx="8" cy="-2" r="2.5"/>
+  </svg>
+  <footer id="controls">
+    <div id="pad">
+      <div data-button="left"><svg viewBox="0 0 24 24"><path d="M18 4v16L5 12z"/></svg></div>
+      <div data-button="right"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg></div>
+      <div data-button="forward"><svg viewBox="0 0 24 24"><path d="M4 18h16L12 5z"/></svg></div>
+      <div data-button="poky">Poky</div>
+    </div>
+    <p id="status"><span id="build"></span> · <span id="rate">–</span> fps</p>
+  </footer>
+  <div id="curtain">Tap to start</div>
+</body>
+</html>
