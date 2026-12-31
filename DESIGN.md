@@ -45,8 +45,8 @@ Every level follows the path the puppies take each day:
 6. Up the hill
 
 Advance along the path by moving forward in any direction.
-Count the distance covered. Do not make the player navigate a course.
-Perhaps apply a slight penalty for spinning around.
+Let the puppy move while turning, but count only the distance covered without turning.
+Do not make the player navigate a course.
 
 Make each stretch look different.
 Change the enemies or their patterns where the look changes, after about twenty seconds of forward movement.
@@ -60,6 +60,7 @@ Fire straight ahead out of the puppy's body, like an old Gradius enemy.
 
 Make spinning around to bear on an enemy an important play element.
 Turn with left and right, so aiming means turning.
+Make turning take time. Puppies can't spin on a dime.
 Send enemies from behind as well as ahead.
 
 The Poky button spends Pokiness, a power that slows down everything except the puppy.
