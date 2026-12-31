@@ -21,6 +21,7 @@ import {
   PUFF_TIME,
   REST_TIME,
   RUN_SPEED,
+  SLOW_SCALE,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
   SNAKE_SHOT_GAP,
@@ -290,6 +291,6 @@ test('a shot dies of age, more slowly under Poky', () => {
   world.puppy.pokiness = MAX_POKINESS;
   hold(world, POKY, 0.1 + TICK);
   assert.equal(world.shots.length, 1);
-  hold(world, IDLE, 0.4);
+  hold(world, IDLE, 0.1 / SLOW_SCALE);
   assert.equal(world.shots.length, 0);
 });
