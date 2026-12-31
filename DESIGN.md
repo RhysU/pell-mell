@@ -187,7 +187,14 @@ He must shoot her shadow before she will dangle the heart.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to charge Pokiness, then slow her enough to reach it.
 
-Once he defeats her, the game ends with him still feeling sorry for himself.
+End in silence once the meter fills:
+
+1. Every shot vanishes.
+2. Her shadow slowly pulls back behind the fence without a word.
+3. One last sign goes up: DEAR ME.
+4. The puppy curls under his patchwork quilt beside an empty dessert bowl, still feeling sorry for himself.
+
+He got her love, and she still left.
 
 ## Artwork
 
