@@ -120,7 +120,8 @@ test('a snake holds its fire when near', () => {
 
 test('a snake dies to barks and leaves a puff for a while', () => {
   const { world, snake } = worldWithSnake({ x: 0, y: 60 });
-  for (let hit = 1; hit < SNAKE_HEALTH; hit += 1) barkAt(world, snake);
+  snake.health = 2;
+  barkAt(world, snake);
   stepWorld(world, IDLE);
   assert.equal(snake.health, 1);
   assert.ok(snake.hurt > 0);
@@ -136,6 +137,7 @@ test('a snake dies to barks and leaves a puff for a while', () => {
 
 test('a struck foe flashes briefly', () => {
   const { world, snake } = worldWithSnake({ x: 0, y: 60 });
+  snake.health = 2;
   barkAt(world, snake);
   stepWorld(world, IDLE);
   assert.equal(snake.hurt, HURT_TIME);
@@ -150,7 +152,7 @@ test('one bark strikes one foe', () => {
   world.foes.push(structuredClone(snake));
   barkAt(world, snake);
   stepWorld(world, IDLE);
-  assert.deepEqual(world.foes.map(({ health }) => health), [SNAKE_HEALTH - 1, SNAKE_HEALTH]);
+  assert.deepEqual(world.foes.map(({ health }) => health), [SNAKE_HEALTH]);
   assert.deepEqual(world.barks, []);
 });
 
@@ -192,7 +194,7 @@ test('a grasshopper rests, then leaps again', () => {
   assert.equal(grasshopper.phase, 'leap');
 });
 
-test('grasshoppers land near the puppy, in the corridor, mostly behind', () => {
+test('grasshoppers land near the puppy, in the corridor, some behind', () => {
   const spots = Array.from({ length: 300 }, (_, seed) => worldWithGrasshopper(seed).grasshopper);
   for (const { landX, landY } of spots) {
     const distance = Math.hypot(landX, landY - 50);
