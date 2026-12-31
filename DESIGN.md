@@ -226,7 +226,7 @@ Have a lawyer read the design before producing art, and the game before release.
 
 Build a no-install web game that loads straight from GitHub:
 
-- Host on GitHub Pages. Make the repository public when the game is done.
+- Host on GitHub Pages from the public repository.
 - Render a perspective view with WebGL and flat sprites. Keep a copy of three.js in the repository.
 - Use no build step. Serve plain HTML and JavaScript modules as committed.
 - Support current iPhone Safari and Android Chrome. Test on a Samsung Galaxy S25.

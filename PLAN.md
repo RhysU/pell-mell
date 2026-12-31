@@ -10,13 +10,12 @@ End each milestone with something to judge on a Samsung Galaxy S25.
 3. **Level 1.** Add the six stretches, the sibling boss, lives, and restarts.
 4. **Levels as data.** Add levels 2 and 3 with their enemies and bosses.
 5. **Mother.** Add her fight and the ending.
-6. **Release.** Add art and sound. Make the repository public.
+6. **Release.** Add art and sound.
 
 Use placeholder shapes until Release.
 Have a lawyer read the design before producing art, and the game before release.
 
-Serve the game from a local machine over Wi-Fi until the repository is public.
-GitHub Pages needs a paid plan while it is private.
+Serve each milestone from GitHub Pages.
 
 ## Foundations
 
