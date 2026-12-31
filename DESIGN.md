@@ -172,10 +172,20 @@ Show an empty meter of mother's love in the upper portion of the screen to sugge
 Fill it with each heart he collects.
 
 Run three phases of twenty seconds, with one heart in each.
+Recall a level in each phase, with one attack and one taunt:
+
+| Phase | Attack | Sign |
+| --- | --- | --- |
+| 1 | Snakes and grasshoppers flung in | NO DESSERT. |
+| 2 | Spiders and hop-toads, with blankets dropping like a bedtime order | STRAIGHT TO BED. |
+| 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY. |
+
+In the first phase, she dangles the heart, then yanks it away.
+Grow her shadow and make her taunts crueler with each phase.
+
 He must shoot her shadow before she will dangle the heart.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to charge Pokiness, then slow her enough to reach it.
-Make her taunts crueler with each phase.
 
 Once he defeats her, the game ends with him still feeling sorry for himself.
 
