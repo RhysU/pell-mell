@@ -9,7 +9,7 @@ Read the original story in a dark tone, with Mother vengeful and neglectful:
 
 - She loses a child nightly. She sends four to bed with the fifth still out and never asks where he is.
 - Nobody watches the fence. Five puppies tunnel into the wide, wide world, repeatedly.
-- She denies her puppies dinner for three straight days. It is waiting for them, yet she sends them straight to bed. They get no other meals.
+- She denies her puppies dinner two nights running. It is waiting for them, yet she sends them straight to bed. The third night, she relents with shortcake. The book mentions no other meals.
 - She keeps score on dessert, not safety. Her complaint is the holes, never the danger.
 - The signs escalate from a rule to a louder rule to collective hostage terms.
 - She lies in wait. The siblings sneak out to fill the hole and find her watching.
@@ -26,7 +26,7 @@ Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
 Give each level about two minutes of play and a one-minute boss fight.
-Give the fight with Mother one minute.
+Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
 
 | Level | Dessert | Enemies | End boss | Alert |
@@ -44,19 +44,21 @@ Every level follows the path the puppies take each day:
 5. Across the green grass
 6. Up the hill
 
-Advance along the path by moving forward in any direction.
-Let the puppy move while turning, but count only the distance covered without turning.
+Set one heading per level. Count only movement toward it as progress, whether or not the puppy is turning.
 Do not make the player navigate a course.
+Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
+Point back with a small paw at the screen edge when the prints leave view.
 
 Make each stretch look different.
-Change the enemies or their patterns where the look changes, after about twenty seconds of forward movement.
+Change the enemies or their patterns where the look changes, after about twenty seconds of movement toward the heading.
 
 ## Play
 
-Follow the Poky Little Puppy from behind with a low camera, almost like the World Map of FF7.
-Keep the controls very minimal: left, right, forward, Poky, and fire.
+Follow the Poky Little Puppy from behind, almost like the World Map of FF7.
+Raise the camera high enough to see shots coming.
+Keep the controls very minimal: left, right, forward, and Poky.
 Put the UI, except the meter of mother's love, at the bottom of the screen to avoid obscuring the action.
-Fire straight ahead out of the puppy's body, like an old Gradius enemy.
+Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
 
 Make spinning around to bear on an enemy an important play element.
 Turn with left and right, so aiming means turning.
@@ -65,12 +67,17 @@ Send enemies from behind as well as ahead.
 
 The Poky button spends Pokiness, a power that slows down everything except the puppy.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
+Charge it a second way, so that getting hit is not the only path to it.
+Perhaps reward forward progress with it.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
-Give the player three lives. Resume at the beginning of the level after losing one.
+Give the player three lives. Resume at the beginning of the level after losing one, or at the boss once reached.
+After the last life, restart the current level with three lives.
+Pause automatically when the player leaves the game.
 
 Alert the player to danger with an icon, like a ! above a head.
 Draw an eye, an ear, or a nose to match the level's sense. Point it toward the danger.
+Mark threats beyond the screen at its edge.
 The senses come from the story: "I see something!", "I hear something!", "I smell something!"
 Do not quote the lines.
 
@@ -80,6 +87,7 @@ Base the enemies on the creatures seen going up and down the hill.
 Give each creature one movement that forces a different response.
 
 The puppy bosses are the four siblings.
+Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
 They fight with weapons based on the level's dessert.
 
 ## Level 1
@@ -171,7 +179,9 @@ As the fight starts, the puppy realizes that he needs her love.
 Show an empty meter of mother's love in the upper portion of the screen to suggest capturing hearts.
 Fill it with each heart he collects.
 
-Run three phases of twenty seconds, with one heart in each.
+Run three phases of about twenty seconds, with one heart in each.
+End each phase when he collects its heart, not on the clock.
+Start the fight with Pokiness full.
 Recall a level in each phase, with one attack and one taunt:
 
 | Phase | Attack | Sign |
@@ -185,7 +195,7 @@ Grow her shadow and make her taunts crueler with each phase.
 
 He must shoot her shadow before she will dangle the heart.
 He must navigate her bullet hell to collect it.
-Often, he must take damage to charge Pokiness, then slow her enough to reach it.
+Often, he must take damage to recharge Pokiness, then slow her enough to reach it.
 
 End in silence once the meter fills:
 
@@ -199,7 +209,9 @@ He got her love, and she still left.
 ## Artwork
 
 Keep the artwork in the spirit of the original story and clearly recognizable.
-Make it edgy enough to be clearly parody, not infringement.
+Make it clearly parody, not infringement. Edginess alone does not suffice.
+Draw everything new. Use no publisher marks.
+Have a lawyer read the game before release.
 
 ## Technology
 
