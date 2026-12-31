@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { FOE_SHOT_LIFE, TICK_RATE, WALK_SHARE } from '../src/logic/config.js';
 import { launch, placeAt } from '../src/logic/geometry.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -7,6 +8,10 @@ export const LEFT = { ...IDLE, turn: -1 };
 export const RIGHT = { ...IDLE, turn: 1 };
 export const FORWARD = { ...IDLE, forward: WALK_SHARE };
 export const POKY = { ...IDLE, poky: true };
+
+export function assertClose(actual, expected) {
+  assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+}
 
 // Put off the first foe for longer than any test runs.
 export function quietWorld(options = {}) {

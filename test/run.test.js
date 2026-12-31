@@ -12,7 +12,7 @@ import {
   stepRun,
   unpackRun,
 } from '../src/logic/run.js';
-import { IDLE } from './helpers.js';
+import { addShot, IDLE, quietWorld } from './helpers.js';
 
 const TICKS = 60 * TICK_RATE;
 const HOLD = 20;
@@ -64,6 +64,30 @@ test('checks come each second and at the end, then recording stops', () => {
   stepRun(run, IDLE);
   assert.equal(run.inputs.length, tick);
   assert.equal(run.checks.length, Math.ceil(tick / TICK_RATE));
+});
+
+test('a check notices each part of play and ignores other fields', () => {
+  const digestAfter = (change) => {
+    const world = quietWorld();
+    addShot(world, { x: 1, y: 5 });
+    world.foes.push({ x: 2, y: 6 });
+    change(world);
+    return digest(world);
+  };
+  const same = digestAfter(() => {});
+  assert.equal(digestAfter((world) => { world.extra = 1; }), same);
+  const changes = [
+    ({ random }) => { random.state += 1; },
+    ({ puppy }) => { puppy.x += 0.5; },
+    ({ puppy }) => { puppy.y += 0.5; },
+    ({ puppy }) => { puppy.facing += 0.5; },
+    ({ puppy }) => { puppy.health -= 1; },
+    ({ puppy }) => { puppy.pokiness += 1; },
+    ({ foes }) => { foes[0].x += 0.5; },
+    ({ foes }) => { foes.pop(); },
+    ({ shots }) => { shots[0].y += 0.5; },
+  ];
+  for (const change of changes) assert.notEqual(digestAfter(change), same);
 });
 
 test('packing a run keeps its options, inputs, and checks', () => {
