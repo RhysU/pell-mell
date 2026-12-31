@@ -45,8 +45,8 @@ export const FOE_RANGE = 30;
 export const HURT_TIME = 0.12;
 export const PUFF_TIME = 0.35;
 
-export const SNAKE_HEALTH = 2;
-export const SNAKE_RADIUS = 0.45;
+export const SNAKE_HEALTH = 1;
+export const SNAKE_RADIUS = 0.38;
 export const SNAKE_SPEED = 2;
 export const SNAKE_TURN_SPEED = 1.6;
 export const SNAKE_WEAVE_ANGLE = 0.5;
@@ -55,15 +55,15 @@ export const SNAKE_NEAR_RANGE = 2.5;
 export const SNAKE_SHOT_GAP = 0.4;
 export const SNAKE_SHOT_SPEED = 3.5;
 
-export const GRASSHOPPER_HEALTH = 2;
-export const GRASSHOPPER_RADIUS = 0.6;
+export const GRASSHOPPER_HEALTH = 1;
+export const GRASSHOPPER_RADIUS = 0.45;
 export const GRASSHOPPER_REACH_HEIGHT = 1;
 export const LEAP_TIME = 1.6;
 export const LEAP_HEIGHT = 3;
 export const REST_TIME = 2;
 export const LAND_NEAR = 3.5;
 export const LAND_FAR = 6;
-export const LAND_BEHIND_CHANCE = 0.7;
+export const LAND_BEHIND_CHANCE = 0.5;
 export const BURST_COUNT = 12;
 export const BURST_SPEED = 3;
 

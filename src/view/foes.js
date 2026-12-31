@@ -4,12 +4,12 @@ import { createPool } from './pool.js';
 import { createShadow, layFlat, lerp, oval, shadowMaterial } from './shapes.js';
 
 const SNAKE = {
-  scale: 1.35, joints: 16, gap: 0.16, width: 0.46, sway: 0.24, swaySpeed: 9, swayPhase: 0.48, height: 0.12,
+  scale: 1.05, joints: 16, gap: 0.16, width: 0.46, sway: 0.24, swaySpeed: 9, swayPhase: 0.48, height: 0.12,
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
-const HOPPER = { tilt: 0.9, lift: 0.6 };
-const HOPPER_SIZES = { leap: { width: 2.6, height: 2.6 }, rest: { width: 2.15, height: 1.11 } };
-const LANDING_SIZE = 2.4;
+const HOPPER = { tilt: 0.9, lift: 0.4 };
+const HOPPER_SIZES = { leap: { width: 1.7, height: 1.7 }, rest: { width: 1.4, height: 0.72 } };
+const LANDING_SIZE = 1.8;
 const LANDING_HEIGHT = 0.03;
 const WARNING = 0xd4141c;
 
@@ -96,7 +96,7 @@ const poseHopper = ({ body, shadow, zone, fill }, looks, foe, alpha, cameraFacin
   body.geometry = looks[foe.phase].geometry;
   wear(body, looks[foe.phase].skin, foe);
   shadow.position.set(x, shadow.position.y, -y);
-  shadow.scale.setScalar(1.2 / (1 + height * 0.2));
+  shadow.scale.setScalar(0.8 / (1 + height * 0.2));
   zone.visible = fill.visible = foe.phase === 'leap';
   zone.position.set(foe.landX, LANDING_HEIGHT, -foe.landY);
   fill.position.copy(zone.position);

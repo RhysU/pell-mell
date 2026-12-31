@@ -114,6 +114,7 @@ Do not quote the lines.
 
 Base the enemies on the creatures seen going up and down the hill.
 Give each creature one movement that forces a different response.
+Draw them smaller than the puppy, though larger than life so they read on a phone.
 Keep them slow, since the puppy is poky. Let their shots expire within seconds.
 
 The puppy bosses are the four siblings.
@@ -121,6 +122,8 @@ Their motive is nosiness. Each asks "What in the world are you doing?" and pounc
 They fight with weapons based on the level's dessert.
 
 ## Level 1
+
+One bark fells any foe here but the boss.
 
 The grass snake teaches aiming.
 It slithers in low and weaving, trailing a wavy stream of shots.
