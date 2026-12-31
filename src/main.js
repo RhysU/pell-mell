@@ -1,4 +1,3 @@
-import { BUILD } from './build.js';
 import { createInput } from './input.js';
 import { createRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
@@ -93,6 +92,5 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) pause();
 });
 
-element('build').textContent = BUILD;
 resize();
 window.pellMell = { run, view };

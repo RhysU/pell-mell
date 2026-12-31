@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
-import { buildId, stampFile } from './build-id.js';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pageFile, stampPage } from './page.js';
 
-writeFileSync(stampFile, `export const BUILD = '${buildId()}';\n`);
+writeFileSync(pageFile, stampPage(readFileSync(pageFile, 'utf8')));

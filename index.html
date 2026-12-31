@@ -6,11 +6,31 @@
   <meta name="theme-color" content="#14161c">
   <title>Pell-mell</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=0ad717e">
   <script type="importmap">
-    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+{
+  "imports": {
+    "three": "./vendor/three/three.module.min.js?v=0ad717e",
+    "./src/input.js": "./src/input.js?v=0ad717e",
+    "./src/logic/config.js": "./src/logic/config.js?v=0ad717e",
+    "./src/logic/random.js": "./src/logic/random.js?v=0ad717e",
+    "./src/logic/run.js": "./src/logic/run.js?v=0ad717e",
+    "./src/logic/trail.js": "./src/logic/trail.js?v=0ad717e",
+    "./src/logic/world.js": "./src/logic/world.js?v=0ad717e",
+    "./src/loop.js": "./src/loop.js?v=0ad717e",
+    "./src/main.js": "./src/main.js?v=0ad717e",
+    "./src/view/ground.js": "./src/view/ground.js?v=0ad717e",
+    "./src/view/prints.js": "./src/view/prints.js?v=0ad717e",
+    "./src/view/puppy.js": "./src/view/puppy.js?v=0ad717e",
+    "./src/view/shapes.js": "./src/view/shapes.js?v=0ad717e",
+    "./src/view/shots.js": "./src/view/shots.js?v=0ad717e",
+    "./src/view/view.js": "./src/view/view.js?v=0ad717e",
+    "./vendor/three/three.core.min.js": "./vendor/three/three.core.min.js?v=0ad717e",
+    "./vendor/three/three.module.min.js": "./vendor/three/three.module.min.js?v=0ad717e"
+  }
+}
   </script>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=0ad717e"></script>
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -28,7 +48,7 @@
       <div data-button="right"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg></div>
       <div data-button="poky">Poky</div>
     </div>
-    <p id="status"><span id="build"></span> · <span id="rate">–</span> fps</p>
+    <p id="status"><span id="build">0ad717e</span> · <span id="rate">–</span> fps</p>
   </footer>
   <div id="curtain">Tap to start</div>
 </body>
