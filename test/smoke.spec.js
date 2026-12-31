@@ -134,11 +134,11 @@ test('a farther slide turns faster, and sliding back turns the other way', async
   );
   await fingers.pressAt(1, 60, 660);
   await settled(0);
-  await fingers.slide(1, 34, 0);
+  await fingers.slide(1, 40, 0);
   await settled(0.5);
   await fingers.slide(1, 100, 0);
   await settled(1);
-  await fingers.slide(1, -120, 0);
+  await fingers.slide(1, -140, 0);
   await settled(-1);
   await fingers.lift();
   await settled(0);
