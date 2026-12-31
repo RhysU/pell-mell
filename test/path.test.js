@@ -25,6 +25,7 @@ test('the path tapers into a narrow stretch and back out', () => {
   assert.equal(halfWidthAt(LEVEL, start - 1), halfWidth + 1);
   assert.equal(halfWidthAt(LEVEL, start + length + 1), halfWidth + 1);
   assert.equal(halfWidthAt(LEVEL, start - 20), HALF_WIDTH);
+  assert.equal(halfWidthAt(LEVEL, -20), HALF_WIDTH);
 });
 
 test('the arena bounds both ways', () => {

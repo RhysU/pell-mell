@@ -76,7 +76,7 @@ function play(world, bot) {
     const before = new Map([puppy, ...foes, ...shots].map((mover) => [mover, { ...mover }]));
     stepWorld(world, bot(world));
     if (lull > 0) continue;
-    checkMoves(world, before);
+    if (world.lull === 0) checkMoves(world, before);
     checkPuppy(world, before.get(puppy));
     checkFoes(world, foes.length);
   }

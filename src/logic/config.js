@@ -79,9 +79,10 @@ export const GRASSHOPPER_DISTANCE = 14;
 export const PATIENCE = 4;
 export const DAWDLE_TIME = 4;
 export const MAX_HASTE = 9;
-export const IDLE_PER_STEP = 0.5;
+export const IDLE_PER_STEP = 2;
+export const MAX_IDLE = PATIENCE + DAWDLE_TIME * (MAX_HASTE - 1);
 
-export const SIBLING_HEALTH = 80;
+export const SIBLING_HEALTH = 70;
 export const SIBLING_RADIUS = 0.8;
 export const SIBLING_REACH_HEIGHT = 1.2;
 export const PROWL_SPEED = 3;

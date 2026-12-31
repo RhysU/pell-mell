@@ -12,8 +12,9 @@ export function stretchAt({ stretches }, y) {
   return stretches.findLast(({ start }) => start <= y) ?? stretches[0];
 }
 
-// Taper into a narrow stretch, a step in for each step along.
-export function halfWidthAt({ stretches }, y) {
+// Taper into a narrow stretch, a step in for each step along. Keep the first width behind the start.
+export function halfWidthAt({ stretches }, spotY) {
+  const y = Math.max(0, spotY);
   const goal = goalOf({ stretches });
   let narrowest = y > goal ? ARENA_HALF_WIDTH : Infinity;
   for (const { start, length, halfWidth } of stretches) {

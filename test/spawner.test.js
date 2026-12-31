@@ -71,11 +71,12 @@ test('dawdling brings more foes, sooner, and from behind', () => {
   assert.ok(met.some((foe) => foe.y < y));
 });
 
-test('walking wins back the time he stalled', () => {
+test('walking soon wins back the time he stalled', () => {
   const world = quietWorld();
   hold(world, IDLE, 3);
   assert.ok(Math.abs(world.idle - 3) < 1e-9);
-  hold(world, FORWARD, 5);
+  hold(world, IDLE, 100);
+  hold(world, FORWARD, 6);
   assert.equal(world.idle, 0);
 });
 

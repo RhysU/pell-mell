@@ -37,8 +37,8 @@ const journeyOf = ({ level, progress, atBoss, foes }) => {
 };
 
 const bannerOf = ({ lull, won, lives, puppy }) => {
-  if (puppy.blanketed) return 'Spin!';
-  if (lull <= 0 || won) return '';
+  if (won) return '';
+  if (lull <= 0) return puppy.blanketed ? 'Spin!' : '';
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
@@ -72,8 +72,8 @@ export const createHud = () => {
   };
 
   // Let the blanket slip as he spins.
-  const showBlanket = ({ blanketed, spun }) => {
-    blanket.toggleAttribute('hidden', !blanketed);
+  const showBlanket = ({ lull, puppy: { blanketed, spun } }) => {
+    blanket.toggleAttribute('hidden', !blanketed || lull > 0);
     const share = spun / (2 * Math.PI);
     blanket.style.transform = `translateY(${Math.abs(share) * 70}%) rotate(${share * 30}deg)`;
   };
@@ -107,7 +107,7 @@ export const createHud = () => {
     letters.forEach((letter, index) => letter.classList.toggle('lit', index < lettersOf(puppy)));
     pokiness.parentElement.classList.toggle('full', puppy.pokiness >= MAX_POKINESS);
     showJourney(world);
-    showBlanket(puppy);
+    showBlanket(world);
     banner.textContent = bannerOf(world);
     [...kerchiefs.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);

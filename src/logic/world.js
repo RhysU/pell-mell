@@ -2,6 +2,7 @@ import { stepBarks } from './barks.js';
 import { dryPatches, stepBerries } from './berries.js';
 import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, SLOW_SCALE, TICK } from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
+import { rememberPlace } from './geometry.js';
 import { LEVELS } from './levels.js';
 import { goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
@@ -24,7 +25,7 @@ export function createWorld({ seed, god = false, level = 1, boss = false }) {
     god,
     puffs: [],
   };
-  resume(world, 0);
+  resume(world);
   return world;
 }
 
@@ -60,12 +61,21 @@ function settle(world) {
 
 function fall(world) {
   world.lives -= 1;
-  world.lull = LULL_TIME;
+  hush(world);
 }
 
 function win(world) {
   world.won = true;
+  hush(world);
+}
+
+// Stop each mover where it is, or the view keeps drawing its last step.
+function hush(world) {
+  const { puppy, foes, shots, barks, berries } = world;
   world.lull = LULL_TIME;
+  puppy.lastFacing = puppy.facing;
+  for (const mover of [puppy, ...foes, ...shots, ...barks, ...berries]) rememberPlace(mover);
+  for (const leaper of [...foes, ...berries]) leaper.lastHeight = leaper.height;
 }
 
 // Hold still after a fall or a win, then move on.
@@ -74,13 +84,13 @@ function rest(world) {
   world.lull -= TICK;
   if (world.lull > 0) return;
   if (world.won || world.lives === 0) world.over = true;
-  else resume(world, world.puppy.pokiness);
+  else resume(world, world.puppy);
 }
 
 // Start at the boss once he has reached it.
-function resume(world, pokiness) {
+function resume(world, { pokiness = 0, tapped = false } = {}) {
   const y = world.atBoss ? goalOf(world.level) : 0;
-  Object.assign(world, { puppy: { ...createPuppy(y), pokiness }, progress: y, idle: 0 });
+  Object.assign(world, { puppy: { ...createPuppy(y), pokiness, tapped }, progress: y, idle: 0 });
   clearField(world);
   if (world.atBoss) meetBoss(world);
 }

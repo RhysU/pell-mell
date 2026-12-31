@@ -48,6 +48,26 @@ test('a fall costs a life, pauses, and starts the level over', () => {
   assert.deepEqual([world.foes, world.shots], [[], []]);
 });
 
+test('everything holds still after a fall', () => {
+  const world = createWorld({ seed: 1, boss: true });
+  hold(world, { ...FORWARD, turn: 1 }, 5);
+  assert.ok(world.foes.length > 0);
+  fell(world);
+  const { puppy, foes, shots, barks, berries } = world;
+  assert.equal(puppy.lastFacing, puppy.facing);
+  for (const { x, y, lastX, lastY, height, lastHeight } of [puppy, ...foes, ...shots, ...barks, ...berries]) {
+    assert.deepEqual([lastX, lastY, lastHeight], [x, y, height]);
+  }
+});
+
+test('a thumb held on Poky through a fall spends nothing', () => {
+  const world = quietWorld();
+  fell(world);
+  world.puppy.tapped = true;
+  hold(world, { ...IDLE, poky: true }, LULL);
+  assert.equal(world.slow, false);
+});
+
 test('the last fall ends the run', () => {
   const world = quietWorld();
   for (let life = 0; life < LIVES; life += 1) {
@@ -134,6 +154,15 @@ function skidFrom(hindrance = {}) {
 
 test('a slick carries him the old way, whichever way he turns', () => {
   assert.ok(skidFrom() > 0.9 * RUN_SPEED * TICK);
+});
+
+test('a slick lets a standing puppy set off the way he faces', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: 0, y: 50 });
+  world.patches.push({ x: 0, y: 50, age: 0 });
+  world.puppy.facing = Math.PI;
+  hold(world, FORWARD, 0.2);
+  assert.ok(world.puppy.y < 50);
 });
 
 test('one hindrance at a time', () => {

@@ -8,6 +8,7 @@ import {
   LETTER_POKINESS,
   LETTER_TIME,
   MAX_HEALTH,
+  MAX_IDLE,
   MAX_POKINESS,
   PROGRESS_CHARGE,
   PUSH_BRAKING,
@@ -94,9 +95,9 @@ function walk(world, { forward }) {
   const target = forward * RUN_SPEED * (puppy.cream > 0 ? CREAM_SHARE : 1);
   const slipping = isSlipping(world);
   const grip = slipping ? SLICK_GRIP : 1;
-  puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * grip * TICK);
-  if (slipping) skid(puppy);
+  if (slipping && puppy.speed > 0) skid(puppy);
   else puppy.course = puppy.facing;
+  puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * grip * TICK);
   const distance = puppy.speed * TICK;
   move(world, sin(puppy.course) * distance, cos(puppy.course) * distance);
 }
@@ -155,6 +156,6 @@ function advanceProgress(world) {
   const { puppy } = world;
   const gained = Math.max(0, puppy.y - world.progress);
   world.progress = Math.max(world.progress, puppy.y);
-  world.idle = Math.max(0, world.idle + TICK - gained * IDLE_PER_STEP);
+  world.idle = clamp(world.idle + TICK - gained * IDLE_PER_STEP, 0, MAX_IDLE);
   chargePokiness(puppy, gained * PROGRESS_CHARGE);
 }

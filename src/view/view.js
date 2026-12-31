@@ -1,5 +1,5 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
-import { turnBetween } from '../logic/geometry.js';
+import { distanceBetween, turnBetween } from '../logic/geometry.js';
 import { createBerries } from './berries.js';
 import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
@@ -129,6 +129,7 @@ export const createView = (canvas, art, level) => {
 
   const threats = () => world.foes
     .filter(({ x, y, height = 0, hidden }) => !hidden && !isInView(x, height, y))
+    .sort((a, b) => distanceBetween(a, pose) - distanceBetween(b, pose))
     .map(({ x, y }) => ({ angle: angleTo(x, y) }));
 
   const notice = () => {
