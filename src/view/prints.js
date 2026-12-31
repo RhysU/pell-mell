@@ -6,7 +6,7 @@ import { layFlat, oval, stack } from './shapes.js';
 const RANGE = 64;
 const REFRESH = 8;
 const CAPACITY = 1024;
-const COLOR = 0x8f9a55;
+const COLOR = 0x82a05f;
 
 const createPaw = () => layFlat(stack([
   oval(0, -0.09, 0.315, 0.255, COLOR),

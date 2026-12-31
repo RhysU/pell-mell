@@ -2,7 +2,7 @@ import { MAX_HEALTH, MAX_POKINESS } from './logic/config.js';
 
 const EDGE_MARGIN = 28;
 const EDGE_EYES = 4;
-const PUPIL_REACH = { x: 5, y: 2.5 };
+const PUPIL_REACH = { x: 4, y: 2 };
 
 const element = (id) => document.getElementById(id);
 

@@ -2,6 +2,7 @@ import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
+import { loadArt } from './view/art.js';
 import { createView } from './view/view.js';
 
 const MASHING_TIME = 600;
@@ -25,7 +26,7 @@ let run = createRun({
 });
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
-const view = createView(canvas);
+const view = createView(canvas, await loadArt());
 const hud = createHud();
 const input = createInput(element('controls'));
 
@@ -130,6 +131,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
+message.textContent = 'Tap to start';
 window.pellMell = {
   get run() { return run; },
   view,

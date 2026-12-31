@@ -32,7 +32,7 @@ Have the lawyer read the game before Release.
 8. **Release.** Finish the art and sound.
    - Pass when the lawyer clears the game and it plays through on the S25.
 
-Use placeholder shapes until the art trial, and produce no art before the lawyer reads the design.
+Draw the art for each milestone as it is built. Keep the sprites in `art/`.
 
 ## Reproducible Logic
 
