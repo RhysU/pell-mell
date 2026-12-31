@@ -46,6 +46,7 @@ Every level follows the path the puppies take each day:
 
 Advance along the path by moving forward in any direction.
 Count the distance covered. Do not make the player navigate a course.
+Perhaps apply a slight penalty for spinning around.
 
 Make each stretch look different.
 Change the enemies or their patterns where the look changes, after about twenty seconds of forward movement.
