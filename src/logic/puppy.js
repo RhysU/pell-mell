@@ -88,9 +88,8 @@ function slide(puppy) {
   if (speed === 0) return;
   move(puppy, puppy.pushX * TICK, puppy.pushY * TICK);
   const kept = Math.max(0, speed - PUSH_BRAKING * TICK) / speed;
-  // Add zero to clear a negative zero, which JSON loses.
-  puppy.pushX = puppy.pushX * kept + 0;
-  puppy.pushY = puppy.pushY * kept + 0;
+  puppy.pushX *= kept;
+  puppy.pushY *= kept;
 }
 
 function move(puppy, dx, dy) {

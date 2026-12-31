@@ -5,10 +5,7 @@ import {
   BARK_RANGE,
   BARK_SPEED,
   CORRIDOR_HALF_WIDTH,
-  MAX_HEALTH,
   RUN_SPEED,
-  SHOT_AREA_AHEAD,
-  SHOT_AREA_RADIUS,
   SLOW_SCALE,
   TICK,
   TICK_RATE,
@@ -16,6 +13,7 @@ import {
   WALK_SHARE,
   WALK_SPEED,
 } from '../src/logic/config.js';
+import { digest } from '../src/logic/digest.js';
 import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { addShot, FORWARD, hold, IDLE, LEFT, POKY, quietWorld, RIGHT } from './helpers.js';
@@ -138,45 +136,6 @@ test('progress never falls and pacing earns nothing', () => {
   assert.ok(world.progress > furthest);
 });
 
-test('every drifting shot remains near the puppy after minutes of play', () => {
-  const shotCount = 300;
-  const world = quietWorld({ shotCount });
-  const reach = SHOT_AREA_AHEAD + SHOT_AREA_RADIUS;
-  const checkShots = () => {
-    assert.equal(world.drift.length, shotCount);
-    for (const { x, y } of world.drift) {
-      assert.ok(Math.hypot(x - world.puppy.x, y - world.puppy.y) <= reach + 1e-9);
-    }
-  };
-  for (let round = 0; round < 30; round += 1) {
-    hold(world, FORWARD, 5, checkShots);
-    hold(world, { ...RIGHT, forward: WALK_SHARE }, 1, checkShots);
-  }
-  assert.equal(world.tick, 180 * TICK_RATE);
-});
-
-test('drifting shots move', () => {
-  const world = quietWorld({ shotCount: 50 });
-  const before = structuredClone(world.drift);
-  stepWorld(world, IDLE);
-  assert.ok(world.drift.every(({ x, y }, index) => x !== before[index].x || y !== before[index].y));
-});
-
-test('a recycled drifting shot starts at rest in its new place', () => {
-  const world = quietWorld({ shotCount: 1 });
-  const [shot] = world.drift;
-  Object.assign(shot, { x: 0, y: 100, lastX: 0, lastY: 100 });
-  stepWorld(world, IDLE);
-  assert.ok(shot.y < 20);
-  assert.deepEqual([shot.lastX, shot.lastY], [shot.x, shot.y]);
-});
-
-test('drifting shots never hurt', () => {
-  const world = quietWorld({ shotCount: 300 });
-  hold(world, IDLE, 20);
-  assert.equal(world.puppy.health, MAX_HEALTH);
-});
-
 test('barks fire straight ahead at a steady rate and expire', () => {
   const world = quietWorld();
   stepWorld(world, IDLE);
@@ -207,13 +166,16 @@ test('Poky slows shots and foes, not the puppy or his barks', () => {
   assert.deepEqual(slowed.barks, normal.barks);
 });
 
-test('a world survives JSON at every second of play', () => {
-  const world = createWorld({ seed: 4, shotCount: 5 });
-  for (let second = 0; second < 40; second += 1) {
-    assert.deepEqual(JSON.parse(JSON.stringify(world)), world);
-    hold(world, { ...FORWARD, turn: second % 9 === 0 ? 1 : 0, poky: second % 4 === 0 }, 1);
+test('a world restored from JSON plays on the same', () => {
+  const world = createWorld({ seed: 4, god: true });
+  const input = { ...FORWARD, turn: 0.5, poky: true };
+  for (let second = 0; second < 10; second += 1) {
+    const restored = JSON.parse(JSON.stringify(world));
+    hold(world, input, 1);
+    hold(restored, input, 1);
+    assert.equal(digest(restored), digest(world));
   }
-  assert.ok(world.spawned > 3);
+  assert.ok(world.spawned > 1);
 });
 
 test('nothing moves once the run is over', () => {

@@ -7,7 +7,6 @@ import {
   createRun,
   inputAt,
   packRun,
-  replay,
   rerun,
   stepRun,
   unpackRun,
@@ -35,20 +34,12 @@ function recordRun(options) {
 }
 
 test('a replay matches every check and the final world', () => {
-  const run = recordRun({ seed: 5, shotCount: 100 });
+  const run = recordRun({ seed: 5 });
   const { options, inputs, checks } = unpackRun(packRun(run));
   const again = rerun(options, inputs);
   assert.ok(checks.length > 10);
   assert.deepEqual(again.checks, checks);
   assert.deepEqual(again.world, run.world);
-});
-
-test('a replay shows each tick', () => {
-  const run = recordRun({ seed: 5 });
-  const ticks = [];
-  const world = replay(run.options, run.inputs, ({ tick }) => ticks.push(tick));
-  assert.deepEqual(ticks, run.inputs.map((_, index) => index + 1));
-  assert.deepEqual(world, run.world);
 });
 
 test('different seeds play out differently', () => {
@@ -91,7 +82,7 @@ test('a check notices each part of play and ignores other fields', () => {
 });
 
 test('packing a run keeps its options, inputs, and checks', () => {
-  const { options, inputs, checks } = recordRun({ seed: 3, shotCount: 2 });
+  const { options, inputs, checks } = recordRun({ seed: 3 });
   const text = packRun({ options, inputs, checks });
   assert.deepEqual(unpackRun(text), { options, inputs, checks });
   assert.deepEqual(JSON.parse(packRun({ options, checks, inputs: [0, 0, 5, 0] })).inputs, [[0, 2], [5, 1], [0, 1]]);

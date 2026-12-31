@@ -38,7 +38,7 @@ const createSnakes = (art) => {
     for (const mesh of object.children) mesh.frustumCulled = false;
     return { object, head, body };
   });
-  return { ...pool, skins };
+  return { ...pool, pose: (figure, foe, alpha) => poseSnake(figure, skins, foe, alpha) };
 };
 
 // Sway each row of the ribbon in turn, less toward the head.
@@ -64,7 +64,7 @@ const poseSnake = ({ object, head, body }, skins, foe, alpha) => {
 const createHoppers = (art) => {
   const looks = Object.fromEntries(Object.entries(HOPPER_SIZES).map(([phase, { width, height }]) =>
     [phase, { geometry: new PlaneGeometry(width, height), skin: createSkin(art[`hopper-${phase}`]) }]));
-  const discGeometry = layFlat(oval(0, 0, 1, 1, 0).geometry);
+  const discGeometry = layFlat(oval(0, 0, 1, 1));
   const zoneMaterial = new MeshBasicMaterial({
     color: WARNING, transparent: true, opacity: 0.4, depthWrite: false,
   });
@@ -82,7 +82,8 @@ const createHoppers = (art) => {
     zone.scale.setScalar(LANDING_SIZE);
     return { object, body, shadow, zone, fill };
   });
-  return { ...pool, looks };
+  const pose = (figure, foe, alpha, cameraFacing) => poseHopper(figure, looks, foe, alpha, cameraFacing);
+  return { ...pool, pose };
 };
 
 const poseHopper = ({ body, shadow, zone, fill }, looks, foe, alpha, cameraFacing) => {
@@ -107,15 +108,13 @@ const leapShare = ({ fromX, fromY, landX, landY }, x, y) =>
   Math.hypot(x - fromX, y - fromY) / Math.hypot(landX - fromX, landY - fromY);
 
 export const createFoes = (art) => {
-  const snakes = createSnakes(art);
-  const hoppers = createHoppers(art);
-  const object = new Group().add(snakes.object, hoppers.object);
+  const flocks = { snake: createSnakes(art), grasshopper: createHoppers(art) };
+  const object = new Group().add(...Object.values(flocks).map((flock) => flock.object));
 
   const place = (foes, alpha, cameraFacing) => {
-    snakes.show(foes.filter(({ kind }) => kind === 'snake'), (figure, foe) =>
-      poseSnake(figure, snakes.skins, foe, alpha));
-    hoppers.show(foes.filter(({ kind }) => kind === 'grasshopper'), (figure, foe) =>
-      poseHopper(figure, hoppers.looks, foe, alpha, cameraFacing));
+    for (const [name, { show, pose }] of Object.entries(flocks)) {
+      show(foes.filter(({ kind }) => kind === name), (figure, foe) => pose(figure, foe, alpha, cameraFacing));
+    }
   };
 
   return { object, place };

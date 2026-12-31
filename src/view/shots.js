@@ -1,10 +1,9 @@
 import { DynamicDrawUsage, Group, InstancedMesh, PlaneGeometry } from 'three';
 import { cutout } from './art.js';
-import { layFlat, lerp, oval, shadowMaterial } from './shapes.js';
+import { layFlat, lerp, oval, SHADOW_HEIGHT, shadowMaterial } from './shapes.js';
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
-const SHADOW_HEIGHT = 0.02;
 const SIZES = { shot: 0.49, bark: 0.44 };
 
 const createLayer = (geometry, material, capacity) => {
@@ -37,7 +36,7 @@ const publish = (mesh, count) => {
 
 const createSwarm = (texture, size, shadowSize) => {
   const group = new Group();
-  const shadowGeometry = layFlat(oval(0, 0, shadowSize, shadowSize, 0).geometry);
+  const shadowGeometry = layFlat(oval(0, 0, shadowSize, shadowSize));
   const orbGeometry = new PlaneGeometry(size, size);
   const orbMaterial = cutout(texture);
   const upright = group.matrixWorld.elements;
@@ -56,22 +55,21 @@ const createSwarm = (texture, size, shadowSize) => {
     group.add(shadows, orbs);
   };
 
-  const fill = (shots, start, alpha) => {
+  const fill = (shots, alpha) => {
     for (let i = 0; i < shots.length; i++) {
       const shot = shots[i];
       const x = lerp(shot.lastX, shot.x, alpha);
       const y = lerp(shot.lastY, shot.y, alpha);
-      setPlace(orbs, start + i, x, HEIGHT, y);
-      setPlace(shadows, start + i, x, SHADOW_HEIGHT, y);
+      setPlace(orbs, i, x, HEIGHT, y);
+      setPlace(shadows, i, x, SHADOW_HEIGHT, y);
     }
   };
 
-  const place = (shots, others, alpha, camera) => {
-    const count = shots.length + others.length;
+  const place = (shots, alpha, camera) => {
+    const count = shots.length;
     if (count > capacity) grow(count);
     setAxes(orbs, camera.matrixWorld.elements, count);
-    fill(shots, 0, alpha);
-    fill(others, shots.length, alpha);
+    fill(shots, alpha);
     publish(orbs, count);
     publish(shadows, count);
   };
@@ -80,17 +78,15 @@ const createSwarm = (texture, size, shadowSize) => {
   return { object: group, place };
 };
 
-const NONE = [];
-
 export const createShots = ({ shot, bark }) => {
   const group = new Group();
   const orbs = createSwarm(shot, SIZES.shot, 0.32);
   const barks = createSwarm(bark, SIZES.bark, 0.22);
   group.add(orbs.object, barks.object);
 
-  const place = (world, alpha, camera) => {
-    orbs.place(world.shots, world.drift, alpha, camera);
-    barks.place(world.barks, NONE, alpha, camera);
+  const place = ({ shots, barks: fired }, drift, alpha, camera) => {
+    orbs.place([...shots, ...drift], alpha, camera);
+    barks.place(fired, alpha, camera);
   };
 
   return { object: group, place };

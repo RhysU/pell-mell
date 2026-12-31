@@ -1,18 +1,18 @@
 import { InstancedMesh, Object3D } from 'three';
 import { pawPrintsNear } from '../logic/trail.js';
 import { groundMaterial } from './ground.js';
-import { layFlat, oval, stack } from './shapes.js';
+import { layFlat, merge, oval } from './shapes.js';
 
 const RANGE = 64;
 const REFRESH = 8;
 const CAPACITY = 1024;
 const COLOR = 0x82a05f;
 
-const createPaw = () => layFlat(stack([
-  oval(0, -0.09, 0.315, 0.255, COLOR),
-  oval(-0.165, 0.09, 0.105, 0.18, COLOR),
-  oval(0, 0.18, 0.112, 0.21, COLOR),
-  oval(0.165, 0.09, 0.105, 0.18, COLOR),
+const createPaw = () => layFlat(merge([
+  oval(0, -0.09, 0.315, 0.255),
+  oval(-0.165, 0.09, 0.105, 0.18),
+  oval(0, 0.18, 0.112, 0.21),
+  oval(0.165, 0.09, 0.105, 0.18),
 ]));
 
 export const createPrints = () => {

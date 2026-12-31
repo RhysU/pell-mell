@@ -1,3 +1,4 @@
+import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
@@ -21,11 +22,11 @@ const rate = element('rate');
 const query = new URLSearchParams(location.search);
 let run = createRun({
   seed: Number(query.get('seed') ?? 1),
-  shotCount: Number(query.get('shots') ?? 0),
   god: query.has('god'),
 });
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
+const drift = createDrift(Number(query.get('shots') ?? 0), run.world.puppy);
 const view = createView(canvas, await loadArt());
 const hud = createHud();
 const input = createInput(element('controls'));
@@ -61,10 +62,11 @@ const finish = () => {
 
 const step = () => {
   stepRun(run, isReplay() ? inputAt(recording, run.world.tick) : input.held);
+  stepDrift(drift, run.world.puppy);
   if (isDone()) finish();
 };
 const draw = (alpha) => {
-  view.draw(run.world, alpha);
+  view.draw(run.world, alpha, drift.shots);
   hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
 const showRate = (framesPerSecond) => {
