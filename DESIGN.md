@@ -131,8 +131,8 @@ It slithers in low and weaving, trailing a wavy stream of shots.
 It is thin and hard to hit, so the player lines up and times each shot.
 
 The grasshopper teaches spinning and dodging.
-It leaps in from any side, often from behind, and bursts a ring of shots on landing.
-Its shadow warns where.
+It leaps in from any side, often from behind. Its shadow warns where.
+It pauses on landing, then bursts a ring of shots. Aim at the shadow to stop it.
 
 Change the pattern at each stretch of the path:
 
