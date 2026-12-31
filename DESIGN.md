@@ -2,8 +2,7 @@
 
 Pell-mell is an edgy bullet hell parody of The Poky Little Puppy.
 Play it on a phone held portrait.
-Every section but the last two records a decision.
-Proposals and Open Questions await one.
+Every section but Proposals records decisions.
 
 ## Premise
 
@@ -27,6 +26,7 @@ Open on the final sign from the book:
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Give each level about two minutes of play and a one-minute boss fight.
+Give the fight with Mother two minutes.
 End each level on its dessert.
 
 | Level | Dessert | Enemies | End boss | Alert |
@@ -50,9 +50,13 @@ Follow the Poky Little Puppy from behind with a low camera, almost like the Worl
 Keep the controls very minimal: left, right, forward, Poky, and fire.
 Put the UI at the bottom of the screen to avoid obscuring the action.
 Make spinning around to bear on an enemy an important play element.
+Fire shots out of the puppy's body, like an old Gradius enemy.
 
 The Poky button spends Pokiness, a power that slows down time.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
+
+Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
+Give the player three lives. Resume at the beginning of the level after losing one.
 
 Alert the player to danger with a notification, like a ! above a head.
 Base each alert on the sense the puppy uses in the story: "I see something!", "I hear something!", "I smell something!"
@@ -67,6 +71,12 @@ They push the Poky Little Puppy around, use blankets, and so on.
 
 Mother is the final boss.
 Her weapon is love.
+As the fight starts, the puppy realizes that he needs her love.
+He must shoot her before she will taunt him with hearts.
+He must navigate her bullet hell to collect three of them.
+Often, he must take damage to charge Pokiness, then slow her enough to collect them.
+
+Once he defeats her, the game ends with him still feeling sorry for himself.
 
 ## Artwork
 
@@ -93,11 +103,3 @@ Build a no-install web game that loads straight from GitHub:
 - Make the four puppy bosses the four siblings.
 - Show the book's earlier signs at the fence as the story rewinds.
 - Describe levels as data. Share one path and one engine among them.
-
-## Open Questions
-
-- What does the puppy fire?
-- How many hits can the puppy take, and where does play resume after a loss?
-- How does love work as a weapon?
-- How long is the fight with Mother?
-- What happens after Mother falls?
