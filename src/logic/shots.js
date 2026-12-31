@@ -1,15 +1,18 @@
-import { FOE_SHOT_RANGE, MISS_CHARGE, MISS_RADIUS, PUPPY_RADIUS } from './config.js';
+import { FOE_SHOT_LIFE, MISS_CHARGE, MISS_RADIUS, PUPPY_RADIUS } from './config.js';
 import { distanceBetween, fly, launch } from './geometry.js';
 import { chargePokiness, hurtPuppy } from './puppy.js';
 import { hypot } from './trig.js';
 
 export function fireShot(world, spot, angle, speed) {
-  world.shots.push({ ...launch(spot, angle, speed), missed: false });
+  world.shots.push({ ...launch(spot, angle, speed), life: FOE_SHOT_LIFE, missed: false });
 }
 
 export function moveShots(world, elapsed) {
-  for (const shot of world.shots) fly(shot, elapsed);
-  world.shots = world.shots.filter((shot) => distanceBetween(shot, world.puppy) <= FOE_SHOT_RANGE);
+  for (const shot of world.shots) {
+    fly(shot, elapsed);
+    shot.life -= elapsed;
+  }
+  world.shots = world.shots.filter(({ life }) => life > 0);
 }
 
 export function landShots(world) {
