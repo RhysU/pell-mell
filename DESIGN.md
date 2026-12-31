@@ -2,7 +2,6 @@
 
 Pell-mell is an edgy bullet hell parody of The Poky Little Puppy.
 Play it on a phone held portrait.
-Every section but Proposals records decisions.
 
 ## Premise
 
@@ -25,9 +24,10 @@ Open on the final sign from the book:
 
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
+Show the book's earlier signs there as the story rewinds.
 Give each level about two minutes of play and a one-minute boss fight.
 Give the fight with Mother two minutes.
-End each level on its dessert.
+Fight each level's end boss at the top of the hill to win the dessert.
 
 | Level | Dessert | Enemies | End boss | Alert |
 | --- | --- | --- | --- | --- |
@@ -49,24 +49,29 @@ Every level follows the path the puppies take each day:
 Follow the Poky Little Puppy from behind with a low camera, almost like the World Map of FF7.
 Keep the controls very minimal: left, right, forward, Poky, and fire.
 Put the UI at the bottom of the screen to avoid obscuring the action.
-Make spinning around to bear on an enemy an important play element.
-Fire shots out of the puppy's body, like an old Gradius enemy.
+Fire straight ahead out of the puppy's body, like an old Gradius enemy.
 
-The Poky button spends Pokiness, a power that slows down time.
+Make spinning around to bear on an enemy an important play element.
+Turn with left and right, so aiming means turning.
+Send enemies from behind as well as ahead.
+
+The Poky button spends Pokiness, a power that slows down everything except the puppy.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Give the player three lives. Resume at the beginning of the level after losing one.
 
-Alert the player to danger with a notification, like a ! above a head.
-Base each alert on the sense the puppy uses in the story: "I see something!", "I hear something!", "I smell something!"
+Alert the player to danger with an icon, like a ! above a head.
+Draw an eye, an ear, or a nose to match the level's sense. Point it toward the danger.
+The senses come from the story: "I see something!", "I hear something!", "I smell something!"
 Do not quote the lines.
 
 ## Enemies
 
 Base the enemies on the creatures seen going up and down the hill.
 
-The puppy bosses fight with weapons based on the level's dessert.
+The puppy bosses are the four siblings.
+They fight with weapons based on the level's dessert.
 They push the Poky Little Puppy around, use blankets, and so on.
 
 Mother is the final boss.
@@ -91,15 +96,5 @@ Build a no-install web game that loads straight from GitHub:
 - Render a perspective view with WebGL and flat sprites. Keep a copy of three.js in the repository.
 - Use no build step. Serve plain HTML and JavaScript modules as committed.
 - Support current iPhone Safari and Android Chrome. Test on a Samsung Galaxy S25.
-- Make sound optional. Save nothing.
-
-## Proposals
-
-- Turn with left and right. Fire straight ahead, so aiming means turning.
-- Send enemies from behind as well as ahead, so spinning matters.
-- Slow everything except the puppy while Pokiness lasts.
-- Draw the alerts as an eye, an ear, and a nose. Point each toward the danger.
-- Fight each puppy boss at the top of the hill. Win the dessert.
-- Make the four puppy bosses the four siblings.
-- Show the book's earlier signs at the fence as the story rewinds.
 - Describe levels as data. Share one path and one engine among them.
+- Make sound optional. Save nothing.
