@@ -11,7 +11,7 @@ Have the lawyer read the game before Release.
 ## Milestones
 
 1. **Walk.** Build the camera, turning, forward movement, the corridor, and paw prints.
-   Handle the phone: multitouch, blocked browser gestures, and automatic pause, on iPhone too.
+   Handle the phone: multitouch, blocked browser gestures, and automatic pause.
    Show a build ID on screen to catch stale caches.
    Add the smoke test and continuous integration.
    - Assumed: pass at 60 frames per second with 300 shots on screen.
@@ -30,7 +30,7 @@ Have the lawyer read the game before Release.
 7. **Mother.** Add her fight, her signs, the love meter, and the ending.
    - Assumed: pass when the fight runs about one minute and the competent bot collects three hearts.
 8. **Release.** Finish the art and sound.
-   - Assumed: pass when the lawyer clears the game and it plays through on the S25 and an iPhone.
+   - Assumed: pass when the lawyer clears the game and it plays through on the S25.
 
 Use placeholder shapes until the art trial, and produce no art before the lawyer reads the design.
 

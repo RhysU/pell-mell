@@ -229,7 +229,7 @@ Build a no-install web game that loads straight from GitHub:
 - Host on GitHub Pages from the public repository.
 - Render a perspective view with WebGL and flat sprites. Keep a copy of three.js in the repository.
 - Use no build step. Serve plain HTML and JavaScript modules as committed.
-- Support current iPhone Safari and Android Chrome. Test on a Samsung Galaxy S25.
+- Support current Android Chrome. Test on a Samsung Galaxy S25.
 - Describe levels as data. Share one path and one engine among them.
 - Keep browser gestures from ending a run.
 - Make sound optional. Save nothing.
