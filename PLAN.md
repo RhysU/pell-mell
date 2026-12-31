@@ -21,13 +21,13 @@ Have the lawyer read the game before Release.
    Show progress in a bar at the top that names each stretch and becomes the boss's health bar.
    Pick a level with `?level=`. Mother is level 4.
    Add the bots.
-   - Pass when the level runs about three minutes and the competent bot finishes it.
+   - Pass when the level runs about two minutes and the competent bot finishes it.
 4. **Art trial.** Finish the art for one stretch of level 1.
    - Pass when the frame rate holds and shots stay easy to see.
 5. **Level 2.** Add its data, enemies, boss, and fence sign.
    - Pass on the same bar as level 1.
 6. **Level 3.** Add its data, enemies, boss pair, and fence sign.
-   - Pass on the same bar as level 1.
+   - Pass on the same bar as level 1, plus 15 seconds if its boss runs longer.
 7. **Mother.** Add her fight, her signs, the love meter, and the ending.
    - Pass when the fight runs about one minute and the competent bot collects three hearts.
 8. **Release.** Finish the art and sound.
