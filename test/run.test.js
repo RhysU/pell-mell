@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TICK_RATE } from '../src/logic/config.js';
+import { INPUT_STEPS, TICK_RATE } from '../src/logic/config.js';
 import { createRandom, nextRandom } from '../src/logic/random.js';
 import { createRun, replay, stepRun } from '../src/logic/run.js';
 
@@ -10,12 +10,11 @@ const HOLD = 20;
 
 function randomInputs(seed) {
   const random = createRandom(seed);
-  const press = () => nextRandom(random) < 0.5;
+  const steps = (count) => Math.floor(nextRandom(random) * (count + 1));
   const holds = Array.from({ length: TICKS / HOLD }, () => ({
-    left: press(),
-    right: press(),
-    forward: press(),
-    poky: press(),
+    turn: (steps(2 * INPUT_STEPS) - INPUT_STEPS) / INPUT_STEPS,
+    forward: steps(INPUT_STEPS) / INPUT_STEPS,
+    poky: steps(1) === 1,
   }));
   return holds.flatMap((input) => Array(HOLD).fill(input));
 }
@@ -51,14 +50,10 @@ test('different seeds move the shots differently, not the puppy', () => {
   });
 });
 
-test('each tick records one bit mask, Poky included', () => {
+test('each tick records one number', () => {
   const run = createRun({ seed: 1 });
-  const idle = { left: false, right: false, forward: false, poky: false };
-  stepRun(run, idle);
-  stepRun(run, { ...idle, left: true });
-  stepRun(run, { ...idle, right: true });
-  stepRun(run, { ...idle, forward: true });
-  stepRun(run, { ...idle, poky: true });
-  stepRun(run, { left: true, right: true, forward: true, poky: true });
-  assert.deepEqual(run.inputs, [0, 1, 2, 4, 8, 15]);
+  for (const input of randomInputs(3)) stepRun(run, input);
+  assert.equal(run.inputs.length, TICKS);
+  assert.ok(run.inputs.every((code) => Number.isInteger(code) && code >= 0));
+  assert.ok(new Set(run.inputs).size > 100);
 });

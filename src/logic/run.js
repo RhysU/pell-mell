@@ -1,6 +1,7 @@
+import { INPUT_STEPS } from './config.js';
 import { createWorld, stepWorld } from './world.js';
 
-const BUTTONS = ['left', 'right', 'forward', 'poky'];
+const FORWARD_VALUES = INPUT_STEPS + 1;
 
 export function createRun(options) {
   return { options, inputs: [], world: createWorld(options) };
@@ -13,17 +14,25 @@ export function stepRun(run, input) {
 
 export function replay(options, inputs, onTick = () => {}) {
   const world = createWorld(options);
-  for (const mask of inputs) {
-    stepWorld(world, decodeInput(mask));
+  for (const code of inputs) {
+    stepWorld(world, decodeInput(code));
     onTick(world);
   }
   return world;
 }
 
-function encodeInput(input) {
-  return BUTTONS.reduce((mask, button, bit) => mask | (Number(input[button]) << bit), 0);
+// Pack poky, forward, and turn into one number, lowest digit first.
+function encodeInput({ turn, forward, poky }) {
+  const turnStep = Math.round(turn * INPUT_STEPS) + INPUT_STEPS;
+  const forwardStep = Math.round(forward * INPUT_STEPS);
+  return Number(poky) + 2 * (forwardStep + FORWARD_VALUES * turnStep);
 }
 
-function decodeInput(mask) {
-  return Object.fromEntries(BUTTONS.map((button, bit) => [button, Boolean(mask & (1 << bit))]));
+function decodeInput(code) {
+  const steps = Math.floor(code / 2);
+  return {
+    turn: (Math.floor(steps / FORWARD_VALUES) - INPUT_STEPS) / INPUT_STEPS,
+    forward: (steps % FORWARD_VALUES) / INPUT_STEPS,
+    poky: code % 2 === 1,
+  };
 }

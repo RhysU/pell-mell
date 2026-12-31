@@ -2,19 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   CORRIDOR_HALF_WIDTH,
+  RUN_SPEED,
   SHOT_AREA_AHEAD,
   SHOT_AREA_RADIUS,
   TICK,
   TICK_RATE,
   TURN_SPEED,
+  WALK_SHARE,
   WALK_SPEED,
 } from '../src/logic/config.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 
-const IDLE = { left: false, right: false, forward: false, poky: false };
-const LEFT = { ...IDLE, left: true };
-const RIGHT = { ...IDLE, right: true };
-const FORWARD = { ...IDLE, forward: true };
+const IDLE = { turn: 0, forward: 0, poky: false };
+const LEFT = { ...IDLE, turn: -1 };
+const RIGHT = { ...IDLE, turn: 1 };
+const FORWARD = { ...IDLE, forward: WALK_SHARE };
 
 function hold(world, input, seconds, onTick = () => {}) {
   for (let tick = 0; tick < seconds * TICK_RATE; tick += 1) {
@@ -60,18 +62,22 @@ test('left mirrors right', () => {
   const left = createWorld({ seed: 1 });
   const right = createWorld({ seed: 1 });
   for (let tick = 0; tick < 5 * TICK_RATE; tick += 1) {
-    stepWorld(left, { ...LEFT, forward: true });
-    stepWorld(right, { ...RIGHT, forward: true });
+    stepWorld(left, { ...LEFT, forward: WALK_SHARE });
+    stepWorld(right, { ...RIGHT, forward: WALK_SHARE });
     assert.equal(left.puppy.facing, -right.puppy.facing);
     assert.equal(left.puppy.x, -right.puppy.x);
     assert.equal(left.puppy.y, right.puppy.y);
   }
 });
 
-test('left and right together cancel', () => {
+test('a half slide turns half as fast, and easing back slows him', () => {
   const world = createWorld({ seed: 1 });
-  hold(world, { ...LEFT, right: true }, 1);
-  assert.equal(world.puppy.facing, 0);
+  const half = { ...IDLE, turn: 0.5 };
+  hold(world, half, 1);
+  assert.equal(world.puppy.turnRate, TURN_SPEED / 2);
+  hold(world, RIGHT, 1);
+  hold(world, half, 0.5);
+  assert.equal(world.puppy.turnRate, TURN_SPEED / 2);
 });
 
 test('walking follows facing', () => {
@@ -89,6 +95,12 @@ test('walking reaches full speed, then stops', () => {
   assert.equal(world.puppy.speed, WALK_SPEED);
   hold(world, IDLE, 1);
   assert.equal(world.puppy.speed, 0);
+});
+
+test('a full slide up runs', () => {
+  const world = createWorld({ seed: 1 });
+  hold(world, { ...IDLE, forward: 1 }, 1);
+  assert.equal(world.puppy.speed, RUN_SPEED);
 });
 
 test('the corridor holds the puppy', () => {
@@ -133,7 +145,7 @@ test('every shot remains near the puppy after minutes of play', () => {
   };
   for (let round = 0; round < 30; round += 1) {
     hold(world, FORWARD, 5, checkShots);
-    hold(world, { ...RIGHT, forward: true }, 1, checkShots);
+    hold(world, { ...RIGHT, forward: WALK_SHARE }, 1, checkShots);
   }
   assert.equal(world.tick, 180 * TICK_RATE);
 });

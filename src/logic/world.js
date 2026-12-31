@@ -1,5 +1,6 @@
 import {
   CORRIDOR_HALF_WIDTH,
+  RUN_SPEED,
   SHOT_AREA_AHEAD,
   SHOT_AREA_RADIUS,
   SHOT_SPEED,
@@ -8,7 +9,6 @@ import {
   TURN_BRAKING,
   TURN_SPEED,
   WALK_ACCELERATION,
-  WALK_SPEED,
 } from './config.js';
 import { createRandom, nextRandom } from './random.js';
 
@@ -33,16 +33,16 @@ export function stepWorld(world, input) {
   world.tick += 1;
 }
 
-function turn(puppy, { left, right }) {
-  const target = (Number(right) - Number(left)) * TURN_SPEED;
-  const speedingUp = puppy.turnRate * target >= 0 && target !== 0;
+function turn(puppy, input) {
+  const target = input.turn * TURN_SPEED;
+  const speedingUp = puppy.turnRate * target >= 0 && Math.abs(target) > Math.abs(puppy.turnRate);
   const change = speedingUp ? TURN_ACCELERATION : TURN_BRAKING;
   puppy.turnRate = approach(puppy.turnRate, target, change * TICK);
   puppy.facing += puppy.turnRate * TICK;
 }
 
 function walk(puppy, { forward }) {
-  const target = forward ? WALK_SPEED : 0;
+  const target = forward * RUN_SPEED;
   puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * TICK);
   const distance = puppy.speed * TICK;
   puppy.x = clamp(

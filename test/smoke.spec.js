@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { RUN_SPEED, TURN_SPEED, WALK_SPEED } from '../src/logic/config.js';
 
 const world = (page) => page.evaluate(() => window.pellMell.run.world);
 const curtain = (page) => page.locator('#curtain');
@@ -45,7 +46,10 @@ const createFingers = async (page) => {
   return {
     pressAt: (id, x, y) => touch('touchStart', id, { x, y }),
     press: (id, name) => place('touchStart', id, name),
-    slide: (id, name) => place('touchMove', id, name),
+    slide: (id, dx, dy) => {
+      const { x, y } = points.get(id);
+      return touch('touchMove', id, { x: x + dx, y: y + dy });
+    },
     lift: async () => {
       points.clear();
       await send('touchEnd', []);
@@ -109,7 +113,8 @@ test('two fingers walk and turn together', async ({ page }) => {
   await start(page);
   const fingers = await createFingers(page);
   await fingers.press(1, 'forward');
-  await fingers.press(2, 'right');
+  await fingers.pressAt(2, 60, 660);
+  await fingers.slide(2, 40, 0);
   await page.waitForFunction(() => {
     const { puppy, progress } = window.pellMell.run.world;
     return progress > 0.5 && puppy.facing > 0.3;
@@ -119,16 +124,40 @@ test('two fingers walk and turn together', async ({ page }) => {
   await expect(page.locator('.held')).toHaveCount(0);
 });
 
-test('sliding a thumb from left to right switches the turn', async ({ page }) => {
+test('a farther slide turns faster, and sliding back turns the other way', async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
-  await fingers.press(1, 'left');
-  await page.waitForFunction(() => window.pellMell.run.world.puppy.turnRate < 0);
-  await fingers.slide(1, 'right');
-  await page.waitForFunction(() => window.pellMell.run.world.puppy.turnRate > 0);
-  await expect(page.locator('.held')).toHaveAttribute('data-button', 'right');
+  const settled = async (share) => page.waitForFunction(
+    ([share, top]) => Math.abs(window.pellMell.run.world.puppy.turnRate - share * top) < 1e-9,
+    [share, TURN_SPEED],
+  );
+  await fingers.pressAt(1, 60, 660);
+  await settled(0);
+  await fingers.slide(1, 34, 0);
+  await settled(0.5);
+  await fingers.slide(1, 100, 0);
+  await settled(1);
+  await fingers.slide(1, -120, 0);
+  await settled(-1);
   await fingers.lift();
+  await settled(0);
+});
+
+test('sliding up from forward runs, and back down walks', async ({ page }) => {
+  await open(page);
+  await start(page);
+  const fingers = await createFingers(page);
+  const reach = (speed) => page.waitForFunction(
+    (speed) => window.pellMell.run.world.puppy.speed === speed, speed);
+  await fingers.press(1, 'forward');
+  await reach(WALK_SPEED);
+  await fingers.slide(1, 0, -100);
+  await reach(RUN_SPEED);
+  await fingers.slide(1, 0, 70);
+  await reach(WALK_SPEED);
+  await fingers.lift();
+  await reach(0);
 });
 
 test('a thumb below the buttons still presses one', async ({ page }) => {
@@ -151,24 +180,24 @@ test('a two-thumb tap starts one loop, which pauses', async ({ page }) => {
   await expectPaused(page);
 });
 
-test('Poky lies below left, forward, and right', async ({ page }) => {
+test('forward sits in the center, with Poky below', async ({ page }) => {
   await open(page);
-  const boxes = await Promise.all(['left', 'forward', 'right', 'poky']
+  const boxes = await Promise.all(['forward', 'turn', 'poky']
     .map((name) => page.locator(`[data-button=${name}]`).boundingBox()));
-  const [left, forward, right, poky] = boxes;
-  expect(left.x).toBeLessThan(forward.x);
-  expect(forward.x).toBeLessThan(right.x);
+  const [forward, turn, poky] = boxes;
+  expect(forward.x + forward.width / 2).toBeCloseTo(180, 0);
+  expect(turn.x).toBeLessThan(forward.x);
+  expect(turn.width).toBe(poky.width);
   expect(poky.y).toBeGreaterThan(forward.y + forward.height);
-  expect(poky.width).toBeGreaterThan(3 * forward.width);
 });
 
-test('a thumb past the right edge turns right, not Poky', async ({ page }) => {
+test('a thumb past the right edge can turn', async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
-  const { y } = await page.locator('[data-button=right]').boundingBox();
-  await fingers.pressAt(1, 358, y + 90);
-  await expect(page.locator('.held')).toHaveAttribute('data-button', 'right');
+  await fingers.pressAt(1, 358, 690);
+  await fingers.slide(1, -40, 0);
+  await expect(page.locator('.held')).toHaveAttribute('data-button', 'turn');
   await fingers.lift();
 });
 
