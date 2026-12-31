@@ -1,7 +1,7 @@
 import { INPUT_STEPS, WALK_SHARE } from './logic/config.js';
 
-const REACH = 60;
-const DEAD_ZONE = 8;
+const REACH = 66;
+const DEAD_ZONE = 14;
 const KEYS = {
   ArrowLeft: { turn: -1 },
   ArrowRight: { turn: 1 },
