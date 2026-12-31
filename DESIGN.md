@@ -26,7 +26,7 @@ Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
 Give each level about two minutes of play and a one-minute boss fight.
-Give the fight with Mother a minute and a half.
+Give the fight with Mother one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
 
 | Level | Dessert | Enemies | End boss | Alert |
@@ -55,7 +55,7 @@ Change the enemies or their patterns where the look changes, after about twenty 
 
 Follow the Poky Little Puppy from behind with a low camera, almost like the World Map of FF7.
 Keep the controls very minimal: left, right, forward, Poky, and fire.
-Put the UI at the bottom of the screen to avoid obscuring the action.
+Put the UI, except the meter of mother's love, at the bottom of the screen to avoid obscuring the action.
 Fire straight ahead out of the puppy's body, like an old Gradius enemy.
 
 Make spinning around to bear on an enemy an important play element.
@@ -81,15 +81,6 @@ Give each creature one movement that forces a different response.
 
 The puppy bosses are the four siblings.
 They fight with weapons based on the level's dessert.
-
-Mother is the final boss.
-Her weapon is love.
-As the fight starts, the puppy realizes that he needs her love.
-He must shoot her before she will taunt him with hearts.
-He must navigate her bullet hell to collect three of them.
-Often, he must take damage to charge Pokiness, then slow her enough to collect them.
-
-Once he defeats her, the game ends with him still feeling sorry for himself.
 
 ## Level 1
 
@@ -166,6 +157,23 @@ The boss is two siblings at once, armed with rice pudding:
 
 - The cook lays rice pudding mires and lobs bowls that burst.
 - The bully shoves the puppy into the mires and throws a blanket that blinds the view until he spins free.
+
+## Mother
+
+Mother is the final boss.
+Her weapon is love.
+
+As the fight starts, the puppy realizes that he needs her love.
+Show an empty meter of mother's love in the upper portion of the screen to suggest capturing hearts.
+Fill it with each heart he collects.
+
+Run three phases of twenty seconds, with one heart in each.
+He must shoot her before she will taunt him with the heart.
+He must navigate her bullet hell to collect it.
+Often, he must take damage to charge Pokiness, then slow her enough to reach it.
+Make her taunts crueler with each phase.
+
+Once he defeats her, the game ends with him still feeling sorry for himself.
 
 ## Artwork
 
