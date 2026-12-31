@@ -201,7 +201,7 @@ test('a world survives JSON at every second of play', () => {
   const world = createWorld({ seed: 4, shotCount: 5 });
   for (let second = 0; second < 40; second += 1) {
     assert.deepEqual(JSON.parse(JSON.stringify(world)), world);
-    hold(world, { ...FORWARD, right: second % 9 === 0, poky: second % 4 === 0 }, 1);
+    hold(world, { ...FORWARD, turn: second % 9 === 0 ? 1 : 0, poky: second % 4 === 0 }, 1);
   }
   assert.ok(world.spawned > 3);
 });

@@ -32,7 +32,8 @@ function sineAt(angle, shift) {
   const rest = angle - quarters * QUARTER;
   const quadrant = (((quarters + shift) % 4) + 4) % 4;
   const size = quadrant % 2 ? series(COSINE, rest * rest) : rest * series(SINE, rest * rest);
-  return quadrant < 2 ? size : -size;
+  // Subtract from zero, since JSON loses the sign of a negative zero.
+  return quadrant < 2 ? size : 0 - size;
 }
 
 // Halve the angle twice, so the series converges fast.
