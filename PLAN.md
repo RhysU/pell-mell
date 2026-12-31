@@ -9,7 +9,7 @@ Have the lawyer read the game before Release.
 
 ## Milestones
 
-1. **Walk.** Build the camera, turning, forward movement, the corridor, and paw prints.
+1. **Walk.** Build the camera, slide controls, turning, forward movement, the corridor, and paw prints.
    Handle the phone: multitouch, blocked browser gestures, and automatic pause.
    Show a build ID on screen to catch stale caches.
    Add the smoke test and continuous integration.

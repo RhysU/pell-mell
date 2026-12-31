@@ -1,43 +1,83 @@
-const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'forward', Space: 'poky' };
+import { INPUT_STEPS, WALK_SHARE } from './logic/config.js';
+
+const REACH = 60;
+const DEAD_ZONE = 8;
+const KEYS = {
+  ArrowLeft: { turn: -1 },
+  ArrowRight: { turn: 1 },
+  ArrowUp: { forward: WALK_SHARE },
+  Space: { poky: true },
+};
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 const distanceTo = ({ left, right, top, bottom }, x, y) =>
   Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
 
+// Turn a slide into a share of full effect, from -1 to 1.
+const shareOf = (slide) => {
+  const share = clamp((Math.abs(slide) - DEAD_ZONE) / (REACH - DEAD_ZONE), 0, 1);
+  return Math.sign(slide) * share;
+};
+
+const quantize = (share) => Math.round(share * INPUT_STEPS) / INPUT_STEPS;
+
+const holdOf = ({ name, fromX, fromY }, x, y) => ({
+  turn: shareOf(x - fromX),
+  forward: name === 'forward' ? WALK_SHARE + (1 - WALK_SHARE) * Math.max(0, shareOf(fromY - y)) : 0,
+  poky: name === 'poky',
+});
+
 export const createInput = (controls) => {
   const buttons = [...controls.querySelectorAll('[data-button]')];
+  const thumbs = new Map();
   const holds = new Map();
-  const held = { left: false, right: false, forward: false, poky: false };
+  const held = { turn: 0, forward: 0, poky: false };
 
   const refresh = () => {
-    const names = new Set(holds.values());
-    for (const button of buttons) {
-      const name = button.dataset.button;
-      held[name] = names.has(name);
-      button.classList.toggle('held', held[name]);
-    }
+    const all = [...holds.values()];
+    held.turn = quantize(clamp(all.reduce((sum, { turn = 0 }) => sum + turn, 0), -1, 1));
+    held.forward = quantize(Math.max(0, ...all.map(({ forward = 0 }) => forward)));
+    held.poky = all.some(({ poky }) => poky);
+    for (const button of buttons) button.classList.toggle('held', Boolean(held[button.dataset.button]));
   };
-  const hold = (id, name) => {
-    holds.set(id, name);
+  const hold = (id, share) => {
+    holds.set(id, share);
     refresh();
   };
   const drop = (id) => {
+    thumbs.delete(id);
     holds.delete(id);
     refresh();
   };
   const release = () => {
+    thumbs.clear();
     holds.clear();
     refresh();
   };
 
-  // Pick the nearest, so a thumb that drifts off a button keeps it.
+  // Pick the nearest, so a thumb that lands off a button still presses one.
   const buttonAt = ({ clientX, clientY }) => {
     const distances = buttons.map((button) => distanceTo(button.getBoundingClientRect(), clientX, clientY));
     return buttons[distances.indexOf(Math.min(...distances))].dataset.button;
   };
 
-  controls.addEventListener('pointerdown', (event) => hold(event.pointerId, buttonAt(event)));
+  const land = (event) => {
+    const thumb = { name: buttonAt(event), fromX: event.clientX, fromY: event.clientY };
+    thumbs.set(event.pointerId, thumb);
+    hold(event.pointerId, holdOf(thumb, event.clientX, event.clientY));
+  };
+  // Drag the start along past full reach, so sliding back answers at once.
+  const slide = (thumb, { pointerId, clientX, clientY }) => {
+    thumb.fromX = clamp(thumb.fromX, clientX - REACH, clientX + REACH);
+    thumb.fromY = clamp(thumb.fromY, clientY, clientY + REACH);
+    hold(pointerId, holdOf(thumb, clientX, clientY));
+  };
+
+  controls.addEventListener('pointerdown', land);
   addEventListener('pointermove', (event) => {
-    if (holds.has(event.pointerId)) hold(event.pointerId, buttonAt(event));
+    const thumb = thumbs.get(event.pointerId);
+    if (thumb) slide(thumb, event);
   });
   addEventListener('pointerup', (event) => drop(event.pointerId));
   addEventListener('pointercancel', (event) => drop(event.pointerId));

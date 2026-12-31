@@ -6,13 +6,13 @@ import { layFlat, oval, stack } from './shapes.js';
 const RANGE = 64;
 const REFRESH = 8;
 const CAPACITY = 1024;
-const COLOR = 0x75602f;
+const COLOR = 0x8f9a55;
 
 const createPaw = () => layFlat(stack([
-  oval(0, -0.12, 0.42, 0.34, COLOR),
-  oval(-0.22, 0.12, 0.14, 0.24, COLOR),
-  oval(0, 0.24, 0.15, 0.28, COLOR),
-  oval(0.22, 0.12, 0.14, 0.24, COLOR),
+  oval(0, -0.09, 0.315, 0.255, COLOR),
+  oval(-0.165, 0.09, 0.105, 0.18, COLOR),
+  oval(0, 0.18, 0.112, 0.21, COLOR),
+  oval(0.165, 0.09, 0.105, 0.18, COLOR),
 ]));
 
 export const createPrints = () => {

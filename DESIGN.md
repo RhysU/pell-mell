@@ -60,13 +60,15 @@ Change the enemies or their patterns where the look changes, after about twenty 
 Follow the Poky Little Puppy from behind, almost like the World Map of FF7.
 Raise the camera high enough to see shots coming.
 Place the puppy high on the screen, so thumbs do not hide threats from behind.
-Keep the controls very minimal: left, forward, right, and Poky.
-Set left, forward, and right in a row, with Poky as a bar below.
+Keep the controls very minimal: slide to turn, forward, and Poky.
+Center forward, with room to slide a thumb on either side and Poky as a bar below.
+Hold forward to walk. Slide up from it to go faster.
 Put the UI, except the meter of mother's love, at the bottom of the screen to avoid obscuring the action.
 Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
 
 Make spinning around to bear on an enemy an important play element.
-Turn with left and right, so aiming means turning.
+Slide a thumb sideways to turn, so aiming means turning.
+Turn faster the farther the thumb sits from where it landed. Lift it to stop.
 Make turning take time. Puppies can't spin on a dime.
 Send enemies from behind as well as ahead.
 
