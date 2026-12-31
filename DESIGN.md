@@ -67,8 +67,7 @@ Send enemies from behind as well as ahead.
 
 The Poky button spends Pokiness, a power that slows down everything except the puppy.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
-Charge it a second way, so that getting hit is not the only path to it.
-Perhaps reward forward progress with it.
+Forward progress charges it too.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Give the player three lives. Resume at the beginning of the level after losing one, or at the boss once reached.
