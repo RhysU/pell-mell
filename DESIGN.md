@@ -44,6 +44,9 @@ Every level follows the path the puppies take each day:
 5. Across the green grass
 6. Up the hill
 
+Make each stretch look different.
+Change the enemies or their patterns where the look changes, about every twenty seconds.
+
 ## Play
 
 Follow the Poky Little Puppy from behind with a low camera, almost like the World Map of FF7.
@@ -72,7 +75,7 @@ Base the enemies on the creatures seen going up and down the hill.
 
 The puppy bosses are the four siblings.
 They fight with weapons based on the level's dessert.
-They push the Poky Little Puppy around, use blankets, and so on.
+They use blankets, and so on.
 
 Mother is the final boss.
 Her weapon is love.
@@ -82,6 +85,35 @@ He must navigate her bullet hell to collect three of them.
 Often, he must take damage to charge Pokiness, then slow her enough to collect them.
 
 Once he defeats her, the game ends with him still feeling sorry for himself.
+
+## Level 1
+
+Give each creature one movement that forces a different response.
+
+The grass snake teaches aiming.
+It slithers in low and weaving, trailing a wavy stream of shots.
+It is thin and hard to hit, so the player lines up and times each shot.
+
+The grasshopper teaches spinning and dodging.
+It leaps in from any side, often from behind, and bursts a ring of shots on landing.
+Its shadow warns where.
+
+Change the pattern at each stretch of the path:
+
+| Stretch | Pattern |
+| --- | --- |
+| Fence | A few snakes, to learn aiming |
+| Meadow | Snakes in numbers |
+| Road | First grasshoppers, one at a time |
+| Bridge | Narrow, with snakes head on |
+| Green grass | Hidden snakes, with grasshoppers behind |
+| Hill | Both together, with the thickest fire |
+
+The boss is one sibling, armed with strawberry shortcake:
+
+- Lob strawberries that splat into slick patches.
+- Spray whipped cream that briefly slows the puppy.
+- Throw a blanket that blinds the view until the puppy spins free.
 
 ## Artwork
 
