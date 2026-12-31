@@ -27,7 +27,7 @@ Have the lawyer read the game before Release.
 5. **Level 2.** Add its data, enemies, boss, and fence sign.
    - Pass on the same bar as level 1.
 6. **Level 3.** Add its data, enemies, boss pair, and fence sign.
-   - Pass on the same bar as level 1, plus 15 seconds if its boss runs longer.
+   - Pass on the same bar as level 1, plus 15 seconds for its longer boss fight.
 7. **Mother.** Add her fight, her signs, the love meter, and the ending.
    - Pass when the fight runs about one minute and the competent bot collects three hearts.
 8. **Release.** Finish the art and sound.
