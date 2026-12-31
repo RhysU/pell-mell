@@ -4,14 +4,15 @@ import {
   GRASSHOPPER_REACH_HEIGHT,
   HURT_TIME,
   KILL_CHARGE,
+  NUDGE_SPEED,
   PUFF_TIME,
   PUPPY_RADIUS,
   SNAKE_RADIUS,
 } from './config.js';
 import { distanceBetween, rememberPlace } from './geometry.js';
 import { stepGrasshopper } from './grasshopper.js';
-import { chargePokiness, hurtPuppy } from './puppy.js';
-import { stepSnake } from './snake.js';
+import { chargePokiness, pushPuppy } from './puppy.js';
+import { stepSnake, turnTail } from './snake.js';
 
 const STEPS = { snake: stepSnake, grasshopper: stepGrasshopper };
 const RADII = { snake: SNAKE_RADIUS, grasshopper: GRASSHOPPER_RADIUS };
@@ -42,7 +43,10 @@ export function landBarks(world) {
 }
 
 export function touchPuppy(world) {
-  if (world.foes.some((foe) => touches(foe, world.puppy, PUPPY_RADIUS))) hurtPuppy(world);
+  const foe = world.foes.find((candidate) => touches(candidate, world.puppy, PUPPY_RADIUS));
+  if (!foe) return;
+  pushPuppy(world, foe, NUDGE_SPEED);
+  if (foe.kind === 'snake') turnTail(foe, world.puppy);
 }
 
 function touches(foe, spot, radius) {

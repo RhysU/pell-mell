@@ -7,6 +7,7 @@ import {
   MAX_HEALTH,
   MAX_POKINESS,
   PROGRESS_CHARGE,
+  PUSH_BRAKING,
   RUN_SPEED,
   TICK,
   TURN_ACCELERATION,
@@ -14,8 +15,8 @@ import {
   TURN_SPEED,
   WALK_ACCELERATION,
 } from './config.js';
-import { approach, clampToCorridor, placeAt, rememberPlace } from './geometry.js';
-import { cos, sin } from './trig.js';
+import { angleTo, approach, clampToCorridor, placeAt, rememberPlace } from './geometry.js';
+import { cos, hypot, sin } from './trig.js';
 
 export function createPuppy() {
   return {
@@ -30,6 +31,8 @@ export function createPuppy() {
     tapped: false,
     grace: 0,
     reload: 0,
+    pushX: 0,
+    pushY: 0,
   };
 }
 
@@ -40,6 +43,7 @@ export function stepPuppy(world, input) {
   puppy.grace = Math.max(0, puppy.grace - TICK);
   turn(puppy, input);
   walk(puppy, input);
+  slide(puppy);
   spendPokiness(world, input);
   advanceProgress(world);
 }
@@ -51,6 +55,13 @@ export function hurtPuppy(world) {
   puppy.grace = GRACE_TIME;
   chargePokiness(puppy, HIT_CHARGE);
   world.over = puppy.health === 0;
+}
+
+// Push him straight away from a spot. The push fades as he slides.
+export function pushPuppy({ puppy }, spot, speed) {
+  const angle = angleTo(spot, puppy);
+  puppy.pushX = sin(angle) * speed;
+  puppy.pushY = cos(angle) * speed;
 }
 
 export function chargePokiness(puppy, amount) {
@@ -69,8 +80,21 @@ function walk(puppy, { forward }) {
   const target = forward * RUN_SPEED;
   puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * TICK);
   const distance = puppy.speed * TICK;
-  puppy.x = clampToCorridor(puppy.x + sin(puppy.facing) * distance);
-  puppy.y = Math.max(0, puppy.y + cos(puppy.facing) * distance);
+  move(puppy, sin(puppy.facing) * distance, cos(puppy.facing) * distance);
+}
+
+function slide(puppy) {
+  const speed = hypot(puppy.pushX, puppy.pushY);
+  if (speed === 0) return;
+  move(puppy, puppy.pushX * TICK, puppy.pushY * TICK);
+  const kept = Math.max(0, speed - PUSH_BRAKING * TICK) / speed;
+  puppy.pushX *= kept;
+  puppy.pushY *= kept;
+}
+
+function move(puppy, dx, dy) {
+  puppy.x = clampToCorridor(puppy.x + dx);
+  puppy.y = Math.max(0, puppy.y + dy);
 }
 
 // Each quarter of the meter latches a letter: P, O, K, Y.

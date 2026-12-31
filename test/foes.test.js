@@ -9,7 +9,6 @@ import {
   FOE_SHOT_LIFE,
   GRASSHOPPER_HEALTH,
   GRASSHOPPER_REACH_HEIGHT,
-  HIT_DAMAGE,
   LAND_FAR,
   LAND_NEAR,
   LEAP_HEIGHT,
@@ -29,6 +28,7 @@ import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geom
 import { createGrasshopper } from '../src/logic/grasshopper.js';
 import { fireShot } from '../src/logic/shots.js';
 import { createSnake } from '../src/logic/snake.js';
+import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld, RIGHT } from './helpers.js';
 
@@ -65,19 +65,16 @@ test('a snake steers toward the puppy no faster than its limit', () => {
   assert.ok(Math.abs(turnBetween(snake.course, angleTo(snake, world.puppy))) < 0.3);
 });
 
-test('a snake overshoots, then comes back', () => {
+test('a snake bumps the puppy, leaves, then comes back', () => {
   const { world, snake } = worldWithSnake({ x: 0, y: 56 });
-  while (snake.y > 50) stepWorld(world, IDLE);
-  let farthest = 0;
-  let nearest = Infinity;
-  hold(world, IDLE, 6, () => {
-    const distance = distanceBetween(snake, world.puppy);
-    if (distance > farthest) nearest = Infinity;
-    farthest = Math.max(farthest, distance);
-    nearest = Math.min(nearest, distance);
-  });
-  assert.ok(farthest > SNAKE_NEAR_RANGE);
-  assert.ok(nearest < 1);
+  const distance = () => distanceBetween(snake, world.puppy);
+  while (world.puppy.y === 50) stepWorld(world, IDLE);
+  assert.ok(distance() < 1);
+  while (distance() < SNAKE_NEAR_RANGE) stepWorld(world, IDLE);
+  const { y } = world.puppy;
+  hold(world, IDLE, 6);
+  assert.notEqual(world.puppy.y, y);
+  assert.ok(world.shots.length > 0);
 });
 
 test('a snake weaves, stays in the corridor, and streams wavy shots', () => {
@@ -180,14 +177,14 @@ function dropGrasshopperOnPuppy(onTick) {
     stepWorld(world, IDLE);
     if (grasshopper.height < GRASSHOPPER_REACH_HEIGHT) break;
     assert.equal(grasshopper.health, GRASSHOPPER_HEALTH);
-    assert.equal(world.puppy.health, MAX_HEALTH);
+    assert.equal(hypot(world.puppy.pushX, world.puppy.pushY), 0);
   }
   return { world, grasshopper };
 }
 
-test('a grasshopper hurts the puppy only near the ground', () => {
+test('a grasshopper nudges the puppy only near the ground', () => {
   const { world } = dropGrasshopperOnPuppy(() => {});
-  assert.equal(world.puppy.health, MAX_HEALTH - HIT_DAMAGE);
+  assert.ok(world.puppy.pushX !== 0 || world.puppy.pushY !== 0);
 });
 
 test('barks pass under a grasshopper until it nears the ground', () => {
