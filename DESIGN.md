@@ -16,6 +16,8 @@ Read the original story in a dark tone, with Mother vengeful and neglectful:
 - Her revenge is petty. She serves every crumb before the poky one gets home, then says what a pity.
 - He is locked out. The hole is filled, so he squeezes through a gap in the fence.
 
+Put the darkness on screen through the dark tone of the wording and nothing more.
+
 ## Structure
 
 Open on the final sign from the book:
@@ -46,6 +48,7 @@ Every level follows the path the puppies take each day:
 
 Set one heading per level. Count only movement toward it as progress, whether or not the puppy is turning.
 Do not make the player navigate a course.
+Bound a corridor along the heading, so nobody walks around a web or a bridge.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
 
@@ -56,6 +59,7 @@ Change the enemies or their patterns where the look changes, after about twenty 
 
 Follow the Poky Little Puppy from behind, almost like the World Map of FF7.
 Raise the camera high enough to see shots coming.
+Place the puppy high on the screen, so thumbs do not hide threats from behind.
 Keep the controls very minimal: left, right, forward, and Poky.
 Put the UI, except the meter of mother's love, at the bottom of the screen to avoid obscuring the action.
 Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
@@ -67,16 +71,22 @@ Send enemies from behind as well as ahead.
 
 The Poky button spends Pokiness, a power that slows down everything except the puppy.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
-Forward progress charges it too.
+Forward progress, kills, and near misses charge it too.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Give the player three lives. Resume at the beginning of the level after losing one, or at the boss once reached.
+Refill the damage bar at the boss, with each new life, and at each Mother phase.
+Keep collected hearts and boss checkpoints after losing a life.
 After the last life, restart the current level with three lives.
+Mother counts as her own level. The last life clears hearts and checkpoints.
 Pause automatically when the player leaves the game.
+
+Hinder the puppy one way at a time. Never blind him in the mud.
+Spinning free of a blanket takes one full turn.
 
 Alert the player to danger with an icon, like a ! above a head.
 Draw an eye, an ear, or a nose to match the level's sense. Point it toward the danger.
-Mark threats beyond the screen at its edge.
+Mark threats beyond the screen at its edge. Keep the marks above the buttons.
 The senses come from the story: "I see something!", "I hear something!", "I smell something!"
 Do not quote the lines.
 
@@ -210,7 +220,7 @@ He got her love, and she still left.
 Keep the artwork in the spirit of the original story and clearly recognizable.
 Make it clearly parody, not infringement. Edginess alone does not suffice.
 Draw everything new. Use no publisher marks.
-Have a lawyer read the game before release.
+Have a lawyer read the design before producing art, and the game before release.
 
 ## Technology
 
@@ -221,4 +231,9 @@ Build a no-install web game that loads straight from GitHub:
 - Use no build step. Serve plain HTML and JavaScript modules as committed.
 - Support current iPhone Safari and Android Chrome. Test on a Samsung Galaxy S25.
 - Describe levels as data. Share one path and one engine among them.
+- Keep browser gestures from ending a run.
 - Make sound optional. Save nothing.
+
+## Scope
+
+Ship level 1 and a short Mother fight first.
