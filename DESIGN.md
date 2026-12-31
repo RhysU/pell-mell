@@ -47,6 +47,8 @@ Every level follows the path the puppies take each day:
 5. Across the green grass
 6. Up the hill
 
+Make standing still costly. Crowd a puppy who dawdles, and give him no Pokiness for kills until he moves on.
+
 Set one heading per level. Count only movement toward it as progress, whether or not the puppy is turning.
 Do not make the player navigate a course.
 Bound a corridor along the heading, so nobody walks around a web or a bridge.
@@ -142,14 +144,15 @@ Change the pattern at each stretch of the path:
 | Meadow | Snakes in numbers |
 | Road | First grasshoppers, one at a time |
 | Bridge | Narrow, with snakes head on |
-| Green grass | Hidden snakes, with grasshoppers behind |
+| Green grass | Snakes hidden in tall clumps, with grasshoppers behind |
 | Hill | Both together, with the thickest fire |
 
 The boss is one sibling, armed with strawberry shortcake:
 
-- Lob strawberries that splat into slick patches.
+- Lob strawberries that burst into seeds and leave slick patches.
+- Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream that briefly slows the puppy.
-- Throw a blanket that blinds the view until the puppy spins free.
+- Throw a blanket that blinds the view until the puppy spins free. Hold off a while as he spins.
 
 ## Level 2
 

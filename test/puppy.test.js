@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  CORRIDOR_HALF_WIDTH,
   GRACE_TIME,
   HIT_CHARGE,
   HIT_DAMAGE,
@@ -20,7 +19,7 @@ import {
 import { pushPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
 import { stepWorld } from '../src/logic/world.js';
-import { addShot, assertClose, FORWARD, hold, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
+import { addShot, assertClose, FORWARD, HALF_WIDTH, hold, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
 
 const HERE = { x: 0, y: 0 };
 
@@ -51,15 +50,14 @@ test('grace blocks damage but still uses up shots', () => {
   assert.equal(world.puppy.health, MAX_HEALTH - 2 * HIT_DAMAGE);
 });
 
-test('five hits end the run', () => {
+test('five hits fell him', () => {
   const world = quietWorld();
   for (let hit = 1; hit <= 5; hit += 1) {
-    assert.equal(world.over, false);
+    assert.ok(world.puppy.health > 0);
     addShot(world, HERE);
     hold(world, IDLE, GRACE_TIME + 0.1);
   }
   assert.equal(world.puppy.health, 0);
-  assert.equal(world.over, true);
 });
 
 test('god mode takes hits without harm', () => {
@@ -100,10 +98,10 @@ test('a nudge fades as he slides', () => {
 
 test('a nudge keeps him in the corridor', () => {
   const world = quietWorld();
-  movePuppy(world, { x: CORRIDOR_HALF_WIDTH, y: 0 });
+  movePuppy(world, { x: HALF_WIDTH, y: 0 });
   pushPuppy(world, { x: 0, y: 1 }, 50);
   hold(world, IDLE, 1);
-  assert.deepEqual([world.puppy.x, world.puppy.y], [CORRIDOR_HALF_WIDTH, 0]);
+  assert.deepEqual([world.puppy.x, world.puppy.y], [HALF_WIDTH, 0]);
 });
 
 function drainFrom(pokiness) {

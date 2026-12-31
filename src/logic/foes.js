@@ -3,15 +3,17 @@ import {
   HURT_TIME,
   KILL_CHARGE,
   NUDGE_SPEED,
+  PATIENCE,
   PUFF_TIME,
   PUPPY_RADIUS,
 } from './config.js';
 import { distanceBetween, rememberPlace } from './geometry.js';
 import { grasshopper } from './grasshopper.js';
 import { chargePokiness, pushPuppy } from './puppy.js';
+import { sibling } from './sibling.js';
 import { snake } from './snake.js';
 
-const KINDS = { snake, grasshopper };
+const KINDS = { snake, grasshopper, sibling };
 
 export function stepFoes(world, elapsed) {
   for (const foe of world.foes) {
@@ -55,7 +57,8 @@ function hurtFoe(foe) {
   foe.hurt = HURT_TIME;
 }
 
-function bury({ puffs, puppy }, { x, y }) {
+// Reward no kills to a puppy who dawdles.
+function bury({ puffs, puppy, idle }, { x, y }) {
   puffs.push({ x, y, age: 0 });
-  chargePokiness(puppy, KILL_CHARGE);
+  if (idle <= PATIENCE) chargePokiness(puppy, KILL_CHARGE);
 }

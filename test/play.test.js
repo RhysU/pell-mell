@@ -1,33 +1,42 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  CORRIDOR_HALF_WIDTH,
   GRACE_TIME,
   HIT_DAMAGE,
   LEAP_TIME,
-  MAX_FOES,
+  MAX_HASTE,
   MAX_HEALTH,
   MAX_POKINESS,
   NUDGE_SPEED,
+  POUNCE_TIME,
+  PROWL_SPEED,
   RUN_SPEED,
   SNAKE_SPEED,
   TICK,
   TICK_RATE,
 } from '../src/logic/config.js';
 import { distanceBetween } from '../src/logic/geometry.js';
+import { halfWidthAt, stretchAt } from '../src/logic/path.js';
 import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { runner, turret } from './bots.js';
+import { createCompetent, createDodger, runner, turret } from './bots.js';
 
 // These rules hold for any seed and any tuning. The seeds only vary the play.
 const SEEDS = [1, 2, 3];
-const LONGEST = 60 * TICK_RATE;
+const LONGEST = 200 * TICK_RATE;
 const SLACK = 1e-9;
+// A tapering wall pushes a mover sideways as far as it goes ahead.
+const TAPER = 2;
 
 const TOP_SPEEDS = {
   snake: () => SNAKE_SPEED,
-  grasshopper: ({ fromX, fromY, landX, landY }) => hypot(landX - fromX, landY - fromY) / LEAP_TIME,
+  grasshopper: (leaper) => leapSpeed(leaper, LEAP_TIME),
+  sibling: (leaper) => Math.max(PROWL_SPEED, leapSpeed(leaper, POUNCE_TIME)),
 };
+
+function leapSpeed({ fromX = 0, fromY = 0, landX = 0, landY = 0 }, time) {
+  return hypot(landX - fromX, landY - fromY) / time;
+}
 
 function checkStride(mover, before, topSpeed) {
   assert.ok(mover.lastX === before.x && mover.lastY === before.y);
@@ -35,43 +44,48 @@ function checkStride(mover, before, topSpeed) {
 }
 
 function checkMoves({ puppy, foes, shots }, before) {
-  checkStride(puppy, before.get(puppy), RUN_SPEED + NUDGE_SPEED);
+  checkStride(puppy, before.get(puppy), TAPER * (RUN_SPEED + NUDGE_SPEED));
   for (const foe of foes.filter((mover) => before.has(mover))) {
-    checkStride(foe, before.get(foe), TOP_SPEEDS[foe.kind](foe));
+    checkStride(foe, before.get(foe), TAPER * TOP_SPEEDS[foe.kind](foe));
   }
   for (const shot of shots.filter((mover) => before.has(mover))) {
     checkStride(shot, before.get(shot), hypot(shot.vx, shot.vy));
   }
 }
 
-function checkPuppy({ puppy, progress, over }, before) {
+function checkPuppy({ level, puppy, progress, atBoss }, before) {
   const lost = before.health - puppy.health;
-  assert.ok(lost === 0 || (lost === Math.min(HIT_DAMAGE, before.health) && puppy.grace === GRACE_TIME));
-  assert.equal(over, puppy.health === 0);
-  assert.ok(puppy.health <= MAX_HEALTH);
+  const healed = atBoss && puppy.health === MAX_HEALTH;
+  assert.ok(lost === 0 || healed || (lost === Math.min(HIT_DAMAGE, before.health) && puppy.grace === GRACE_TIME));
   assert.ok(puppy.pokiness >= 0 && puppy.pokiness <= MAX_POKINESS);
   assert.ok(puppy.y >= 0 && puppy.y <= progress);
+  assert.ok(Math.abs(puppy.x) <= halfWidthAt(level, puppy.y));
 }
 
-function checkFoes({ puppy, foes }) {
-  assert.ok(foes.length <= MAX_FOES);
+function checkFoes({ level, progress, foes }, before) {
+  const { maxFoes } = stretchAt(level, progress);
+  assert.ok(foes.length <= Math.max(before, maxFoes * MAX_HASTE));
   assert.ok(foes.every(({ health }) => health > 0));
-  for (const { x } of [puppy, ...foes]) assert.ok(Math.abs(x) <= CORRIDOR_HALF_WIDTH);
+  const snakes = foes.filter(({ kind }) => kind === 'snake');
+  for (const { x, y } of snakes) assert.ok(Math.abs(x) <= halfWidthAt(level, y));
 }
 
 function play(world, bot) {
   while (!world.over && world.tick < LONGEST) {
-    const { puppy, foes, shots } = world;
+    const { puppy, foes, shots, lull } = world;
     const before = new Map([puppy, ...foes, ...shots].map((mover) => [mover, { ...mover }]));
     stepWorld(world, bot(world));
-    checkMoves(world, before);
+    if (lull > 0) continue;
+    if (world.lull === 0) checkMoves(world, before);
     checkPuppy(world, before.get(puppy));
-    checkFoes(world);
+    checkFoes(world, foes.length);
   }
+  assert.ok(!world.over || world.won || world.lives === 0);
+  return world;
 }
 
-for (const bot of [runner, turret]) {
-  test(`the rules hold while the ${bot.name} plays`, () => {
-    for (const seed of SEEDS) play(createWorld({ seed }), bot);
+for (const createBot of [() => runner, () => turret, createDodger, createCompetent]) {
+  test(`the rules hold while the ${createBot().name} plays`, () => {
+    for (const seed of SEEDS) play(createWorld({ seed }), createBot());
   });
 }

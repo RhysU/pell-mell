@@ -3,22 +3,37 @@ import { MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader } from
 const NAMES = [
   'bark',
   'board',
+  'clump',
+  'cream',
   'daisy',
+  'fence',
+  'gold',
+  'hole',
   'hopper-leap',
   'hopper-rest',
   'horizon',
+  'lush',
   'marigold',
   'meadow',
   'path',
+  'planks',
   'puff',
   'puppy-left',
   'puppy-right',
   'puppy-stand',
+  'quilt',
+  'road',
+  'shortcake',
   'shot',
+  'sibling-leap',
+  'sibling-stand',
   'snake-body',
   'snake-head',
+  'splat',
+  'strawberry',
   'tuft',
   'verge',
+  'water',
 ];
 const FLASH = 8;
 
@@ -48,8 +63,14 @@ export const tile = (texture, across, along) => {
 export const cutout = (map, options) =>
   new MeshBasicMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, ...options });
 
-export const flashing = (map) => {
+const flashing = (map) => {
   const material = cutout(map);
   material.color.setScalar(FLASH);
   return material;
+};
+
+export const createSkin = (texture) => ({ plain: cutout(texture), hurt: flashing(texture) });
+
+export const wear = (mesh, { plain, hurt }, foe) => {
+  mesh.material = foe.hurt > 0 ? hurt : plain;
 };

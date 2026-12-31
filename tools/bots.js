@@ -1,0 +1,61 @@
+import { TICK_RATE } from '../src/logic/config.js';
+import { stretchAt } from '../src/logic/path.js';
+import { createWorld, stepWorld } from '../src/logic/world.js';
+import { createCompetent, createDodger, runner, turret } from '../test/bots.js';
+
+// Fail when the competent bot, which stands for a fair player, wins less often than this.
+const FAIR_SHARE = 0.9;
+const LONGEST = 600 * TICK_RATE;
+const games = Number(process.argv[2] ?? 100);
+const level = Number(process.argv[3] ?? 1);
+
+const placeOf = ({ level, progress, atBoss }) => (atBoss ? 'boss' : stretchAt(level, progress).look);
+
+// Time each part from the last fresh start, since a fall begins it again.
+const play = (createBot, seed) => {
+  const world = createWorld({ seed, level });
+  const bot = createBot();
+  const game = { falls: [], slow: 0, hill: 0, boss: 0 };
+  let begun = 0;
+  while (!world.over && world.tick < LONGEST) {
+    const { lives, atBoss } = world;
+    stepWorld(world, bot(world));
+    if (world.slow) game.slow += 1 / TICK_RATE;
+    if (world.lives < lives) {
+      game.falls.push([placeOf(world), world.puppy.hurtBy]);
+      begun = world.tick;
+    }
+    if (world.atBoss && !atBoss) {
+      game.hill = (world.tick - begun) / TICK_RATE;
+      begun = world.tick;
+    }
+  }
+  if (world.won) game.boss = (world.tick - begun) / TICK_RATE;
+  return { ...game, won: world.won, seconds: world.tick / TICK_RATE };
+};
+
+const median = (numbers) => Math.round(numbers.toSorted((a, b) => a - b)[Math.floor(numbers.length / 2)] ?? NaN);
+
+const tally = (names) => {
+  const counts = {};
+  for (const name of names) counts[name] = (counts[name] ?? 0) + 1;
+  return Object.entries(counts).sort(([, a], [, b]) => b - a).map(([name, count]) => `${name} ${count}`).join(', ');
+};
+
+const report = (name, played) => {
+  const wins = played.filter(({ won }) => won).length;
+  const falls = played.flatMap((game) => game.falls);
+  const spent = (part) => median(played.map((game) => game[part]).filter(Boolean));
+  console.log(`${name}: won ${wins} of ${games}`);
+  console.log(`  without a fall: ${played.filter((game) => game.won && !game.falls.length).length}`);
+  console.log(`  median seconds: game ${spent('seconds')}, path ${spent('hill')}, boss ${spent('boss')}, slowed ${spent('slow')}`);
+  console.log(`  falls by place: ${tally(falls.map(([place]) => place))}`);
+  console.log(`  falls by cause: ${tally(falls.map(([, cause]) => cause))}`);
+  return wins;
+};
+
+const BOTS = { runner: () => runner, turret: () => turret, dodger: createDodger, competent: createCompetent };
+
+const wins = Object.entries(BOTS).map(([name, createBot]) =>
+  report(name, Array.from({ length: games }, (_, seed) => play(createBot, seed + 1))));
+if (wins.at(-1) < FAIR_SHARE * games) process.exitCode = 1;

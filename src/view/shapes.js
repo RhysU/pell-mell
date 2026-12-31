@@ -1,8 +1,11 @@
 import {
-  BufferGeometry, CircleGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial,
+  BufferGeometry, CircleGeometry, CustomBlending, Float32BufferAttribute, Mesh, MeshBasicMaterial,
 } from 'three';
 
 export const SHADOW_HEIGHT = 0.02;
+
+// Blend among opaque shapes in render order, since three draws transparent ones last.
+export const blendInOrder = { blending: CustomBlending };
 
 export const oval = (x, y, width, height) =>
   new CircleGeometry(0.5, 20).scale(width, height, 1).translate(x, y, 0);

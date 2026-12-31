@@ -1,5 +1,27 @@
+import {
+  BERRY_TIME,
+  INPUT_STEPS,
+  LEAP_TIME,
+  PUPPY_RADIUS,
+  RUN_SPEED,
+  SLOW_SCALE,
+  SPLAT_RADIUS,
+  TURN_SPEED,
+  WALK_SHARE,
+} from '../src/logic/config.js';
 import { angleTo, clamp, distanceBetween, turnBetween } from '../src/logic/geometry.js';
+import { clampToPath } from '../src/logic/path.js';
+import { lettersOf } from '../src/logic/puppy.js';
 import { IDLE } from './helpers.js';
+
+const REACTION_TICKS = 10;
+const LOOK_AHEAD = [0.15, 0.3, 0.45, 0.6, 0.8, 1];
+const AIM_AT = 0.3;
+const TURNS = [-1, -0.5, 0, 0.5, 1];
+const FORWARDS = [0, WALK_SHARE, 1];
+const SIGHT = 8;
+const SHOOTING_RANGE = 15;
+const CROWDED = { range: 3, shots: 3 };
 
 // Head for the goal and ignore foes.
 export function runner() {
@@ -8,7 +30,101 @@ export function runner() {
 
 // Stand still and aim at the nearest foe.
 export function turret({ puppy, foes }) {
-  const [nearest] = foes.toSorted((a, b) => distanceBetween(a, puppy) - distanceBetween(b, puppy));
+  const nearest = nearestTo(puppy, foes);
   if (!nearest) return IDLE;
-  return { ...IDLE, turn: clamp(2 * turnBetween(puppy.facing, angleTo(puppy, nearest)), -1, 1), poky: !puppy.tapped };
+  return { ...IDLE, turn: turnToward(puppy, angleTo(puppy, nearest)), poky: !puppy.tapped };
+}
+
+// Avoid every shot and never aim.
+export function createDodger() {
+  return createPlanner('dodger', { aim: 0, spends: false });
+}
+
+// Aim, dodge, press on, and spend Pokiness when crowded.
+export function createCompetent() {
+  return createPlanner('competent', { aim: 6, spends: true });
+}
+
+// Look ahead along a few choices, and act on the safest one reaction late.
+function createPlanner(name, { aim, spends }) {
+  let choice = IDLE;
+  let next = IDLE;
+  const plan = (world) => {
+    const { puppy, tick } = world;
+    if (tick % REACTION_TICKS === 0) {
+      choice = next;
+      next = safestChoice(world, aim);
+    }
+    return { ...choice, poky: spends && !puppy.tapped && isCrowded(world) };
+  };
+  Object.defineProperty(plan, 'name', { value: name });
+  return plan;
+}
+
+function safestChoice(world, aim) {
+  const { puppy } = world;
+  if (puppy.blanketed) return { ...IDLE, turn: puppy.spun < 0 ? -1 : 1 };
+  const target = nearestTo(puppy, world.foes.filter((foe) => isWorthAiming(foe, puppy)));
+  const bearing = aim && target ? angleTo(puppy, target) : 0;
+  const turns = [...TURNS, turnToward(puppy, bearing)];
+  const choices = FORWARDS.flatMap((forward) => turns.map((turn) => ({ ...IDLE, turn, forward })));
+  const dangers = dangersNear(world);
+  const costs = choices.map((choice) => costOf(world, choice, { dangers, bearing, aim }));
+  return choices[costs.indexOf(Math.min(...costs))];
+}
+
+function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing, aim }) {
+  const spot = { x: puppy.x, y: puppy.y, facing: puppy.facing };
+  let cost = 0;
+  let before = 0;
+  for (const time of LOOK_AHEAD) {
+    const elapsed = time - before;
+    spot.facing += turn * TURN_SPEED * elapsed;
+    spot.x += Math.sin(spot.facing) * forward * RUN_SPEED * elapsed;
+    spot.y += Math.cos(spot.facing) * forward * RUN_SPEED * elapsed;
+    spot.x = clampToPath(level, spot);
+    for (const danger of dangers) cost += danger(spot, before, time) / (0.5 + time);
+    before = time;
+  }
+  const facing = puppy.facing + turn * TURN_SPEED * AIM_AT;
+  cost += Math.abs(turnBetween(facing, bearing)) * (aim || 1);
+  return atBoss ? cost : cost - (spot.y - puppy.y);
+}
+
+// Price each danger by how close he comes to it between two times.
+function dangersNear({ puppy, shots, berries, foes, slow }) {
+  const pace = slow ? SLOW_SCALE : 1;
+  const flying = shots.filter((shot) => distanceBetween(shot, puppy) < SIGHT).map((shot) => (spot, before, time) => {
+    const middle = ((before + time) / 2) * pace;
+    const gap = distanceBetween(spot, { x: shot.x + shot.vx * middle, y: shot.y + shot.vy * middle });
+    return gap < PUPPY_RADIUS + 0.35 ? 40 : 0;
+  });
+  const landing = (mover, flight, radius) => (spot, before, time) => {
+    const left = (flight - mover.clock) / pace;
+    return left < time + 0.2 && distanceBetween(spot, { x: mover.landX, y: mover.landY }) < radius ? 40 : 0;
+  };
+  const leaping = foes.filter(({ phase }) => phase === 'leap' || phase === 'pounce');
+  return [
+    ...flying,
+    ...berries.map((berry) => landing(berry, BERRY_TIME, SPLAT_RADIUS + 0.7)),
+    ...leaping.map((foe) => landing(foe, LEAP_TIME, 1.5)),
+  ];
+}
+
+function isWorthAiming(foe, puppy) {
+  return !foe.hidden && distanceBetween(foe, puppy) < SHOOTING_RANGE;
+}
+
+function isCrowded({ puppy, shots, slow }) {
+  if (slow || lettersOf(puppy) === 0) return false;
+  return shots.filter((shot) => distanceBetween(shot, puppy) < CROWDED.range).length >= CROWDED.shots;
+}
+
+function nearestTo(puppy, foes) {
+  return foes.toSorted((a, b) => distanceBetween(a, puppy) - distanceBetween(b, puppy))[0];
+}
+
+function turnToward({ facing }, bearing) {
+  const share = clamp(2 * turnBetween(facing, bearing), -1, 1);
+  return Math.round(share * INPUT_STEPS) / INPUT_STEPS;
 }

@@ -361,6 +361,56 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
   expect(box.y + box.height).toBeLessThanOrEqual(controls.y);
 });
 
+test('the opening sign shows until he starts', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#sign')).toBeVisible();
+  await start(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(page.locator('#sign')).toBeHidden();
+});
+
+test('the bar names the stretch and fills', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await expect(page.locator('#stretch')).toHaveText('Digging under the fence');
+  await page.evaluate(() => { window.pellMell.run.world.puppy.y = 200; });
+  await expect(page.locator('#stretch')).toHaveText('Crossing the bridge');
+  const share = async () => (await page.locator('#journey-fill').boundingBox()).width / 330;
+  expect(await share()).toBeGreaterThan(0.45);
+  expect(await share()).toBeLessThan(0.65);
+});
+
+test('a fall costs a kerchief', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.health = 0; });
+  await expect(page.locator('#banner')).toHaveText('2 lives left');
+  await expect(page.locator('#lives .lost')).toHaveCount(1);
+  await expect(page.locator('#banner')).toHaveText('');
+});
+
+test('?boss starts at the boss, and felling him wins the dessert', async ({ page }) => {
+  await open(page, '?boss');
+  await start(page);
+  await expect(page.locator('#journey')).toHaveClass('boss');
+  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await expect(message(page)).toHaveText('Tap to play again');
+  await expect(page.locator('#dessert')).toBeVisible();
+});
+
+test('a blanket covers the view until he spins free', async ({ page }) => {
+  await open(page, '?god');
+  await start(page);
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { blanketed: true, spun: 0 }));
+  await expect(page.locator('#blanket')).toBeVisible();
+  await expect(page.locator('#banner')).toHaveText('Spin!');
+  const fingers = await createFingers(page);
+  await fingers.pressAt(1, 60, 660);
+  await fingers.slide(1, 100, 0);
+  await expect(page.locator('#blanket')).toBeHidden();
+  await fingers.lift();
+});
+
 test('the end offers choices, then a tap starts the next seed', async ({ page }) => {
   await playToEnd(page);
   const { options } = await recordingOf(page);
