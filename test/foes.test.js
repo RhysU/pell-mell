@@ -6,7 +6,7 @@ import {
   CORRIDOR_HALF_WIDTH,
   FIRST_SPAWN_TIME,
   FOE_RANGE,
-  FOE_SHOT_RANGE,
+  FOE_SHOT_LIFE,
   GRASSHOPPER_HEALTH,
   GRASSHOPPER_REACH_HEIGHT,
   HIT_DAMAGE,
@@ -16,6 +16,7 @@ import {
   LEAP_TIME,
   MAX_FOES,
   MAX_HEALTH,
+  MAX_POKINESS,
   PUFF_TIME,
   REST_TIME,
   RUN_SPEED,
@@ -26,9 +27,10 @@ import {
 } from '../src/logic/config.js';
 import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geometry.js';
 import { createGrasshopper } from '../src/logic/grasshopper.js';
+import { fireShot } from '../src/logic/shots.js';
 import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { hold, hushPuppy, IDLE, movePuppy, quietWorld, RIGHT } from './helpers.js';
+import { hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld, RIGHT } from './helpers.js';
 
 function worldWithSnake(spot) {
   const world = quietWorld();
@@ -216,7 +218,7 @@ test('foes stay capped and shots stay bounded over minutes of play', () => {
     assert.ok(world.foes.length <= MAX_FOES);
     assert.ok(world.shots.length < 200);
     for (const shot of world.shots) {
-      assert.ok(distanceBetween(shot, world.puppy) <= FOE_SHOT_RANGE);
+      assert.ok(shot.life > 0 && shot.life <= FOE_SHOT_LIFE);
     }
   });
   assert.equal(world.tick, 180 / TICK);
@@ -242,4 +244,16 @@ test('a grasshopper leads a running puppy', () => {
   const ahead = { x: 0, y: RUN_SPEED * LEAP_TIME };
   const distance = Math.hypot(grasshopper.landX - ahead.x, grasshopper.landY - ahead.y);
   assert.ok(distance > LAND_NEAR - 1e-9 && distance < LAND_FAR + 1e-9);
+});
+
+test('a shot dies of age, more slowly under Poky', () => {
+  const world = quietWorld();
+  fireShot(world, { x: 0, y: 30 }, 0, 0);
+  hold(world, IDLE, FOE_SHOT_LIFE - 0.1);
+  assert.equal(world.shots.length, 1);
+  world.puppy.pokiness = MAX_POKINESS;
+  hold(world, POKY, 0.2);
+  assert.equal(world.shots.length, 1);
+  hold(world, IDLE, 0.1);
+  assert.equal(world.shots.length, 0);
 });

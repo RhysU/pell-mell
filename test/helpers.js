@@ -1,4 +1,4 @@
-import { TICK_RATE, WALK_SHARE } from '../src/logic/config.js';
+import { FOE_SHOT_LIFE, TICK_RATE, WALK_SHARE } from '../src/logic/config.js';
 import { launch, placeAt } from '../src/logic/geometry.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 
@@ -23,7 +23,7 @@ export function hold(world, input, seconds, onTick = () => {}) {
 }
 
 export function addShot(world, spot, angle = 0, speed = 0) {
-  const shot = { ...launch(spot, angle, speed), missed: false };
+  const shot = { ...launch(spot, angle, speed), life: FOE_SHOT_LIFE, missed: false };
   world.shots.push(shot);
   return shot;
 }

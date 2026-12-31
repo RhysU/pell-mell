@@ -99,6 +99,7 @@ Do not quote the lines.
 
 Base the enemies on the creatures seen going up and down the hill.
 Give each creature one movement that forces a different response.
+Keep them slow, since the puppy is poky. Let their shots expire within seconds.
 
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
