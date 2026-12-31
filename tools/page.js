@@ -6,7 +6,7 @@ const MAP = /(<script type="importmap">)[^<]*/;
 const ID = /(<span id="build">)\w*/;
 const VERSION = /(\.(?:css|js))\?v=\w*/g;
 
-const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
+const read = (path) => readFileSync(new URL(path, ROOT));
 
 const scriptsIn = (folder) =>
   readdirSync(new URL(folder, ROOT), { recursive: true })
@@ -15,6 +15,8 @@ const scriptsIn = (folder) =>
     .sort();
 
 const scripts = () => [...scriptsIn('src/'), ...scriptsIn('vendor/')];
+
+const images = () => readdirSync(new URL('art/', ROOT)).map((name) => `art/${name}`).sort();
 
 const blank = (html) => html.replace(MAP, '$1').replace(ID, '$1').replace(VERSION, '$1?v=');
 
@@ -35,7 +37,7 @@ export const pageFile = new URL('index.html', ROOT);
 
 export const stampPage = (html) => {
   const page = blank(html);
-  const id = hashOf([page, ...['style.css', ...scripts()].flatMap((path) => [path, read(path)])]);
+  const id = hashOf([page, ...['style.css', ...images(), ...scripts()].flatMap((path) => [path, read(path)])]);
   return page
     .replace(MAP, (_, tag) => tag + importMap(id))
     .replace(ID, (_, tag) => tag + id)

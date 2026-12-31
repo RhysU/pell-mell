@@ -1,6 +1,7 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
+import { createHorizon } from './horizon.js';
 import { createPrints } from './prints.js';
 import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
@@ -8,7 +9,7 @@ import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
 
 const MAX_PIXEL_RATIO = 2;
-const SKY = 0xbfe0ea;
+const HAZE = 0xc3cf95;
 const FOG = { near: 45, far: 95 };
 const CAMERA = { fov: 80, near: 0.5, far: 150, height: 9, back: 17.2, pitch: 0.688 };
 // The damage bar and buttons cover this share of the screen, so things there do not count as seen.
@@ -21,25 +22,27 @@ const NOTICE_HEIGHT = 1.9;
 
 const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
-export const createView = (canvas) => {
+export const createView = (canvas, art) => {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
-  const ground = createGround();
+  const ground = createGround(art);
+  const horizon = createHorizon(art);
   const prints = createPrints();
-  const puppy = createPuppy();
-  const foes = createFoes();
+  const puppy = createPuppy(art);
+  const foes = createFoes(art);
   const shots = createShots();
-  const puffs = createPuffs();
+  const puffs = createPuffs(art);
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();
   const hint = { angle: 0 };
   let world;
 
-  scene.background = new Color(SKY);
-  scene.fog = new Fog(SKY, FOG.near, FOG.far);
+  scene.background = new Color(HAZE);
+  scene.fog = new Fog(HAZE, FOG.near, FOG.far);
   scene.add(
     ground.object,
+    horizon.object,
     prints.object,
     puppy.object,
     foes.object,
@@ -66,8 +69,9 @@ export const createView = (canvas) => {
     pose.facing = lerpAngle(world.puppy.lastFacing, world.puppy.facing, alpha);
     aimCamera();
     ground.follow(pose.y);
+    horizon.follow(pose);
     prints.follow(pose.y);
-    puppy.place(pose, world.puppy.grace);
+    puppy.place(pose, world.puppy);
     foes.place(world.foes, alpha, pose.facing);
     shots.place(world, alpha, camera);
     puffs.place(world.puffs, camera);

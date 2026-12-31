@@ -5,7 +5,7 @@ import { extname } from 'node:path';
 const PORT = 8123;
 const BASE = '/pell-mell/';
 const ROOT = new URL('../', import.meta.url);
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
 
 // Serve under the GitHub Pages path, so a link from the root breaks here too.
 const server = createServer((request, response) => {

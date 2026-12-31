@@ -1,35 +1,37 @@
 import {
-  BoxGeometry, CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
+  BoxGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
 } from 'three';
 import { CORRIDOR_HALF_WIDTH } from '../logic/config.js';
 import { createRandom, nextRandom } from '../logic/random.js';
+import { cutout, tile } from './art.js';
 import { layFlat } from './shapes.js';
 
 const REACH = 108;
 const PERIOD = 12;
-const STRIPE = 3;
-const EDGE_WIDTH = 0.3;
+const EDGE_WIDTH = 0.45;
 const POST_GAP = 2;
 const POST = { width: 0.22, height: 0.9 };
-const TUFTS_PER_PERIOD = 180;
-const TUFT_SPREAD = 60;
-const COLORS = {
-  outside: 0x55793f,
-  path: 0xa9c274,
-  stripe: 0x9ab466,
-  tuft: 0x6d8f4a,
-  edge: 0xf6efd8,
-  post: 0xffffff,
-};
+const SPREAD = 60;
+const PLANTS = [
+  { name: 'tuft', count: 150, size: 0.7, margin: 0 },
+  { name: 'daisy', count: 36, size: 0.55, margin: 1 },
+  { name: 'marigold', count: 24, size: 0.55, margin: 1 },
+];
 
 // Skip depth on the ground, so coplanar layers never flicker.
-export const groundMaterial = (color) =>
-  new MeshBasicMaterial({ color, depthTest: false, depthWrite: false });
+const FLAT = { depthTest: false, depthWrite: false };
 
-const strip = (width, length, color, order) => {
-  const mesh = new Mesh(layFlat(new PlaneGeometry(width, length)), groundMaterial(color));
+export const groundMaterial = (color) => new MeshBasicMaterial({ color, ...FLAT });
+
+const strip = (width, length, material, order) => {
+  const mesh = new Mesh(layFlat(new PlaneGeometry(width, length)), material);
   mesh.renderOrder = order;
   return mesh;
+};
+
+const createTurf = (texture, width, order) => {
+  const map = tile(texture, width / PERIOD, (2 * REACH) / PERIOD);
+  return strip(width, 2 * REACH, new MeshBasicMaterial({ map, ...FLAT }), order);
 };
 
 const scatter = (geometry, material, places) => {
@@ -48,52 +50,47 @@ const scatter = (geometry, material, places) => {
 const steps = (gap) =>
   Array.from({ length: (2 * REACH) / gap }, (_, i) => i * gap - REACH);
 
-const createStripes = () => {
-  const geometry = layFlat(new PlaneGeometry(2 * CORRIDOR_HALF_WIDTH, STRIPE / 2));
-  const mesh = scatter(geometry, groundMaterial(COLORS.stripe), steps(STRIPE).map((y) => ({ x: 0, y })));
-  mesh.renderOrder = 2;
-  return mesh;
-};
-
-const createTufts = () => {
-  const random = createRandom(1);
-  const pattern = Array.from({ length: TUFTS_PER_PERIOD }, () => ({
-    x: (nextRandom(random) * 2 - 1) * TUFT_SPREAD,
+const createPlants = (random, texture, { count, size, margin }) => {
+  const inner = margin && CORRIDOR_HALF_WIDTH + margin;
+  const pattern = Array.from({ length: count }, () => ({
+    x: Math.sign(nextRandom(random) - 0.5) * (inner + nextRandom(random) * (SPREAD - inner)),
     y: nextRandom(random) * PERIOD,
-    size: 0.5 + nextRandom(random),
+    size: 0.7 + nextRandom(random) * 0.6,
   }));
-  const places = steps(PERIOD).flatMap((start) => pattern.map((tuft) => ({ ...tuft, y: tuft.y + start })));
-  const mesh = scatter(layFlat(new CircleGeometry(0.2, 6)), groundMaterial(COLORS.tuft), places);
+  const places = steps(PERIOD).flatMap((start) => pattern.map((plant) => ({ ...plant, y: plant.y + start })));
+  const mesh = scatter(layFlat(new PlaneGeometry(size, size)), cutout(texture, FLAT), places);
   mesh.renderOrder = 3;
   return mesh;
 };
 
-const createEdge = (side) => {
-  const edge = strip(EDGE_WIDTH, 2 * REACH, COLORS.edge, 4);
-  edge.position.x = side * (CORRIDOR_HALF_WIDTH + EDGE_WIDTH / 2);
-  return edge;
+const createEdges = (texture) => {
+  const material = cutout(tile(texture, 1, (2 * REACH) / PERIOD), FLAT);
+  return [-1, 1].map((side) => {
+    const edge = strip(EDGE_WIDTH, 2 * REACH, material, 4);
+    edge.position.x = side * (CORRIDOR_HALF_WIDTH + EDGE_WIDTH / 2);
+    return edge;
+  });
 };
 
-const createPosts = () => {
+const createPosts = (map) => {
   const x = CORRIDOR_HALF_WIDTH + EDGE_WIDTH;
   const places = steps(POST_GAP).flatMap((y) =>
     [-x, x].map((side) => ({ x: side, y, height: POST.height / 2 })));
   const geometry = new BoxGeometry(POST.width, POST.height, POST.width);
-  const mesh = scatter(geometry, new MeshBasicMaterial({ color: COLORS.post }), places);
+  const mesh = scatter(geometry, new MeshBasicMaterial({ map }), places);
   mesh.renderOrder = 6;
   return mesh;
 };
 
-export const createGround = () => {
+export const createGround = (art) => {
+  const random = createRandom(1);
   const group = new Group();
   group.add(
-    strip(4 * REACH, 2 * REACH, COLORS.outside, 0),
-    strip(2 * CORRIDOR_HALF_WIDTH, 2 * REACH, COLORS.path, 1),
-    createStripes(),
-    createTufts(),
-    createEdge(-1),
-    createEdge(1),
-    createPosts(),
+    createTurf(art.meadow, 4 * REACH, 0),
+    createTurf(art.path, 2 * CORRIDOR_HALF_WIDTH, 1),
+    ...PLANTS.map((plant) => createPlants(random, art[plant.name], plant)),
+    ...createEdges(art.verge),
+    createPosts(art.board),
   );
   // Jump by whole periods, so the endless ground looks still.
   const follow = (y) => {

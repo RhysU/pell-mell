@@ -116,10 +116,10 @@ test('loads, shows the build ID, and waits for a tap', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
 });
 
-test('every script and style carries the build ID', async ({ page }) => {
+test('every script, style, and image carries the build ID', async ({ page }) => {
   const addresses = [];
   page.on('request', (request) => {
-    if (['script', 'stylesheet'].includes(request.resourceType())) addresses.push(request.url());
+    if (['script', 'stylesheet', 'image'].includes(request.resourceType())) addresses.push(request.url());
   });
   await open(page);
   const id = await page.locator('#build').textContent();
@@ -350,7 +350,7 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
   await page.evaluate(async () => {
     const { createSnake } = await import(new URL('src/logic/snake.js', location));
     const { puppy, foes } = window.pellMell.run.world;
-    foes.push(createSnake({ x: 0, y: puppy.y - 14 }, puppy));
+    foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
   });
   const eye = page.locator('.eye:not(#notice):visible');
   await expect(eye).toHaveCount(1);

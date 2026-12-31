@@ -226,7 +226,7 @@ He got her love, and she still left.
 Keep the artwork in the spirit of the original story and clearly recognizable.
 Make it clearly parody, not infringement. Edginess alone does not suffice.
 Draw everything new. Use no publisher marks.
-Have a lawyer read the design before producing art, and the game before release.
+Have a lawyer read the design now, and the game before release.
 
 ## Technology
 

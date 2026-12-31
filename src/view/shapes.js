@@ -1,6 +1,9 @@
-import { BufferGeometry, CircleGeometry, Color, Float32BufferAttribute } from 'three';
+import {
+  BufferGeometry, CircleGeometry, Color, Float32BufferAttribute, Mesh, MeshBasicMaterial,
+} from 'three';
 
 const LAYER_GAP = 0.01;
+const SHADOW_HEIGHT = 0.02;
 
 export const oval = (x, y, width, height, color) => ({
   geometry: new CircleGeometry(0.5, 20).scale(width, height, 1).translate(x, y, 0),
@@ -24,5 +27,15 @@ export const stack = (parts) => {
 
 // Lay a shape drawn in x and y on the ground, with y along the heading.
 export const layFlat = (geometry) => geometry.rotateX(-Math.PI / 2);
+
+export const shadowMaterial = new MeshBasicMaterial({
+  color: 0x1c2a10, transparent: true, opacity: 0.35, depthWrite: false,
+});
+
+export const createShadow = (geometry, material = shadowMaterial) => {
+  const mesh = new Mesh(geometry, material);
+  mesh.position.y = SHADOW_HEIGHT;
+  return mesh;
+};
 
 export const lerp = (a, b, t) => a + (b - a) * t;
