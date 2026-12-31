@@ -28,7 +28,7 @@ export const PUSH_BRAKING = 30;
 
 export const MAX_POKINESS = 100;
 export const LETTER_POKINESS = MAX_POKINESS / 4;
-export const LETTER_TIME = 1.5;
+export const LETTER_TIME = 3;
 export const SLOW_SCALE = 0.3;
 export const HIT_CHARGE = 30;
 export const KILL_CHARGE = 8;
