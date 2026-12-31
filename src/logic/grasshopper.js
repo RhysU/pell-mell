@@ -3,6 +3,8 @@ import {
   BURST_SPEED,
   GRASSHOPPER_DISTANCE,
   GRASSHOPPER_HEALTH,
+  GRASSHOPPER_RADIUS,
+  GRASSHOPPER_REACH_HEIGHT,
   LAND_BEHIND_CHANCE,
   LAND_FAR,
   LAND_NEAR,
@@ -14,6 +16,13 @@ import { angleTo, clampToCorridor, placeAt, spotAround } from './geometry.js';
 import { nextRandom } from './random.js';
 import { fireShot } from './shots.js';
 import { cos, sin } from './trig.js';
+
+export const grasshopper = {
+  radius: GRASSHOPPER_RADIUS,
+  isInReach: ({ height }) => height < GRASSHOPPER_REACH_HEIGHT,
+  step,
+  bump: () => {},
+};
 
 export function createGrasshopper({ random, puppy }) {
   const angle = landingAngle(random, puppy);
@@ -30,7 +39,7 @@ export function createGrasshopper({ random, puppy }) {
   return grasshopper;
 }
 
-export function stepGrasshopper(world, grasshopper, elapsed) {
+function step(world, grasshopper, elapsed) {
   grasshopper.lastHeight = grasshopper.height;
   grasshopper.clock += elapsed;
   if (grasshopper.phase === 'leap') leap(world, grasshopper);

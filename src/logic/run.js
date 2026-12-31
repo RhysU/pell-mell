@@ -30,17 +30,10 @@ export function unpackRun(text) {
   return { options, checks, inputs: inputs.flatMap(([code, count]) => Array(count).fill(code)) };
 }
 
-export function replay(options, inputs, onTick) {
-  return rerun(options, inputs, onTick).world;
-}
-
 // Play the inputs as a new run, with checks of its own.
-export function rerun(options, inputs, onTick = () => {}) {
+export function rerun(options, inputs) {
   const run = createRun(options);
-  for (const code of inputs) {
-    stepRun(run, decodeInput(code));
-    onTick(run.world);
-  }
+  for (const code of inputs) stepRun(run, decodeInput(code));
   return run;
 }
 

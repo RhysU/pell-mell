@@ -1,28 +1,24 @@
 import {
   FOE_RANGE,
-  GRASSHOPPER_RADIUS,
-  GRASSHOPPER_REACH_HEIGHT,
   HURT_TIME,
   KILL_CHARGE,
   NUDGE_SPEED,
   PUFF_TIME,
   PUPPY_RADIUS,
-  SNAKE_RADIUS,
 } from './config.js';
 import { distanceBetween, rememberPlace } from './geometry.js';
-import { stepGrasshopper } from './grasshopper.js';
+import { grasshopper } from './grasshopper.js';
 import { chargePokiness, pushPuppy } from './puppy.js';
-import { stepSnake, turnTail } from './snake.js';
+import { snake } from './snake.js';
 
-const STEPS = { snake: stepSnake, grasshopper: stepGrasshopper };
-const RADII = { snake: SNAKE_RADIUS, grasshopper: GRASSHOPPER_RADIUS };
+const KINDS = { snake, grasshopper };
 
 export function stepFoes(world, elapsed) {
   for (const foe of world.foes) {
     rememberPlace(foe);
     foe.age += elapsed;
     foe.hurt = Math.max(0, foe.hurt - elapsed);
-    STEPS[foe.kind](world, foe, elapsed);
+    KINDS[foe.kind].step(world, foe, elapsed);
   }
   world.foes = world.foes.filter((foe) => distanceBetween(foe, world.puppy) <= FOE_RANGE);
 }
@@ -46,15 +42,12 @@ export function touchPuppy(world) {
   const foe = world.foes.find((candidate) => touches(candidate, world.puppy, PUPPY_RADIUS));
   if (!foe) return;
   pushPuppy(world, foe, NUDGE_SPEED);
-  if (foe.kind === 'snake') turnTail(foe, world.puppy);
+  KINDS[foe.kind].bump(foe, world.puppy);
 }
 
 function touches(foe, spot, radius) {
-  return isInReach(foe) && distanceBetween(foe, spot) <= RADII[foe.kind] + radius;
-}
-
-function isInReach({ kind, height }) {
-  return kind !== 'grasshopper' || height < GRASSHOPPER_REACH_HEIGHT;
+  const kind = KINDS[foe.kind];
+  return kind.isInReach(foe) && distanceBetween(foe, spot) <= kind.radius + radius;
 }
 
 function hurtFoe(foe) {

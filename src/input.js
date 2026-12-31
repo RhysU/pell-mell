@@ -1,4 +1,5 @@
 import { INPUT_STEPS, WALK_SHARE } from './logic/config.js';
+import { clamp } from './logic/geometry.js';
 
 const REACH = 66;
 const DEAD_ZONE = 14;
@@ -8,8 +9,6 @@ const KEYS = {
   ArrowUp: { forward: WALK_SHARE },
   Space: { poky: true },
 };
-
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 const distanceTo = ({ left, right, top, bottom }, x, y) =>
   Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));

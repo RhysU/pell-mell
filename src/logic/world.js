@@ -1,14 +1,13 @@
 import { stepBarks } from './barks.js';
 import { FIRST_SPAWN_TIME, SLOW_SCALE, TICK } from './config.js';
-import { createDrift, moveDrift } from './drift.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
 import { createPuppy, stepPuppy } from './puppy.js';
 import { createRandom } from './random.js';
 import { landShots, moveShots } from './shots.js';
 import { stepSpawner } from './spawner.js';
 
-export function createWorld({ seed, shotCount = 0, god = false }) {
-  const world = {
+export function createWorld({ seed, god = false }) {
+  return {
     tick: 0,
     random: createRandom(seed),
     progress: 0,
@@ -21,11 +20,8 @@ export function createWorld({ seed, shotCount = 0, god = false }) {
     foes: [],
     shots: [],
     barks: [],
-    drift: [],
     puffs: [],
   };
-  world.drift = createDrift(world, shotCount);
-  return world;
 }
 
 export function stepWorld(world, input) {
@@ -33,7 +29,6 @@ export function stepWorld(world, input) {
   stepPuppy(world, input);
   stepBarks(world);
   const elapsed = world.slow ? TICK * SLOW_SCALE : TICK;
-  moveDrift(world, elapsed);
   moveShots(world, elapsed);
   agePuffs(world, elapsed);
   stepFoes(world, elapsed);

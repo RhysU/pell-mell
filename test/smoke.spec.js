@@ -296,7 +296,6 @@ test('?shots=300 draws 300 shots', async ({ page }) => {
   });
   await open(page, '?shots=300');
   await start(page);
-  expect((await world(page)).drift).toHaveLength(300);
   expect(await page.evaluate(() => [...window.instanceCounts])).toContain(300);
 });
 

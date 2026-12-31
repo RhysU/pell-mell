@@ -15,10 +15,6 @@ export const TURN_SPEED = 2.8;
 export const TURN_ACCELERATION = 8;
 export const TURN_BRAKING = 16;
 
-export const SHOT_SPEED = 5;
-export const SHOT_AREA_AHEAD = 5;
-export const SHOT_AREA_RADIUS = 8;
-
 export const MAX_HEALTH = 100;
 export const HIT_DAMAGE = 20;
 export const GRACE_TIME = 0.7;

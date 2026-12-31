@@ -2,6 +2,7 @@ import {
   CORRIDOR_HALF_WIDTH,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
+  SNAKE_RADIUS,
   SNAKE_SHOT_GAP,
   SNAKE_SHOT_SPEED,
   SNAKE_SPEED,
@@ -20,6 +21,13 @@ import {
 import { fireShot } from './shots.js';
 import { cos, sin } from './trig.js';
 
+export const snake = {
+  radius: SNAKE_RADIUS,
+  isInReach: () => true,
+  step,
+  bump: turnTail,
+};
+
 // The snake weaves its facing about its course.
 export function createSnake(spot, puppy) {
   const course = angleTo(spot, puppy);
@@ -35,7 +43,7 @@ export function createSnake(spot, puppy) {
   };
 }
 
-export function stepSnake(world, snake, elapsed) {
+function step(world, snake, elapsed) {
   // Slither straight on when near, or it circles him forever.
   const near = distanceBetween(snake, world.puppy) < SNAKE_NEAR_RANGE;
   if (!near) steer(snake, world.puppy, elapsed);
@@ -47,7 +55,7 @@ export function stepSnake(world, snake, elapsed) {
 }
 
 // Leave after a bump, or it plows him along forever.
-export function turnTail(snake, puppy) {
+function turnTail(snake, puppy) {
   snake.course = angleTo(puppy, snake);
 }
 

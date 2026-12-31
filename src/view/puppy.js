@@ -12,7 +12,7 @@ export const createPuppy = (art) => {
   const standing = cutout(art['puppy-stand']);
   const steps = [cutout(art['puppy-left']), cutout(art['puppy-right'])];
   const body = new Mesh(new PlaneGeometry(SIZE.width, SIZE.height), standing);
-  const group = new Group().add(createShadow(layFlat(oval(0, 0, 1, 0.9, 0).geometry)), body);
+  const group = new Group().add(createShadow(layFlat(oval(0, 0, 1, 0.9))), body);
   let walked = 0;
   body.rotation.x = TILT - Math.PI / 2;
   body.position.y = LIFT;

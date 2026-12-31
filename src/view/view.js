@@ -1,4 +1,5 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import { turnBetween } from '../logic/geometry.js';
 import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
@@ -20,7 +21,7 @@ const TRAIL_AHEAD_DEPTH = 4;
 const NOTICE_TIME = 0.6;
 const NOTICE_HEIGHT = 1.9;
 
-const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+const lerpAngle = (a, b, t) => a + turnBetween(a, b) * t;
 
 export const createView = (canvas, art) => {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -62,7 +63,7 @@ export const createView = (canvas, art) => {
     camera.updateMatrixWorld();
   };
 
-  const draw = (current, alpha) => {
+  const draw = (current, alpha, drift = []) => {
     world = current;
     pose.x = lerp(world.puppy.lastX, world.puppy.x, alpha);
     pose.y = lerp(world.puppy.lastY, world.puppy.y, alpha);
@@ -73,7 +74,7 @@ export const createView = (canvas, art) => {
     prints.follow(pose.y);
     puppy.place(pose, world.puppy);
     foes.place(world.foes, alpha, pose.facing);
-    shots.place(world, alpha, camera);
+    shots.place(world, drift, alpha, camera);
     puffs.place(world.puffs, camera);
     renderer.render(scene, camera);
   };
