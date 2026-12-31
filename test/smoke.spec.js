@@ -125,7 +125,7 @@ test('a thumb below the buttons still presses one', async ({ page }) => {
   await start(page);
   const fingers = await createFingers(page);
   await fingers.pressAt(1, 40, 775);
-  await expect(page.locator('.held')).toHaveAttribute('data-button', 'left');
+  await expect(page.locator('.held')).toHaveAttribute('data-button', 'poky');
   await fingers.lift();
 });
 
@@ -138,6 +138,27 @@ test('a two-thumb tap starts one loop, which pauses', async ({ page }) => {
   await waitTicks(page, 5);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expectPaused(page);
+});
+
+test('Poky lies below left, forward, and right', async ({ page }) => {
+  await open(page);
+  const boxes = await Promise.all(['left', 'forward', 'right', 'poky']
+    .map((name) => page.locator(`[data-button=${name}]`).boundingBox()));
+  const [left, forward, right, poky] = boxes;
+  expect(left.x).toBeLessThan(forward.x);
+  expect(forward.x).toBeLessThan(right.x);
+  expect(poky.y).toBeGreaterThan(forward.y + forward.height);
+  expect(poky.width).toBeGreaterThan(3 * forward.width);
+});
+
+test('a thumb past the right edge turns right, not Poky', async ({ page }) => {
+  await open(page);
+  await start(page);
+  const fingers = await createFingers(page);
+  const { y } = await page.locator('[data-button=right]').boundingBox();
+  await fingers.pressAt(1, 358, y + 90);
+  await expect(page.locator('.held')).toHaveAttribute('data-button', 'right');
+  await fingers.lift();
 });
 
 const interruptions = {

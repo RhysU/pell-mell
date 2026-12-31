@@ -60,7 +60,8 @@ Change the enemies or their patterns where the look changes, after about twenty 
 Follow the Poky Little Puppy from behind, almost like the World Map of FF7.
 Raise the camera high enough to see shots coming.
 Place the puppy high on the screen, so thumbs do not hide threats from behind.
-Keep the controls very minimal: left, right, forward, and Poky.
+Keep the controls very minimal: left, forward, right, and Poky.
+Set left, forward, and right in a row, with Poky as a bar below.
 Put the UI, except the meter of mother's love, at the bottom of the screen to avoid obscuring the action.
 Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
 

@@ -1,5 +1,8 @@
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'forward', Space: 'poky' };
 
+const distanceTo = ({ left, right, top, bottom }, x, y) =>
+  Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+
 export const createInput = (controls) => {
   const buttons = [...controls.querySelectorAll('[data-button]')];
   const holds = new Map();
@@ -26,13 +29,15 @@ export const createInput = (controls) => {
     refresh();
   };
 
-  // Pick by column, so a thumb that drifts up or down keeps its button.
-  const buttonAt = (x) =>
-    (buttons.find((button) => x < button.getBoundingClientRect().right) ?? buttons.at(-1)).dataset.button;
+  // Pick the nearest, so a thumb that drifts off a button keeps it.
+  const buttonAt = ({ clientX, clientY }) => {
+    const distances = buttons.map((button) => distanceTo(button.getBoundingClientRect(), clientX, clientY));
+    return buttons[distances.indexOf(Math.min(...distances))].dataset.button;
+  };
 
-  controls.addEventListener('pointerdown', (event) => hold(event.pointerId, buttonAt(event.clientX)));
+  controls.addEventListener('pointerdown', (event) => hold(event.pointerId, buttonAt(event)));
   addEventListener('pointermove', (event) => {
-    if (holds.has(event.pointerId)) hold(event.pointerId, buttonAt(event.clientX));
+    if (holds.has(event.pointerId)) hold(event.pointerId, buttonAt(event));
   });
   addEventListener('pointerup', (event) => drop(event.pointerId));
   addEventListener('pointercancel', (event) => drop(event.pointerId));
