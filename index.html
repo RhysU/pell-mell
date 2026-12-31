@@ -6,34 +6,50 @@
   <meta name="theme-color" content="#14161c">
   <title>Pell-mell</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=c65f68a">
+  <link rel="stylesheet" href="./style.css?v=7a7d49e">
   <script type="importmap">
 {
   "imports": {
-    "three": "./vendor/three/three.module.min.js?v=c65f68a",
-    "./src/input.js": "./src/input.js?v=c65f68a",
-    "./src/logic/config.js": "./src/logic/config.js?v=c65f68a",
-    "./src/logic/random.js": "./src/logic/random.js?v=c65f68a",
-    "./src/logic/run.js": "./src/logic/run.js?v=c65f68a",
-    "./src/logic/trail.js": "./src/logic/trail.js?v=c65f68a",
-    "./src/logic/world.js": "./src/logic/world.js?v=c65f68a",
-    "./src/loop.js": "./src/loop.js?v=c65f68a",
-    "./src/main.js": "./src/main.js?v=c65f68a",
-    "./src/view/ground.js": "./src/view/ground.js?v=c65f68a",
-    "./src/view/prints.js": "./src/view/prints.js?v=c65f68a",
-    "./src/view/puppy.js": "./src/view/puppy.js?v=c65f68a",
-    "./src/view/shapes.js": "./src/view/shapes.js?v=c65f68a",
-    "./src/view/shots.js": "./src/view/shots.js?v=c65f68a",
-    "./src/view/view.js": "./src/view/view.js?v=c65f68a",
-    "./vendor/three/three.core.min.js": "./vendor/three/three.core.min.js?v=c65f68a",
-    "./vendor/three/three.module.min.js": "./vendor/three/three.module.min.js?v=c65f68a"
+    "three": "./vendor/three/three.module.min.js?v=7a7d49e",
+    "./src/hud.js": "./src/hud.js?v=7a7d49e",
+    "./src/input.js": "./src/input.js?v=7a7d49e",
+    "./src/logic/barks.js": "./src/logic/barks.js?v=7a7d49e",
+    "./src/logic/config.js": "./src/logic/config.js?v=7a7d49e",
+    "./src/logic/digest.js": "./src/logic/digest.js?v=7a7d49e",
+    "./src/logic/drift.js": "./src/logic/drift.js?v=7a7d49e",
+    "./src/logic/foes.js": "./src/logic/foes.js?v=7a7d49e",
+    "./src/logic/geometry.js": "./src/logic/geometry.js?v=7a7d49e",
+    "./src/logic/grasshopper.js": "./src/logic/grasshopper.js?v=7a7d49e",
+    "./src/logic/puppy.js": "./src/logic/puppy.js?v=7a7d49e",
+    "./src/logic/random.js": "./src/logic/random.js?v=7a7d49e",
+    "./src/logic/run.js": "./src/logic/run.js?v=7a7d49e",
+    "./src/logic/shots.js": "./src/logic/shots.js?v=7a7d49e",
+    "./src/logic/snake.js": "./src/logic/snake.js?v=7a7d49e",
+    "./src/logic/spawner.js": "./src/logic/spawner.js?v=7a7d49e",
+    "./src/logic/trail.js": "./src/logic/trail.js?v=7a7d49e",
+    "./src/logic/trig.js": "./src/logic/trig.js?v=7a7d49e",
+    "./src/logic/world.js": "./src/logic/world.js?v=7a7d49e",
+    "./src/loop.js": "./src/loop.js?v=7a7d49e",
+    "./src/main.js": "./src/main.js?v=7a7d49e",
+    "./src/view/foes.js": "./src/view/foes.js?v=7a7d49e",
+    "./src/view/ground.js": "./src/view/ground.js?v=7a7d49e",
+    "./src/view/pool.js": "./src/view/pool.js?v=7a7d49e",
+    "./src/view/prints.js": "./src/view/prints.js?v=7a7d49e",
+    "./src/view/puffs.js": "./src/view/puffs.js?v=7a7d49e",
+    "./src/view/puppy.js": "./src/view/puppy.js?v=7a7d49e",
+    "./src/view/shapes.js": "./src/view/shapes.js?v=7a7d49e",
+    "./src/view/shots.js": "./src/view/shots.js?v=7a7d49e",
+    "./src/view/view.js": "./src/view/view.js?v=7a7d49e",
+    "./vendor/three/three.core.min.js": "./vendor/three/three.core.min.js?v=7a7d49e",
+    "./vendor/three/three.module.min.js": "./vendor/three/three.module.min.js?v=7a7d49e"
   }
 }
   </script>
-  <script type="module" src="./src/main.js?v=c65f68a"></script>
+  <script type="module" src="./src/main.js?v=7a7d49e"></script>
 </head>
 <body>
   <canvas id="game"></canvas>
+  <div id="tint"></div>
   <svg id="paw" viewBox="-12 -12 24 24" hidden>
     <ellipse cy="4" rx="6" ry="5"/>
     <circle cx="-8" cy="-2" r="2.5"/>
@@ -41,17 +57,31 @@
     <circle cx="3" cy="-7" r="2.5"/>
     <circle cx="8" cy="-2" r="2.5"/>
   </svg>
+  <svg class="eye" viewBox="-20 -20 40 40" hidden>
+    <path class="wedge" d="M-5 -13h10L0 -20z"/>
+    <path d="M-12 0Q0 -14 12 0Q0 14 -12 0z"/>
+    <circle class="pupil" r="4"/>
+  </svg>
+  <div id="replaying" hidden>Replay</div>
   <footer id="controls">
+    <div id="damage"><div id="lost"></div><div id="health"></div></div>
     <div id="pad">
       <div data-button="forward"><svg viewBox="0 0 24 24"><path d="M4 18h16L12 5z"/></svg></div>
       <div data-button="turn">
         <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
         <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
       </div>
-      <div data-button="poky">Poky</div>
+      <div data-button="poky"><div id="pokiness"></div><span>Poky</span></div>
     </div>
-    <p id="status"><span id="build">c65f68a</span> · <span id="rate">–</span> fps</p>
+    <p id="status"><span id="build">7a7d49e</span> · <span id="rate">–</span> fps</p>
   </footer>
-  <div id="curtain">Tap to start</div>
+  <div id="curtain">
+    <div id="verdict"></div>
+    <div id="message">Tap to start</div>
+    <div id="choices" hidden>
+      <button id="replay">Replay</button>
+      <button id="copy">Copy run</button>
+    </div>
+  </div>
 </body>
 </html>

@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { RUN_SPEED, TURN_SPEED, WALK_SPEED } from '../src/logic/config.js';
+import { IDLE } from './helpers.js';
 
 const world = (page) => page.evaluate(() => window.pellMell.run.world);
 const curtain = (page) => page.locator('#curtain');
+const message = (page) => page.locator('#message');
 const puppy = async (page) => (await world(page)).puppy;
 
 const open = async (page, query = '') => {
@@ -22,12 +25,41 @@ const waitTicks = async (page, count) => {
 };
 
 const expectPaused = async (page) => {
-  await expect(curtain(page)).toHaveText('Tap to resume');
+  await expect(message(page)).toHaveText('Tap to resume');
+  await expect(page.locator('#choices')).toBeHidden();
   await expect(curtain(page)).toBeVisible();
   const { tick } = await world(page);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   expect((await world(page)).tick).toBe(tick);
 };
+
+
+// Play still ticks until this many are left before the puppy falls.
+const playUntilLeft = (page, left) => page.evaluate(async ([left, idle]) => {
+  const { createRun, stepRun } = await import(new URL('src/logic/run.js', location));
+  const { run } = window.pellMell;
+  const scout = createRun(run.options);
+  while (!scout.world.over) stepRun(scout, idle);
+  while (run.world.tick < scout.world.tick - left) stepRun(run, idle);
+}, [left, IDLE]);
+
+const expectEnded = async (page) => {
+  await expect(page.locator('#choices')).toBeVisible();
+  await expect(message(page)).toHaveText('Tap to try again');
+  expect((await world(page)).over).toBe(true);
+};
+
+const playToEnd = async (page) => {
+  await open(page);
+  await start(page);
+  await playUntilLeft(page, 10);
+  await expectEnded(page);
+};
+
+const recordingOf = (page) => page.evaluate(() => {
+  const { options, inputs, checks } = window.pellMell.run;
+  return { options, inputs, checks };
+});
 
 // Drive several fingers at once. Playwright's touchscreen can only tap.
 const createFingers = async (page) => {
@@ -78,7 +110,7 @@ test.afterEach(() => {
 test('loads, shows the build ID, and waits for a tap', async ({ page }) => {
   await open(page);
   await expect(page.locator('#build')).toHaveText(/^[0-9a-f]{7}$/);
-  await expect(curtain(page)).toHaveText('Tap to start');
+  await expect(message(page)).toHaveText('Tap to start');
   expect((await world(page)).tick).toBe(0);
   await start(page);
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
@@ -242,6 +274,13 @@ test('back pauses without leaving, every time', async ({ page }) => {
   }
 });
 
+test('?god starts a run that cannot end', async ({ page }) => {
+  await open(page, '?god');
+  expect((await world(page)).god).toBe(true);
+  await open(page);
+  expect((await world(page)).god).toBe(false);
+});
+
 test('?shots=300 draws 300 shots', async ({ page }) => {
   await page.addInitScript(() => {
     window.instanceCounts = new Set();
@@ -257,20 +296,136 @@ test('?shots=300 draws 300 shots', async ({ page }) => {
   });
   await open(page, '?shots=300');
   await start(page);
-  expect((await world(page)).shots).toHaveLength(300);
+  expect((await world(page)).drift).toHaveLength(300);
   expect(await page.evaluate(() => [...window.instanceCounts])).toContain(300);
 });
 
 test('the hint points at the trail once it leaves view', async ({ page }) => {
   await open(page);
   const hintAt = (x, facing) => page.evaluate(([x, facing]) => {
-    const pose = { puppy: { x, y: 50, facing }, shots: [] };
-    const { view } = window.pellMell;
-    view.draw(pose, pose, 1);
+    const { run, view } = window.pellMell;
+    const world = structuredClone(run.world);
+    Object.assign(world.puppy, { x, y: 50, facing, lastX: x, lastY: 50, lastFacing: facing });
+    view.draw(world, 1);
     return view.trailHint()?.angle ?? null;
   }, [x, facing]);
   expect(await hintAt(0, 0)).toBeNull();
   expect(await hintAt(60, 0)).toBeLessThan(0);
   expect(await hintAt(-60, 0)).toBeGreaterThan(0);
   expect(await hintAt(60, Math.PI)).toBeGreaterThan(0);
+});
+
+test('the damage bar and Poky fill follow the world', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { health: 40, pokiness: 50 }));
+  const widthOf = async (selector) => (await page.locator(selector).boundingBox()).width;
+  await expect.poll(() => widthOf('#health')).toBeCloseTo(0.4 * 360, 0);
+  await expect.poll(() => widthOf('#lost')).toBeCloseTo(0.4 * 360, 0);
+  const { width } = await page.locator('[data-button=poky]').boundingBox();
+  const fill = await widthOf('#pokiness');
+  expect(fill / width).toBeGreaterThan(0.45);
+  expect(fill / width).toBeLessThan(0.6);
+  const bar = await page.locator('#damage').boundingBox();
+  const pad = await page.locator('#pad').boundingBox();
+  expect(bar.y + bar.height).toBeLessThanOrEqual(pad.y);
+});
+
+test('holding a charged Poky slows the world', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.pokiness = 100; });
+  await expect(page.locator('[data-button=poky]')).toHaveClass(/full/);
+  const fingers = await createFingers(page);
+  await fingers.press(1, 'poky');
+  await expect(page.locator('body')).toHaveClass(/slow/);
+  expect((await puppy(page)).pokiness).toBeLessThan(100);
+  await fingers.lift();
+  await expect(page.locator('body')).not.toHaveClass(/slow/);
+});
+
+test('an eye marks a foe behind, above the controls', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await page.evaluate(async () => {
+    const { createSnake } = await import(new URL('src/logic/snake.js', location));
+    const { puppy, foes } = window.pellMell.run.world;
+    foes.push(createSnake({ x: 0, y: puppy.y - 14 }, puppy));
+  });
+  const eye = page.locator('.eye:not(#notice):visible');
+  await expect(eye).toHaveCount(1);
+  const box = await eye.boundingBox();
+  const controls = await page.locator('#controls').boundingBox();
+  expect(box.y).toBeGreaterThan(controls.y / 2);
+  expect(box.y + box.height).toBeLessThanOrEqual(controls.y);
+});
+
+test('the end offers choices, then a tap starts the next seed', async ({ page }) => {
+  await playToEnd(page);
+  const { options } = await recordingOf(page);
+  await start(page);
+  const next = await recordingOf(page);
+  expect(next.options).toEqual({ ...options, seed: options.seed + 1 });
+  expect((await world(page)).over).toBe(false);
+});
+
+test('taps just after the end do nothing', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await playUntilLeft(page, 10);
+  await page.waitForFunction(() => document.querySelector('#curtain').inert);
+  await page.touchscreen.tap(180, 200);
+  await expectEnded(page);
+});
+
+test('a replay matches, twice, and resumes after a pause', async ({ page }) => {
+  await playToEnd(page);
+  const recording = await recordingOf(page);
+  for (const round of [1, 2]) {
+    await page.locator('#replay').tap();
+    await expect(page.locator('#replaying')).toBeVisible();
+    await waitTicks(page, 5);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expectPaused(page);
+    await start(page);
+    await expect(page.locator('#replaying')).toBeVisible();
+    await playUntilLeft(page, 10);
+    await expectEnded(page);
+    await expect(page.locator('#verdict')).toHaveText('Replay matched');
+    await expect(page.locator('#replaying')).toBeHidden();
+    expect(await recordingOf(page), `round ${round}`).toEqual(recording);
+  }
+});
+
+test('a changed replay reports where it differed', async ({ page }) => {
+  await playToEnd(page);
+  await page.locator('#replay').tap();
+  await waitTicks(page, 5);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.x += 0.5; });
+  await playUntilLeft(page, 10);
+  await expect(page.locator('#verdict')).toHaveText('Replay differed at 1 s');
+});
+
+test('the copied run unpacks to the same run', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await playToEnd(page);
+  await page.locator('#copy').tap();
+  await expect(page.locator('#copy')).toHaveText('Copied');
+  const copied = await page.evaluate(async () => {
+    const { unpackRun } = await import(new URL('src/logic/run.js', location));
+    return unpackRun(await navigator.clipboard.readText());
+  });
+  expect(copied).toEqual(await recordingOf(page));
+  await expect(curtain(page)).toBeVisible();
+});
+
+test('a run recorded in Node replays the same in the browser', async ({ page }) => {
+  await open(page);
+  const text = readFileSync(new URL('runs/scripted.json', import.meta.url), 'utf8');
+  const [replayed, recorded] = await page.evaluate(async (text) => {
+    const { rerun, unpackRun } = await import(new URL('src/logic/run.js', location));
+    const { options, inputs, checks } = unpackRun(text);
+    return [rerun(options, inputs).checks, checks];
+  }, text);
+  expect(replayed).toEqual(recorded);
 });

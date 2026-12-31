@@ -23,7 +23,10 @@ export const createLoop = ({ step, draw, showRate }) => {
     request = requestAnimationFrame(frame);
     owed += Math.min((now - last) / 1000, LONGEST_GAP);
     last = now;
-    for (; owed >= TICK; owed -= TICK) step();
+    while (owed >= TICK) {
+      owed -= TICK;
+      step();
+    }
     draw(owed / TICK);
     countFrame(now);
   };
@@ -42,6 +45,8 @@ export const createLoop = ({ step, draw, showRate }) => {
     },
     stop() {
       cancelAnimationFrame(request);
+      // Drop the owed ticks, since a step can stop the loop midway.
+      owed = 0;
     },
   };
 };

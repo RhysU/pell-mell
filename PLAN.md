@@ -15,9 +15,10 @@ Have the lawyer read the game before Release.
    Add the smoke test and continuous integration.
    - Pass at 30 frames per second with 300 shots on screen.
 2. **Fight.** Add auto-fire, the grass snake, the grasshopper, the damage bar, Pokiness, and alerts.
-   Add replays. Settle feel here.
+   Add replays, and god mode with `?god`. Settle feel here.
    - Pass when Rhys calls the feel settled and a replay repeats exactly.
 3. **Level 1.** Drive the level from data. Add the opening sign, six stretches, the sibling boss, lives, the boss checkpoint, and restarts.
+   Pick a level with `?level=`. Mother is level 4.
    Add the bots.
    - Pass when the level runs about three minutes and the competent bot finishes it.
 4. **Art trial.** Finish the art for one stretch of level 1.

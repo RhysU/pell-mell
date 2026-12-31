@@ -24,3 +24,5 @@ export const stack = (parts) => {
 
 // Lay a shape drawn in x and y on the ground, with y along the heading.
 export const layFlat = (geometry) => geometry.rotateX(-Math.PI / 2);
+
+export const lerp = (a, b, t) => a + (b - a) * t;

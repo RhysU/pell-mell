@@ -4,6 +4,7 @@ import { layFlat, oval, stack } from './shapes.js';
 
 const TILT = 0.9;
 const LIFT = 0.45;
+const BLINKS_PER_SECOND = 8;
 const COLORS = {
   shadow: 0x4d6330,
   outline: 0x3a2413,
@@ -41,8 +42,10 @@ const createBody = () => {
 
 export const createPuppy = () => {
   const group = new Group();
-  group.add(createShadow(), createBody());
-  const place = (x, y, facing) => {
+  const body = createBody();
+  group.add(createShadow(), body);
+  const place = ({ x, y, facing }, grace) => {
+    body.visible = (grace * BLINKS_PER_SECOND) % 1 < 0.5;
     group.position.set(x, 0, -y);
     group.rotation.y = -facing;
   };

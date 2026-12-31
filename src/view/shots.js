@@ -1,17 +1,22 @@
 import { DynamicDrawUsage, Group, InstancedMesh, MeshBasicMaterial } from 'three';
-import { layFlat, oval, stack } from './shapes.js';
+import { layFlat, lerp, oval, stack } from './shapes.js';
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
 const SHADOW_HEIGHT = 0.02;
-// A shot that jumps farther than this in one tick was recycled.
-const JUMP = 1;
-const COLORS = { rim: 0x2b0030, glow: 0xff2fa0, core: 0xffffff, shadow: 0x1c2a10 };
+const SHADOW = 0x1c2a10;
+const ORB = { rim: 0x2b0030, glow: 0xff2fa0, core: 0xffffff };
+const BARK = { rim: 0x1b5fa8, glow: 0xd8f6ff };
 
 const createOrb = () => stack([
-  oval(0, 0, 0.5, 0.5, COLORS.rim),
-  oval(0, 0, 0.4, 0.4, COLORS.glow),
-  oval(0, 0, 0.18, 0.18, COLORS.core),
+  oval(0, 0, 0.5, 0.5, ORB.rim),
+  oval(0, 0, 0.4, 0.4, ORB.glow),
+  oval(0, 0, 0.18, 0.18, ORB.core),
+]);
+
+const createBark = () => stack([
+  oval(0, 0, 0.36, 0.36, BARK.rim),
+  oval(0, 0, 0.25, 0.25, BARK.glow),
 ]);
 
 const createLayer = (geometry, material, capacity) => {
@@ -42,13 +47,12 @@ const publish = (mesh, count) => {
   mesh.instanceMatrix.needsUpdate = true;
 };
 
-export const createShots = () => {
+const createSwarm = (orbGeometry, shadowSize) => {
   const group = new Group();
-  const orbGeometry = createOrb();
-  const shadowGeometry = layFlat(oval(0, 0, 0.4, 0.4, 0).geometry);
+  const shadowGeometry = layFlat(oval(0, 0, shadowSize, shadowSize, 0).geometry);
   const orbMaterial = new MeshBasicMaterial({ vertexColors: true });
   const shadowMaterial = new MeshBasicMaterial({
-    color: COLORS.shadow, transparent: true, opacity: 0.35, depthWrite: false,
+    color: SHADOW, transparent: true, opacity: 0.35, depthWrite: false,
   });
   const upright = group.matrixWorld.elements;
   let capacity = 0;
@@ -66,24 +70,41 @@ export const createShots = () => {
     group.add(shadows, orbs);
   };
 
-  const place = (previous, current, alpha, camera) => {
-    const count = current.length;
-    if (count > capacity) grow(count);
-    if (count === 0 && orbs === undefined) return;
-    setAxes(orbs, camera.matrixWorld.elements, count);
-    for (let i = 0; i < count; i++) {
-      const to = current[i];
-      const from = previous[i] ?? to;
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const back = Math.abs(dx) + Math.abs(dy) > JUMP ? 0 : 1 - alpha;
-      const x = to.x - dx * back;
-      const y = to.y - dy * back;
-      setPlace(orbs, i, x, HEIGHT, y);
-      setPlace(shadows, i, x, SHADOW_HEIGHT, y);
+  const fill = (shots, start, alpha) => {
+    for (let i = 0; i < shots.length; i++) {
+      const shot = shots[i];
+      const x = lerp(shot.lastX, shot.x, alpha);
+      const y = lerp(shot.lastY, shot.y, alpha);
+      setPlace(orbs, start + i, x, HEIGHT, y);
+      setPlace(shadows, start + i, x, SHADOW_HEIGHT, y);
     }
+  };
+
+  const place = (shots, others, alpha, camera) => {
+    const count = shots.length + others.length;
+    if (count > capacity) grow(count);
+    setAxes(orbs, camera.matrixWorld.elements, count);
+    fill(shots, 0, alpha);
+    fill(others, shots.length, alpha);
     publish(orbs, count);
     publish(shadows, count);
+  };
+
+  grow(FIRST_CAPACITY);
+  return { object: group, place };
+};
+
+const NONE = [];
+
+export const createShots = () => {
+  const group = new Group();
+  const orbs = createSwarm(createOrb(), 0.4);
+  const barks = createSwarm(createBark(), 0.28);
+  group.add(orbs.object, barks.object);
+
+  const place = (world, alpha, camera) => {
+    orbs.place(world.shots, world.drift, alpha, camera);
+    barks.place(world.barks, NONE, alpha, camera);
   };
 
   return { object: group, place };

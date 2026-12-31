@@ -1,20 +1,23 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
 import { createPrints } from './prints.js';
+import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
+import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
 
 const MAX_PIXEL_RATIO = 2;
 const SKY = 0xbfe0ea;
 const FOG = { near: 45, far: 95 };
 const CAMERA = { fov: 80, near: 0.5, far: 150, height: 9, back: 17.2, pitch: 0.688 };
-// The buttons cover this share of the screen, so prints there do not count as seen.
-const BUTTON_SHARE = 0.25;
+// The damage bar and buttons cover this share of the screen, so things there do not count as seen.
+const BUTTON_SHARE = 0.29;
 const LEGIBLE_RANGE = 16;
 const TRAIL_AHEAD = 8;
 const TRAIL_AHEAD_DEPTH = 4;
-
-const lerp = (a, b, t) => a + (b - a) * t;
+const NOTICE_TIME = 0.9;
+const NOTICE_HEIGHT = 1.9;
 
 const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
@@ -25,14 +28,24 @@ export const createView = (canvas) => {
   const ground = createGround();
   const prints = createPrints();
   const puppy = createPuppy();
+  const foes = createFoes();
   const shots = createShots();
+  const puffs = createPuffs();
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();
   const hint = { angle: 0 };
+  let world;
 
   scene.background = new Color(SKY);
   scene.fog = new Fog(SKY, FOG.near, FOG.far);
-  scene.add(ground.object, prints.object, puppy.object, shots.object);
+  scene.add(
+    ground.object,
+    prints.object,
+    puppy.object,
+    foes.object,
+    shots.object,
+    puffs.object,
+  );
   camera.rotation.order = 'YXZ';
 
   const aimCamera = () => {
@@ -46,15 +59,18 @@ export const createView = (canvas) => {
     camera.updateMatrixWorld();
   };
 
-  const draw = (previous, current, alpha) => {
-    pose.x = lerp(previous.puppy.x, current.puppy.x, alpha);
-    pose.y = lerp(previous.puppy.y, current.puppy.y, alpha);
-    pose.facing = lerpAngle(previous.puppy.facing, current.puppy.facing, alpha);
+  const draw = (current, alpha) => {
+    world = current;
+    pose.x = lerp(world.puppy.lastX, world.puppy.x, alpha);
+    pose.y = lerp(world.puppy.lastY, world.puppy.y, alpha);
+    pose.facing = lerpAngle(world.puppy.lastFacing, world.puppy.facing, alpha);
     aimCamera();
     ground.follow(pose.y);
     prints.follow(pose.y);
-    puppy.place(pose.x, pose.y, pose.facing);
-    shots.place(previous.shots, current.shots, alpha, camera);
+    puppy.place(pose, world.puppy.grace);
+    foes.place(world.foes, alpha, pose.facing);
+    shots.place(world, alpha, camera);
+    puffs.place(world.puffs, camera);
     renderer.render(scene, camera);
   };
 
@@ -65,11 +81,13 @@ export const createView = (canvas) => {
     camera.updateProjectionMatrix();
   };
 
-  const isSeen = (print) => {
-    if (Math.hypot(print.x - pose.x, print.y - pose.y) > LEGIBLE_RANGE) return false;
-    point.set(print.x, 0, -print.y).project(camera);
+  const isInView = (x, height, y) => {
+    point.set(x, height, -y).project(camera);
     return Math.abs(point.x) < 1 && point.y < 1 && point.y > 2 * BUTTON_SHARE - 1 && point.z < 1;
   };
+
+  const isLegible = ({ x, y }) =>
+    Math.hypot(x - pose.x, y - pose.y) < LEGIBLE_RANGE && isInView(x, 0, y);
 
   const trailAheadX = () => {
     let sum = 0;
@@ -83,22 +101,38 @@ export const createView = (canvas) => {
   };
 
   // Flatten the bearing as the tilted camera flattens the ground.
-  const angleToTrail = () => {
-    const dx = trailAheadX() - pose.x;
+  const angleTo = (x, y) => {
+    const dx = x - pose.x;
+    const dy = y - pose.y;
     const sin = Math.sin(pose.facing);
     const cos = Math.cos(pose.facing);
-    const right = dx * cos - TRAIL_AHEAD * sin;
-    const forward = dx * sin + TRAIL_AHEAD * cos;
+    const right = dx * cos - dy * sin;
+    const forward = dx * sin + dy * cos;
     const squash = CAMERA.height / Math.hypot(CAMERA.height, CAMERA.back);
     return Math.atan2(right, forward * squash);
   };
 
   const trailHint = () => {
-    if (prints.near().some(isSeen)) return null;
-    hint.angle = angleToTrail();
+    if (prints.near().some(isLegible)) return null;
+    hint.angle = angleTo(trailAheadX(), pose.y + TRAIL_AHEAD);
     return hint;
   };
 
+  const threats = () => world.foes
+    .filter(({ x, y, height = 0 }) => !isInView(x, height, y))
+    .map(({ x, y }) => ({ angle: angleTo(x, y) }));
+
+  const notice = () => {
+    const foe = world.foes.at(-1);
+    if (!foe || foe.age >= NOTICE_TIME) return null;
+    point.set(pose.x, NOTICE_HEIGHT, -pose.y).project(camera);
+    return {
+      x: ((1 + point.x) / 2) * canvas.clientWidth,
+      y: ((1 - point.y) / 2) * canvas.clientHeight,
+      angle: angleTo(foe.x, foe.y),
+    };
+  };
+
   resize();
-  return { draw, resize, trailHint };
+  return { draw, resize, trailHint, threats, notice };
 };
