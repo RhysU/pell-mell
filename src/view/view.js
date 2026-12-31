@@ -17,7 +17,7 @@ const BUTTON_SHARE = 0.29;
 const LEGIBLE_RANGE = 16;
 const TRAIL_AHEAD = 8;
 const TRAIL_AHEAD_DEPTH = 4;
-const NOTICE_TIME = 0.9;
+const NOTICE_TIME = 0.6;
 const NOTICE_HEIGHT = 1.9;
 
 const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
