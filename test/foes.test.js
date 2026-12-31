@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   BURST_COUNT,
+  BURST_DELAY,
   BURST_SPEED,
   CORRIDOR_HALF_WIDTH,
   FIRST_SPAWN_TIME,
@@ -165,7 +166,7 @@ test('a foe left far behind vanishes without credit', () => {
   assert.equal(world.puppy.pokiness, 0);
 });
 
-test('a grasshopper lands where it said and bursts an even ring', () => {
+test('a grasshopper lands where it said, waits, then bursts an even ring', () => {
   const { world, grasshopper } = worldWithGrasshopper();
   const { landX, landY } = grasshopper;
   let peak = 0;
@@ -176,6 +177,10 @@ test('a grasshopper lands where it said and bursts an even ring', () => {
   assert.ok(Math.abs(world.tick * TICK - LEAP_TIME) < 2 * TICK);
   assert.ok(Math.abs(peak - LEAP_HEIGHT) < 0.05);
   assert.deepEqual([grasshopper.x, grasshopper.y, grasshopper.height], [landX, landY, 0]);
+  hold(world, IDLE, BURST_DELAY - 2 * TICK);
+  assert.deepEqual(world.shots, []);
+  while (world.shots.length === 0) stepWorld(world, IDLE);
+  assert.ok(Math.abs(world.tick * TICK - LEAP_TIME - BURST_DELAY) < 3 * TICK);
   assert.equal(world.shots.length, BURST_COUNT);
   const angles = world.shots.map(({ vx, vy }) => Math.atan2(vx, vy)).sort((a, b) => a - b);
   angles.slice(1).forEach((angle, index) => {
@@ -187,12 +192,22 @@ test('a grasshopper lands where it said and bursts an even ring', () => {
   }
 });
 
+test('a bark at the landing stops the burst', () => {
+  const { world, grasshopper } = worldWithGrasshopper();
+  while (grasshopper.phase === 'leap') stepWorld(world, IDLE);
+  barkAt(world, grasshopper);
+  hold(world, IDLE, BURST_DELAY + 0.1);
+  assert.deepEqual(world.foes, []);
+  assert.deepEqual(world.shots, []);
+});
+
 test('a grasshopper rests, then leaps again', () => {
   const { world, grasshopper } = worldWithGrasshopper();
   hold(world, IDLE, LEAP_TIME + REST_TIME - 0.1);
   assert.equal(grasshopper.phase, 'rest');
   hold(world, IDLE, 0.2);
   assert.equal(grasshopper.phase, 'leap');
+  assert.ok(world.shots.length <= BURST_COUNT);
 });
 
 test('grasshoppers land near the puppy, in the corridor, some behind', () => {

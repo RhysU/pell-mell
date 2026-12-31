@@ -60,6 +60,7 @@ export const REST_TIME = 2;
 export const LAND_NEAR = 3.5;
 export const LAND_FAR = 6;
 export const LAND_BEHIND_CHANCE = 0.5;
+export const BURST_DELAY = 0.5;
 export const BURST_COUNT = 12;
 export const BURST_SPEED = 3;
 

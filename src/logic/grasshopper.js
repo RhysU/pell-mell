@@ -1,5 +1,6 @@
 import {
   BURST_COUNT,
+  BURST_DELAY,
   BURST_SPEED,
   GRASSHOPPER_DISTANCE,
   GRASSHOPPER_HEALTH,
@@ -42,26 +43,36 @@ export function createGrasshopper({ random, puppy }) {
 function step(world, grasshopper, elapsed) {
   grasshopper.lastHeight = grasshopper.height;
   grasshopper.clock += elapsed;
-  if (grasshopper.phase === 'leap') leap(world, grasshopper);
-  else rest(world, grasshopper);
+  if (grasshopper.phase === 'leap') leap(grasshopper);
+  else rest(world, grasshopper, elapsed);
 }
 
-function leap(world, grasshopper) {
+function leap(grasshopper) {
   const { clock, fromX, fromY, landX, landY } = grasshopper;
   const share = Math.min(1, clock / LEAP_TIME);
   grasshopper.x = fromX + (landX - fromX) * share;
   grasshopper.y = fromY + (landY - fromY) * share;
   grasshopper.height = 4 * LEAP_HEIGHT * share * (1 - share);
-  if (share === 1) land(world, grasshopper);
+  if (share === 1) land(grasshopper);
 }
 
-function land(world, grasshopper) {
+function land(grasshopper) {
   Object.assign(grasshopper, {
     x: grasshopper.landX,
     y: grasshopper.landY,
     phase: 'rest',
     clock: 0,
   });
+}
+
+// Wait a moment after landing, so a well aimed bark can stop the burst.
+function rest(world, grasshopper, elapsed) {
+  const { clock } = grasshopper;
+  if (clock >= BURST_DELAY && clock - elapsed < BURST_DELAY) burst(world, grasshopper);
+  if (clock >= REST_TIME) leapAgain(world, grasshopper);
+}
+
+function burst(world, grasshopper) {
   const phase = nextRandom(world.random);
   for (let index = 0; index < BURST_COUNT; index += 1) {
     const angle = ((index + phase) / BURST_COUNT) * 2 * Math.PI;
@@ -69,8 +80,7 @@ function land(world, grasshopper) {
   }
 }
 
-function rest({ random, puppy }, grasshopper) {
-  if (grasshopper.clock < REST_TIME) return;
+function leapAgain({ random, puppy }, grasshopper) {
   leapTo(grasshopper, landingSpot(random, puppy, landingAngle(random, puppy)));
 }
 
