@@ -72,10 +72,10 @@ Do not quote the lines.
 ## Enemies
 
 Base the enemies on the creatures seen going up and down the hill.
+Give each creature one movement that forces a different response.
 
 The puppy bosses are the four siblings.
 They fight with weapons based on the level's dessert.
-They use blankets, and so on.
 
 Mother is the final boss.
 Her weapon is love.
@@ -87,8 +87,6 @@ Often, he must take damage to charge Pokiness, then slow her enough to collect t
 Once he defeats her, the game ends with him still feeling sorry for himself.
 
 ## Level 1
-
-Give each creature one movement that forces a different response.
 
 The grass snake teaches aiming.
 It slithers in low and weaving, trailing a wavy stream of shots.
@@ -114,6 +112,31 @@ The boss is one sibling, armed with strawberry shortcake:
 - Lob strawberries that splat into slick patches.
 - Spray whipped cream that briefly slows the puppy.
 - Throw a blanket that blinds the view until the puppy spins free.
+
+## Level 2
+
+The black spider teaches clearing a way.
+It drops in on silk and leaves web strands that block the path until shot.
+
+The hop-toad teaches timing and positioning.
+It squats and croaks expanding rings of shots, each with a gap.
+
+Change the pattern at each stretch of the path:
+
+| Stretch | Pattern |
+| --- | --- |
+| Fence | A few hop-toads, to learn the ring gaps |
+| Meadow | Hop-toads in numbers, with overlapping rings |
+| Road | First spiders, one at a time |
+| Bridge | Web strands across the way |
+| Green grass | Spiders dropping behind |
+| Hill | Both together |
+
+The boss is one sibling, armed with chocolate custard:
+
+- Spill custard puddles that mire the puppy. He turns freely but crawls.
+- Lob custard bowls that burst into rings of shots.
+- Shove the puppy. Introduce the shove here.
 
 ## Artwork
 
