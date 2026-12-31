@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { pageFile, stampPage } from './page.js';
+import { writeFileSync } from 'node:fs';
+import { pageFile, stampedPage } from './page.js';
 
-writeFileSync(pageFile, stampPage(readFileSync(pageFile, 'utf8')));
+writeFileSync(pageFile, stampedPage());
