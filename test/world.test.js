@@ -41,12 +41,19 @@ test('turning ramps up and down', () => {
   assert.equal(world.puppy.turnRate, 0);
 });
 
-test('a half turn takes about one second, in place', () => {
+test('a half turn takes about 1.3 seconds, in place', () => {
   const world = createWorld({ seed: 1 });
   while (world.puppy.facing < Math.PI) stepWorld(world, RIGHT);
   const seconds = world.tick * TICK;
-  assert.ok(seconds > 0.8 && seconds < 1.2);
+  assert.ok(seconds > 1.1 && seconds < 1.5);
   assert.deepEqual([world.puppy.x, world.puppy.y], [0, 0]);
+});
+
+test('a short tap nudges him', () => {
+  const world = createWorld({ seed: 1 });
+  for (let tick = 0; tick < 0.2 * TICK_RATE; tick += 1) stepWorld(world, RIGHT);
+  while (world.puppy.turnRate > 0) stepWorld(world, IDLE);
+  assert.ok(world.puppy.facing > 0.15 && world.puppy.facing < 0.35);
 });
 
 test('left mirrors right', () => {

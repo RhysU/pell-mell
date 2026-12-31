@@ -5,6 +5,7 @@ import {
   SHOT_SPEED,
   TICK,
   TURN_ACCELERATION,
+  TURN_BRAKING,
   TURN_SPEED,
   WALK_ACCELERATION,
   WALK_SPEED,
@@ -34,7 +35,9 @@ export function stepWorld(world, input) {
 
 function turn(puppy, { left, right }) {
   const target = (Number(right) - Number(left)) * TURN_SPEED;
-  puppy.turnRate = approach(puppy.turnRate, target, TURN_ACCELERATION * TICK);
+  const speedingUp = puppy.turnRate * target >= 0 && target !== 0;
+  const change = speedingUp ? TURN_ACCELERATION : TURN_BRAKING;
+  puppy.turnRate = approach(puppy.turnRate, target, change * TICK);
   puppy.facing += puppy.turnRate * TICK;
 }
 
