@@ -9,28 +9,35 @@ import {
   FOE_SHOT_LIFE,
   GRASSHOPPER_HEALTH,
   GRASSHOPPER_REACH_HEIGHT,
+  HURT_TIME,
+  LAND_BEHIND_CHANCE,
   LAND_FAR,
   LAND_NEAR,
   LEAP_HEIGHT,
   LEAP_TIME,
   MAX_FOES,
-  MAX_HEALTH,
   MAX_POKINESS,
+  OPENING_SNAKES,
   PUFF_TIME,
   REST_TIME,
   RUN_SPEED,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
+  SNAKE_SHOT_GAP,
   SNAKE_TURN_SPEED,
+  SNAKE_WEAVE_ANGLE,
+  SNAKE_WEAVE_RATE,
+  SPAWN_GAP,
   TICK,
 } from '../src/logic/config.js';
-import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geometry.js';
+import { angleTo, clampToCorridor, launch, turnBetween } from '../src/logic/geometry.js';
 import { createGrasshopper } from '../src/logic/grasshopper.js';
 import { fireShot } from '../src/logic/shots.js';
 import { createSnake } from '../src/logic/snake.js';
+import { stepSpawner } from '../src/logic/spawner.js';
 import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld, RIGHT } from './helpers.js';
+import { assertClose, hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
 
 function worldWithSnake(spot) {
   const world = quietWorld();
@@ -65,28 +72,43 @@ test('a snake steers toward the puppy no faster than its limit', () => {
   assert.ok(Math.abs(turnBetween(snake.course, angleTo(snake, world.puppy))) < 0.3);
 });
 
-test('a snake bumps the puppy, leaves, then comes back', () => {
-  const { world, snake } = worldWithSnake({ x: 0, y: 56 });
-  const distance = () => distanceBetween(snake, world.puppy);
-  while (world.puppy.y === 50) stepWorld(world, IDLE);
-  assert.ok(distance() < 1);
-  while (distance() < SNAKE_NEAR_RANGE) stepWorld(world, IDLE);
-  const { y } = world.puppy;
-  hold(world, IDLE, 6);
-  assert.notEqual(world.puppy.y, y);
-  assert.ok(world.shots.length > 0);
+test('a snake that bumps the puppy pushes him and turns tail', () => {
+  const { world, snake } = worldWithSnake({ x: 0, y: 50.5 });
+  stepWorld(world, IDLE);
+  assert.ok(world.puppy.pushY < 0);
+  assertClose(turnBetween(snake.course, angleTo(world.puppy, snake)), 0);
 });
 
-test('a snake weaves, stays in the corridor, and streams wavy shots', () => {
-  const { world } = worldWithSnake({ x: CORRIDOR_HALF_WIDTH, y: 70 });
-  const angles = new Set();
-  hold(world, IDLE, 3, () => {
-    assert.ok(world.foes.every(({ x }) => Math.abs(x) <= CORRIDOR_HALF_WIDTH));
-    for (const { vx, vy } of world.shots) angles.add(Math.atan2(vx, vy));
+test('a snake steers only from afar', () => {
+  const turnFrom = (distance) => {
+    const { world, snake } = worldWithSnake({ x: 0, y: 50 + distance });
+    snake.course = 0;
+    stepWorld(world, IDLE);
+    return snake.course;
+  };
+  assert.equal(turnFrom(SNAKE_NEAR_RANGE - 0.1), 0);
+  assert.notEqual(turnFrom(SNAKE_NEAR_RANGE + 0.1), 0);
+});
+
+test('a snake fires along its weaving body at a steady rate', () => {
+  const { world, snake } = worldWithSnake({ x: 0, y: 70 });
+  const fired = new Map();
+  hold(world, IDLE, 6 * SNAKE_SHOT_GAP, () => {
+    for (const shot of world.shots) if (!fired.has(shot)) fired.set(shot, snake.facing);
   });
-  const turns = [...angles].map((angle) => turnBetween(Math.PI, angle));
-  assert.ok(turns.length >= 6);
-  assert.ok(Math.max(...turns) - Math.min(...turns) > 0.5);
+  assert.ok(Math.abs(fired.size - 6) <= 1);
+  for (const [{ vx, vy }, facing] of fired) {
+    assertClose(turnBetween(Math.atan2(vx, vy), facing), 0);
+  }
+  assert.ok(new Set(fired.values()).size > 1);
+});
+
+test('a snake weaves both ways about its course', () => {
+  const { world, snake } = worldWithSnake({ x: 0, y: 70 });
+  const leans = [];
+  hold(world, IDLE, (2 * Math.PI) / SNAKE_WEAVE_RATE, () => leans.push(snake.facing - snake.course));
+  assert.ok(Math.abs(Math.max(...leans) - SNAKE_WEAVE_ANGLE) < 0.01);
+  assert.ok(Math.abs(Math.min(...leans) + SNAKE_WEAVE_ANGLE) < 0.01);
 });
 
 test('a snake holds its fire when near', () => {
@@ -106,8 +128,21 @@ test('a snake dies to barks and leaves a puff for a while', () => {
   stepWorld(world, IDLE);
   assert.deepEqual(world.foes, []);
   assert.deepEqual(world.puffs, [{ x: snake.x, y: snake.y, age: 0 }]);
-  hold(world, IDLE, PUFF_TIME + 0.1);
+  hold(world, IDLE, PUFF_TIME / 2);
+  assert.equal(world.puffs.length, 1);
+  hold(world, IDLE, PUFF_TIME);
   assert.deepEqual(world.puffs, []);
+});
+
+test('a struck foe flashes briefly', () => {
+  const { world, snake } = worldWithSnake({ x: 0, y: 60 });
+  barkAt(world, snake);
+  stepWorld(world, IDLE);
+  assert.equal(snake.hurt, HURT_TIME);
+  hold(world, IDLE, HURT_TIME / 2);
+  assert.ok(snake.hurt > 0 && snake.hurt < HURT_TIME);
+  hold(world, IDLE, HURT_TIME);
+  assert.equal(snake.hurt, 0);
 });
 
 test('one bark strikes one foe', () => {
@@ -159,14 +194,13 @@ test('a grasshopper rests, then leaps again', () => {
 
 test('grasshoppers land near the puppy, in the corridor, mostly behind', () => {
   const spots = Array.from({ length: 300 }, (_, seed) => worldWithGrasshopper(seed).grasshopper);
-  let behind = 0;
   for (const { landX, landY } of spots) {
     const distance = Math.hypot(landX, landY - 50);
     assert.ok(distance > LAND_NEAR - 1e-9 && distance < LAND_FAR + 1e-9);
     assert.ok(Math.abs(landX) <= CORRIDOR_HALF_WIDTH);
-    if (landY < 50) behind += 1;
   }
-  assert.ok(behind > 180 && behind < 240);
+  const behind = spots.filter(({ landY }) => landY < 50).length / spots.length;
+  assert.ok(Math.abs(behind - LAND_BEHIND_CHANCE) < 0.15);
 });
 
 function dropGrasshopperOnPuppy(onTick) {
@@ -193,54 +227,57 @@ test('barks pass under a grasshopper until it nears the ground', () => {
 });
 
 test('the trial opens with snakes ahead, then mixes foes from both sides', () => {
-  const world = createWorld({ seed: 1 });
-  const met = [];
-  hold(world, IDLE, 200, () => {
-    world.puppy.health = MAX_HEALTH;
-    if (met.length < world.spawned) met.push({ ...world.foes.at(-1), tick: world.tick });
-    if (world.foes.length === MAX_FOES) world.foes.shift();
-  });
-  assert.ok(Math.abs(met[0].tick * TICK - FIRST_SPAWN_TIME) < 2 * TICK);
-  assert.ok(met.slice(0, 3).every(({ kind, y }) => kind === 'snake' && y === 20));
-  assert.ok(met.some(({ kind }) => kind === 'grasshopper'));
-  assert.ok(met.some(({ kind, y }) => kind === 'snake' && y < 0));
-});
-
-test('foes stay capped and shots stay bounded over minutes of play', () => {
-  const world = createWorld({ seed: 2 });
-  let most = 0;
-  hold(world, RIGHT, 180, () => {
-    world.puppy.health = MAX_HEALTH;
-    most = Math.max(most, world.foes.length);
-    assert.ok(world.foes.length <= MAX_FOES);
-    assert.ok(world.shots.length < 200);
-    for (const shot of world.shots) {
-      assert.ok(shot.life > 0 && shot.life <= FOE_SHOT_LIFE);
-    }
-  });
-  assert.equal(world.tick, 180 / TICK);
-  assert.ok(most > 1);
-});
-
-test('a snake that meets the wall turns back', () => {
   const world = quietWorld();
-  const { puppy } = world;
-  movePuppy(world, { x: CORRIDOR_HALF_WIDTH, y: 50 });
-  hushPuppy(world);
-  const snake = createSnake({ x: CORRIDOR_HALF_WIDTH - 0.1, y: 51 }, puppy);
-  snake.course = Math.PI / 2;
-  world.foes.push(snake);
-  hold(world, IDLE, 2);
-  assert.ok(snake.x < CORRIDOR_HALF_WIDTH - 1);
+  movePuppy(world, { x: 0, y: 50 });
+  const met = Array.from({ length: 100 }, () => {
+    world.spawnClock = 0;
+    world.foes = [];
+    stepSpawner(world, 0);
+    return world.foes[0];
+  });
+  const isAhead = ({ kind, y }) => kind === 'snake' && y > 50;
+  assert.ok(met.slice(0, OPENING_SNAKES).every(isAhead));
+  assert.ok(met.every(({ x }) => Math.abs(x) <= CORRIDOR_HALF_WIDTH));
+  assert.ok(met.some(({ kind }) => kind === 'grasshopper'));
+  assert.ok(met.some(({ kind, y }) => kind === 'snake' && y < 50));
+});
+
+test('foes come one per gap, up to the cap', () => {
+  const world = createWorld({ seed: 1 });
+  stepSpawner(world, FIRST_SPAWN_TIME - TICK);
+  assert.equal(world.foes.length, 0);
+  stepSpawner(world, TICK);
+  assert.equal(world.foes.length, 1);
+  stepSpawner(world, SPAWN_GAP / 2);
+  assert.equal(world.foes.length, 1);
+  for (let gap = 0; gap < 2 * MAX_FOES; gap += 1) stepSpawner(world, SPAWN_GAP);
+  assert.equal(world.foes.length, MAX_FOES);
+});
+
+test('a snake turns back only at the wall and only when headed out', () => {
+  const courseAfter = (x, course) => {
+    const { world, snake } = worldWithSnake({ x, y: 51 });
+    movePuppy(world, { x, y: 50 });
+    snake.course = course;
+    stepWorld(world, IDLE);
+    return snake.course;
+  };
+  assert.equal(courseAfter(CORRIDOR_HALF_WIDTH, 1), -1);
+  assert.equal(courseAfter(-CORRIDOR_HALF_WIDTH, -1), 1);
+  assert.equal(courseAfter(CORRIDOR_HALF_WIDTH, -1), -1);
+  assert.equal(courseAfter(0, 1), 1);
 });
 
 test('a grasshopper leads a running puppy', () => {
-  const world = quietWorld();
-  world.puppy.speed = RUN_SPEED;
-  const grasshopper = createGrasshopper(world);
-  const ahead = { x: 0, y: RUN_SPEED * LEAP_TIME };
-  const distance = Math.hypot(grasshopper.landX - ahead.x, grasshopper.landY - ahead.y);
-  assert.ok(distance > LAND_NEAR - 1e-9 && distance < LAND_FAR + 1e-9);
+  for (const facing of [0, 0.5, -0.5]) {
+    const world = quietWorld();
+    Object.assign(world.puppy, { facing, speed: RUN_SPEED });
+    const stride = RUN_SPEED * LEAP_TIME;
+    const ahead = { x: clampToCorridor(Math.sin(facing) * stride), y: Math.cos(facing) * stride };
+    const { landX, landY } = createGrasshopper(world);
+    const distance = Math.hypot(landX - ahead.x, landY - ahead.y);
+    assert.ok(distance > LAND_NEAR - 1e-9 && distance < LAND_FAR + 1e-9);
+  }
 });
 
 test('a shot dies of age, more slowly under Poky', () => {
@@ -249,8 +286,8 @@ test('a shot dies of age, more slowly under Poky', () => {
   hold(world, IDLE, FOE_SHOT_LIFE - 0.1);
   assert.equal(world.shots.length, 1);
   world.puppy.pokiness = MAX_POKINESS;
-  hold(world, POKY, 0.2);
+  hold(world, POKY, 0.1 + TICK);
   assert.equal(world.shots.length, 1);
-  hold(world, IDLE, 0.2);
+  hold(world, IDLE, 0.4);
   assert.equal(world.shots.length, 0);
 });

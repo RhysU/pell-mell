@@ -11,20 +11,18 @@ import {
   MAX_HEALTH,
   MAX_POKINESS,
   MISS_CHARGE,
+  NUDGE_SPEED,
   PROGRESS_CHARGE,
+  PUSH_BRAKING,
   RUN_SPEED,
   TICK,
 } from '../src/logic/config.js';
 import { pushPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
 import { stepWorld } from '../src/logic/world.js';
-import { addShot, FORWARD, hold, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
+import { addShot, assertClose, FORWARD, hold, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
 
 const HERE = { x: 0, y: 0 };
-
-function assertClose(actual, expected) {
-  assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
-}
 
 test('a hit costs health, charges Pokiness, and uses up the shot', () => {
   const world = quietWorld();
@@ -87,6 +85,17 @@ test('touching a foe nudges him back without harm', () => {
   const { y } = world.puppy;
   hold(world, IDLE, 0.5);
   assert.equal(world.puppy.y, y);
+});
+
+test('a nudge fades as he slides', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: 0, y: 10 });
+  pushPuppy(world, { x: 0, y: 9 }, NUDGE_SPEED);
+  hold(world, IDLE, NUDGE_SPEED / PUSH_BRAKING + TICK);
+  const slid = world.puppy.y - 10;
+  const expected = NUDGE_SPEED ** 2 / (2 * PUSH_BRAKING);
+  assert.ok(Math.abs(slid - expected) <= NUDGE_SPEED * TICK);
+  assert.deepEqual([world.puppy.pushX, world.puppy.pushY], [0, 0]);
 });
 
 test('a nudge keeps him in the corridor', () => {
@@ -158,8 +167,9 @@ test('a kill charges Pokiness', () => {
 
 test('a near miss charges Pokiness once', () => {
   const world = quietWorld();
-  const shot = addShot(world, { x: 0.7, y: 2 }, Math.PI, 5);
-  while (shot.y > 0.1) stepWorld(world, IDLE);
+  movePuppy(world, { x: 3, y: 10 });
+  const shot = addShot(world, { x: 3.7, y: 12 }, Math.PI, 5);
+  while (shot.y > 10.1) stepWorld(world, IDLE);
   assert.equal(world.puppy.pokiness, 0);
   hold(world, IDLE, 1);
   assert.equal(shot.missed, true);
@@ -168,7 +178,8 @@ test('a near miss charges Pokiness once', () => {
 
 test('a wide shot and a hit are not near misses', () => {
   const wide = quietWorld();
-  addShot(wide, { x: 1.2, y: 2 }, Math.PI, 5);
+  movePuppy(wide, { x: 3, y: 10 });
+  addShot(wide, { x: 4.2, y: 12 }, Math.PI, 5);
   hold(wide, IDLE, 1);
   assert.equal(wide.puppy.pokiness, 0);
   const hit = quietWorld();

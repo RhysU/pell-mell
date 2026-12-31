@@ -53,6 +53,16 @@ test('a short tap nudges him', () => {
   assert.ok(world.puppy.facing > 0.15 && world.puppy.facing < 0.35);
 });
 
+test('turning back brakes first', () => {
+  const rateAfter = (input) => {
+    const world = quietWorld();
+    hold(world, RIGHT, 1);
+    stepWorld(world, input);
+    return world.puppy.turnRate;
+  };
+  assert.equal(rateAfter(LEFT), rateAfter(IDLE));
+});
+
 test('left mirrors right', () => {
   const left = quietWorld();
   const right = quietWorld();
