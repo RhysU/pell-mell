@@ -19,4 +19,7 @@ Add `?god` to take hits without harm. Such a run never ends, so it offers no rep
 Press Copy run at the end of a run and save the text in `test/runs/` to keep it as a test.
 Run `npm run record` after a deliberate change to the rules.
 
-Run `npm run stamp` before committing, so a plain reload fetches the new build.
+Run `npm start` to serve the game at http://localhost:8123/pell-mell/.
+
+GitHub Actions stamps the build ID and publishes `main` once its tests pass.
+Commit `index.html` unstamped.
