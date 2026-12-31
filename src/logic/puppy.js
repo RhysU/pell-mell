@@ -2,9 +2,10 @@ import {
   GRACE_TIME,
   HIT_CHARGE,
   HIT_DAMAGE,
+  LETTER_POKINESS,
+  LETTER_TIME,
   MAX_HEALTH,
   MAX_POKINESS,
-  POKY_DRAIN,
   PROGRESS_CHARGE,
   RUN_SPEED,
   TICK,
@@ -25,6 +26,8 @@ export function createPuppy() {
     speed: 0,
     health: MAX_HEALTH,
     pokiness: 0,
+    drainTo: 0,
+    tapped: false,
     grace: 0,
     reload: 0,
   };
@@ -38,7 +41,7 @@ export function stepPuppy(world, input) {
   turn(puppy, input);
   walk(puppy, input);
   spendPokiness(world, input);
-  advanceProgress(world, input);
+  advanceProgress(world);
 }
 
 export function hurtPuppy(world) {
@@ -70,16 +73,37 @@ function walk(puppy, { forward }) {
   puppy.y = Math.max(0, puppy.y + cos(puppy.facing) * distance);
 }
 
-function spendPokiness(world, { poky }) {
-  const { puppy } = world;
-  world.slow = poky && puppy.pokiness > 0;
-  if (world.slow) puppy.pokiness = Math.max(0, puppy.pokiness - POKY_DRAIN * TICK);
+// Each quarter of the meter latches a letter: P, O, K, Y.
+export function lettersOf({ pokiness }) {
+  return Math.floor(pokiness / LETTER_POKINESS);
 }
 
-// Charge nothing while Poky is held, or walking on an empty meter slows every other tick.
-function advanceProgress(world, { poky }) {
+function spendPokiness(world, { poky }) {
+  const { puppy } = world;
+  if (poky && !puppy.tapped) spendLetter(world);
+  puppy.tapped = poky;
+  if (world.slow) drain(world);
+}
+
+// Drop to one letter below the last latched. Tap again while draining to drop another.
+function spendLetter(world) {
+  const { puppy } = world;
+  const latched = world.slow ? puppy.drainTo : lettersOf(puppy) * LETTER_POKINESS;
+  if (latched === 0) return;
+  puppy.drainTo = latched - LETTER_POKINESS;
+  world.slow = true;
+}
+
+function drain(world) {
+  const { puppy } = world;
+  const left = puppy.pokiness - (LETTER_POKINESS / LETTER_TIME) * TICK;
+  puppy.pokiness = Math.max(puppy.drainTo, left);
+  world.slow = left > puppy.drainTo;
+}
+
+function advanceProgress(world) {
   const { puppy } = world;
   const gained = Math.max(0, puppy.y - world.progress);
   world.progress = Math.max(world.progress, puppy.y);
-  if (!poky) chargePokiness(puppy, gained * PROGRESS_CHARGE);
+  chargePokiness(puppy, gained * PROGRESS_CHARGE);
 }

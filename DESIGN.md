@@ -73,8 +73,11 @@ Make turning take time. Puppies can't spin on a dime.
 Send enemies from behind as well as ahead.
 
 The Poky button spends Pokiness, a power that slows down everything except the puppy.
-Hold it to spend. His own shots keep their speed.
 Fill the button itself to show the charge.
+Latch a letter at each quarter, spelling P, O, K, Y.
+Tap to spend a letter. Drain to one quarter below the last letter latched, so 5/8 drains to 1/4.
+Slow time while it drains. Tap again to spend another.
+His own shots keep their speed.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
 Forward progress, kills, and near misses charge it too.
 

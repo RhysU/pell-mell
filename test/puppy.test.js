@@ -5,12 +5,14 @@ import {
   HIT_CHARGE,
   HIT_DAMAGE,
   KILL_CHARGE,
+  LETTER_POKINESS,
+  LETTER_TIME,
   MAX_HEALTH,
   MAX_POKINESS,
   MISS_CHARGE,
-  POKY_DRAIN,
   PROGRESS_CHARGE,
   RUN_SPEED,
+  TICK,
 } from '../src/logic/config.js';
 import { createSnake } from '../src/logic/snake.js';
 import { stepWorld } from '../src/logic/world.js';
@@ -77,31 +79,46 @@ test('touching a foe hurts', () => {
   assert.equal(world.foes.length, 1);
 });
 
-test('Poky drains the meter, then lets go', () => {
+function drainFrom(pokiness) {
+  const world = quietWorld();
+  world.puppy.pokiness = pokiness;
+  stepWorld(world, POKY);
+  while (world.slow) stepWorld(world, IDLE);
+  return world;
+}
+
+test('a tap drains to one letter below the last latched', () => {
+  assert.equal(drainFrom(62.5).puppy.pokiness, 25);
+  assert.equal(drainFrom(50).puppy.pokiness, 25);
+  assert.equal(drainFrom(100).puppy.pokiness, 75);
+  assert.equal(drainFrom(25).puppy.pokiness, 0);
+});
+
+test('a letter slows time for its length', () => {
+  assert.ok(Math.abs(drainFrom(MAX_POKINESS).tick * TICK - LETTER_TIME) < 2 * TICK);
+});
+
+test('no letter, no slowing', () => {
+  const world = quietWorld();
+  world.puppy.pokiness = LETTER_POKINESS - 1;
+  hold(world, POKY, 1, () => assert.equal(world.slow, false));
+  assert.equal(world.puppy.pokiness, LETTER_POKINESS - 1);
+});
+
+test('holding Poky spends one letter', () => {
   const world = quietWorld();
   world.puppy.pokiness = MAX_POKINESS;
-  stepWorld(world, POKY);
-  assert.equal(world.slow, true);
-  hold(world, POKY, MAX_POKINESS / POKY_DRAIN - 0.1);
-  assert.equal(world.slow, true);
-  hold(world, POKY, 0.2);
+  hold(world, POKY, 2 * LETTER_TIME);
+  assert.equal(world.puppy.pokiness, MAX_POKINESS - LETTER_POKINESS);
   assert.equal(world.slow, false);
-  assert.equal(world.puppy.pokiness, 0);
 });
 
-test('Poky needs the button and some Pokiness', () => {
+test('a second tap while draining spends another letter', () => {
   const world = quietWorld();
-  stepWorld(world, POKY);
-  assert.equal(world.slow, false);
-  world.puppy.pokiness = 50;
-  stepWorld(world, IDLE);
-  assert.equal(world.slow, false);
-  assert.equal(world.puppy.pokiness, 50);
-});
-
-test('walking with Poky held on an empty meter never slows', () => {
-  const world = quietWorld();
-  hold(world, { ...FORWARD, poky: true }, 2, () => assert.equal(world.slow, false));
+  world.puppy.pokiness = MAX_POKINESS;
+  for (const input of [POKY, IDLE, POKY]) stepWorld(world, input);
+  while (world.slow) stepWorld(world, IDLE);
+  assert.equal(world.puppy.pokiness, MAX_POKINESS - 2 * LETTER_POKINESS);
 });
 
 test('only new progress charges Pokiness', () => {
