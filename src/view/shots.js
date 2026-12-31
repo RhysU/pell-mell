@@ -1,23 +1,11 @@
-import { DynamicDrawUsage, Group, InstancedMesh, MeshBasicMaterial } from 'three';
-import { layFlat, lerp, oval, shadowMaterial, stack } from './shapes.js';
+import { DynamicDrawUsage, Group, InstancedMesh, PlaneGeometry } from 'three';
+import { cutout } from './art.js';
+import { layFlat, lerp, oval, shadowMaterial } from './shapes.js';
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
 const SHADOW_HEIGHT = 0.02;
-const ORB = { rim: 0xffffff, glow: 0xc8402f, core: 0xf0c0b0 };
-const BARK = { rim: 0x7a5a20, glow: 0xf4e23f, core: 0xfffce0 };
-
-const createOrb = () => stack([
-  oval(0, 0, 0.5, 0.5, ORB.rim),
-  oval(0, 0, 0.4, 0.4, ORB.glow),
-  oval(-0.07, 0.08, 0.12, 0.12, ORB.core),
-]);
-
-const createBark = () => stack([
-  oval(0, 0, 0.32, 0.4, BARK.rim),
-  oval(0, 0, 0.23, 0.31, BARK.glow),
-  oval(0, 0.04, 0.1, 0.16, BARK.core),
-]);
+const SIZES = { shot: 0.49, bark: 0.44 };
 
 const createLayer = (geometry, material, capacity) => {
   const mesh = new InstancedMesh(geometry, material, capacity);
@@ -47,10 +35,11 @@ const publish = (mesh, count) => {
   mesh.instanceMatrix.needsUpdate = true;
 };
 
-const createSwarm = (orbGeometry, shadowSize) => {
+const createSwarm = (texture, size, shadowSize) => {
   const group = new Group();
   const shadowGeometry = layFlat(oval(0, 0, shadowSize, shadowSize, 0).geometry);
-  const orbMaterial = new MeshBasicMaterial({ vertexColors: true });
+  const orbGeometry = new PlaneGeometry(size, size);
+  const orbMaterial = cutout(texture);
   const upright = group.matrixWorld.elements;
   let capacity = 0;
   let orbs;
@@ -93,10 +82,10 @@ const createSwarm = (orbGeometry, shadowSize) => {
 
 const NONE = [];
 
-export const createShots = () => {
+export const createShots = ({ shot, bark }) => {
   const group = new Group();
-  const orbs = createSwarm(createOrb(), 0.4);
-  const barks = createSwarm(createBark(), 0.28);
+  const orbs = createSwarm(shot, SIZES.shot, 0.32);
+  const barks = createSwarm(bark, SIZES.bark, 0.22);
   group.add(orbs.object, barks.object);
 
   const place = (world, alpha, camera) => {

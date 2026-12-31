@@ -31,7 +31,7 @@ export const createView = (canvas, art) => {
   const prints = createPrints();
   const puppy = createPuppy(art);
   const foes = createFoes(art);
-  const shots = createShots();
+  const shots = createShots(art);
   const puffs = createPuffs(art);
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();

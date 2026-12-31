@@ -1,6 +1,7 @@
 import { MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three';
 
 const NAMES = [
+  'bark',
   'board',
   'daisy',
   'hopper-leap',
@@ -13,6 +14,7 @@ const NAMES = [
   'puppy-left',
   'puppy-right',
   'puppy-stand',
+  'shot',
   'snake-body',
   'snake-head',
   'tuft',
