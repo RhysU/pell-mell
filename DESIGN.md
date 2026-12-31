@@ -163,12 +163,16 @@ The boss is two siblings at once, armed with rice pudding:
 Mother is the final boss.
 Her weapon is love.
 
+Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
+Loom her shadow across the ground from beyond the fence.
+Pour her attacks from off screen. Print her words on fence signs.
+
 As the fight starts, the puppy realizes that he needs her love.
 Show an empty meter of mother's love in the upper portion of the screen to suggest capturing hearts.
 Fill it with each heart he collects.
 
 Run three phases of twenty seconds, with one heart in each.
-He must shoot her before she will taunt him with the heart.
+He must shoot her shadow before she will dangle the heart.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to charge Pokiness, then slow her enough to reach it.
 Make her taunts crueler with each phase.
