@@ -23,6 +23,8 @@ export const MAX_HEALTH = 100;
 export const HIT_DAMAGE = 20;
 export const GRACE_TIME = 0.7;
 export const PUPPY_RADIUS = 0.35;
+export const NUDGE_SPEED = 8;
+export const PUSH_BRAKING = 30;
 
 export const MAX_POKINESS = 100;
 export const LETTER_POKINESS = MAX_POKINESS / 4;

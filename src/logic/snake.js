@@ -46,6 +46,11 @@ export function stepSnake(world, snake, elapsed) {
   fireShot(world, snake, snake.facing, SNAKE_SHOT_SPEED);
 }
 
+// Leave after a bump, or it plows him along forever.
+export function turnTail(snake, puppy) {
+  snake.course = angleTo(puppy, snake);
+}
+
 function steer(snake, puppy, elapsed) {
   const turn = turnBetween(snake.course, angleTo(snake, puppy));
   snake.course += approach(0, turn, SNAKE_TURN_SPEED * elapsed);
