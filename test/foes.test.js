@@ -254,6 +254,6 @@ test('a shot dies of age, more slowly under Poky', () => {
   world.puppy.pokiness = MAX_POKINESS;
   hold(world, POKY, 0.2);
   assert.equal(world.shots.length, 1);
-  hold(world, IDLE, 0.1);
+  hold(world, IDLE, 0.2);
   assert.equal(world.shots.length, 0);
 });

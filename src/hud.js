@@ -1,4 +1,5 @@
 import { MAX_HEALTH, MAX_POKINESS } from './logic/config.js';
+import { lettersOf } from './logic/puppy.js';
 
 const EDGE_MARGIN = 28;
 const EDGE_EYES = 4;
@@ -31,6 +32,7 @@ export const createHud = () => {
   const health = element('health');
   const lost = element('lost');
   const pokiness = element('pokiness');
+  const letters = [...pokiness.parentElement.querySelectorAll('svg')];
   const paw = element('paw');
   const headEye = document.querySelector('.eye');
   const edgeEyes = Array.from({ length: EDGE_EYES }, () => headEye.cloneNode(true));
@@ -62,6 +64,7 @@ export const createHud = () => {
     fillTo(health, puppy.health / MAX_HEALTH);
     fillTo(lost, puppy.health / MAX_HEALTH);
     fillTo(pokiness, puppy.pokiness / MAX_POKINESS);
+    letters.forEach((letter, index) => letter.classList.toggle('lit', index < lettersOf(puppy)));
     pokiness.parentElement.classList.toggle('full', puppy.pokiness >= MAX_POKINESS);
     document.body.classList.toggle('slow', world.slow);
     placePaw(trail, bottom);

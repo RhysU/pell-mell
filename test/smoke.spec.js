@@ -331,17 +331,19 @@ test('the damage bar and Poky fill follow the world', async ({ page }) => {
   expect(bar.y + bar.height).toBeLessThanOrEqual(pad.y);
 });
 
-test('holding a charged Poky slows the world', async ({ page }) => {
+test('a tap on Poky spends one letter', async ({ page }) => {
   await open(page);
   await start(page);
-  await page.evaluate(() => { window.pellMell.run.world.puppy.pokiness = 100; });
-  await expect(page.locator('[data-button=poky]')).toHaveClass(/full/);
+  const lit = page.locator('[data-button=poky] .lit');
+  await page.evaluate(() => { window.pellMell.run.world.puppy.pokiness = 62.5; });
+  await expect(lit).toHaveCount(2);
   const fingers = await createFingers(page);
   await fingers.press(1, 'poky');
   await expect(page.locator('body')).toHaveClass(/slow/);
-  expect((await puppy(page)).pokiness).toBeLessThan(100);
   await fingers.lift();
+  await expect(page.locator('body')).toHaveClass(/slow/);
   await expect(page.locator('body')).not.toHaveClass(/slow/);
+  await expect(lit).toHaveCount(1);
 });
 
 test('an eye marks a foe behind, above the controls', async ({ page }) => {
