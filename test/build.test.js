@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BUILD } from '../src/build.js';
-import { buildId } from '../tools/build-id.js';
+import { pageFile, stampPage } from '../tools/page.js';
 
-test('build ID matches the served files', () => {
-  assert.equal(BUILD, buildId(), 'Run npm run stamp');
+test('the page is stamped for the served files', () => {
+  const html = readFileSync(pageFile, 'utf8');
+  assert.equal(stampPage(html), html, 'Run npm run stamp');
 });

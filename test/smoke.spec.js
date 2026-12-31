@@ -80,6 +80,17 @@ test('loads, shows the build ID, and waits for a tap', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
 });
 
+test('every script and style carries the build ID', async ({ page }) => {
+  const addresses = [];
+  page.on('request', (request) => {
+    if (['script', 'stylesheet'].includes(request.resourceType())) addresses.push(request.url());
+  });
+  await open(page);
+  const id = await page.locator('#build').textContent();
+  expect(addresses.length).toBeGreaterThan(2);
+  expect(addresses.filter((address) => !address.endsWith(`?v=${id}`))).toEqual([]);
+});
+
 test('holding forward walks and release stops', async ({ page }) => {
   await open(page);
   await start(page);

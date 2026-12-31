@@ -14,4 +14,4 @@ npm run smoke
 
 Check the frame rate on the phone at https://rhysu.github.io/pell-mell/?shots=300.
 
-Run `npm run stamp` before committing.
+Run `npm run stamp` before committing, so a plain reload fetches the new build.
