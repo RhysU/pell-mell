@@ -138,6 +138,30 @@ The boss is one sibling, armed with chocolate custard:
 - Lob custard bowls that burst into rings of shots.
 - Shove the puppy. Introduce the shove here.
 
+## Level 3
+
+The fuzzy caterpillar teaches patience and planning a path.
+It crawls slowly, shedding bristles that drift outward and linger.
+
+The green lizard teaches quick spins.
+It darts fast, circles behind the puppy, then snaps a tight spread of shots.
+
+Change the pattern at each stretch of the path:
+
+| Stretch | Pattern |
+| --- | --- |
+| Fence | A few caterpillars, with lingering bristles |
+| Meadow | Caterpillars in numbers, to find a path through |
+| Road | First lizards, one at a time |
+| Bridge | Bristles narrowing the way |
+| Green grass | Lizards circling behind |
+| Hill | Both together |
+
+The boss is two siblings at once, armed with rice pudding:
+
+- The cook lays rice pudding mires and lobs bowls that burst.
+- The bully shoves the puppy into the mires and throws a blanket that blinds the view until he spins free.
+
 ## Artwork
 
 Keep the artwork in the spirit of the original story and clearly recognizable.
