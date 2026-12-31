@@ -233,7 +233,3 @@ Build a no-install web game that loads straight from GitHub:
 - Describe levels as data. Share one path and one engine among them.
 - Keep browser gestures from ending a run.
 - Make sound optional. Save nothing.
-
-## Scope
-
-Ship level 1 and a short Mother fight first.
