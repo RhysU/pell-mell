@@ -27,7 +27,8 @@ Open on the final sign from the book:
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
-Give each level about two minutes of play and a one-minute boss fight.
+Give each level about 90 seconds of play and a 30-second boss fight.
+Perhaps give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
 
@@ -53,7 +54,7 @@ Mark the heading with the four siblings' paw prints running across the ground. T
 Point back with a small paw at the screen edge when the prints leave view.
 
 Make each stretch look different.
-Change the enemies or their patterns where the look changes, after about twenty seconds of movement toward the heading.
+Change the enemies or their patterns where the look changes, after about 15 seconds of movement toward the heading.
 
 ## Play
 
