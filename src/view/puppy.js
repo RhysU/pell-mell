@@ -6,6 +6,8 @@ const TILT = 0.9;
 const LIFT = 0.65;
 const SIZE = { width: 1.1, height: 1.66 };
 const STRIDE = 0.7;
+const FALLEN = 1.4;
+const CREAM = { size: 0.8, height: 1.5, ahead: 0.3 };
 const BLINKS_PER_SECOND = 8;
 
 export const createPuppy = (art) => {
@@ -13,15 +15,22 @@ export const createPuppy = (art) => {
   const steps = [cutout(art['puppy-left']), cutout(art['puppy-right'])];
   const body = new Mesh(new PlaneGeometry(SIZE.width, SIZE.height), standing);
   const group = new Group().add(createShadow(layFlat(oval(0, 0, 1, 0.9))), body);
+  const cream = new Mesh(new PlaneGeometry(CREAM.size, CREAM.size), cutout(art.cream));
   let walked = 0;
   body.rotation.x = TILT - Math.PI / 2;
   body.position.y = LIFT;
   body.renderOrder = 7;
+  cream.rotation.x = TILT - Math.PI / 2;
+  cream.position.set(0, CREAM.height, -CREAM.ahead);
+  cream.renderOrder = 8;
+  group.add(cream);
 
-  const place = ({ x, y, facing }, { grace, speed }) => {
+  const place = ({ x, y, facing }, { grace, speed, health, cream: creamed }) => {
     walked += Math.hypot(x - group.position.x, y + group.position.z);
     body.material = speed > 0 ? steps[Math.floor(walked / STRIDE) % 2] : standing;
     body.visible = (grace * BLINKS_PER_SECOND) % 1 < 0.5;
+    body.rotation.z = health > 0 ? 0 : FALLEN;
+    cream.visible = creamed > 0;
     group.position.set(x, 0, -y);
     group.rotation.y = -facing;
   };

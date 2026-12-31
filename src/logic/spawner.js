@@ -1,35 +1,46 @@
 import {
-  CORRIDOR_HALF_WIDTH,
-  GRASSHOPPER_CHANCE,
-  MAX_FOES,
-  OPENING_SNAKES,
+  DAWDLE_TIME,
+  HIDDEN_DISTANCE,
+  MAX_HASTE,
+  PATIENCE,
   SNAKE_AHEAD_DISTANCE,
-  SNAKE_BEHIND_CHANCE,
   SNAKE_BEHIND_DISTANCE,
-  SPAWN_GAP,
 } from './config.js';
+import { clamp } from './geometry.js';
 import { createGrasshopper } from './grasshopper.js';
+import { halfWidthAt, stretchAt } from './path.js';
 import { nextRandom } from './random.js';
 import { createSnake } from './snake.js';
 
+const ENTRANCES = {
+  snakeAhead: (world) => createSnake(spotAlong(world, SNAKE_AHEAD_DISTANCE), world.puppy),
+  snakeBehind: (world) => createSnake(spotAlong(world, -SNAKE_BEHIND_DISTANCE), world.puppy),
+  snakeHidden: (world) => ({
+    ...createSnake(spotAlong(world, HIDDEN_DISTANCE), world.puppy),
+    hidden: true,
+  }),
+  grasshopper: createGrasshopper,
+  grasshopperBehind: (world) => createGrasshopper(world, 1),
+};
+
 export function stepSpawner(world, elapsed) {
-  world.spawnClock -= elapsed;
+  const { spawnGap, maxFoes, foes } = stretchAt(world.level, world.progress);
+  const haste = hasteOf(world);
+  world.spawnClock -= elapsed * haste;
   if (world.spawnClock > 0) return;
-  world.spawnClock += SPAWN_GAP;
-  if (world.foes.length >= MAX_FOES) return;
-  world.foes.push(createFoe(world));
-  world.spawned += 1;
+  world.spawnClock += spawnGap;
+  if (world.foes.length >= Math.floor(maxFoes * haste)) return;
+  const entrances = haste > 1 ? world.level.crowd : foes;
+  const entrance = entrances[Math.floor(nextRandom(world.random) * entrances.length)];
+  world.foes.push(ENTRANCES[entrance](world));
 }
 
-function createFoe(world) {
-  const { random, spawned } = world;
-  if (spawned < OPENING_SNAKES) return snakeAt(world, SNAKE_AHEAD_DISTANCE);
-  if (nextRandom(random) < GRASSHOPPER_CHANCE) return createGrasshopper(world);
-  const behind = nextRandom(random) < SNAKE_BEHIND_CHANCE;
-  return snakeAt(world, behind ? -SNAKE_BEHIND_DISTANCE : SNAKE_AHEAD_DISTANCE);
+// Crowd a puppy who dawdles, from both sides.
+function hasteOf({ idle }) {
+  return clamp(1 + (idle - PATIENCE) / DAWDLE_TIME, 1, MAX_HASTE);
 }
 
-function snakeAt({ random, puppy }, along) {
-  const x = (nextRandom(random) * 2 - 1) * CORRIDOR_HALF_WIDTH;
-  return createSnake({ x, y: puppy.y + along }, puppy);
+function spotAlong({ level, random, puppy }, along) {
+  const y = puppy.y + along;
+  return { x: (nextRandom(random) * 2 - 1) * halfWidthAt(level, y), y };
 }

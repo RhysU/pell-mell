@@ -4,7 +4,6 @@ import {
   BARK_GAP,
   BARK_RANGE,
   BARK_SPEED,
-  CORRIDOR_HALF_WIDTH,
   RUN_SPEED,
   SLOW_SCALE,
   TICK,
@@ -16,7 +15,7 @@ import {
 import { digest } from '../src/logic/digest.js';
 import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { addShot, FORWARD, hold, IDLE, LEFT, POKY, quietWorld, RIGHT } from './helpers.js';
+import { addShot, FORWARD, HALF_WIDTH, hold, IDLE, LEFT, POKY, quietWorld, RIGHT } from './helpers.js';
 
 function worldFacing(facing) {
   const world = quietWorld();
@@ -109,11 +108,11 @@ test('a full slide up runs', () => {
 test('the corridor holds the puppy', () => {
   const right = worldFacing(Math.PI / 2);
   hold(right, FORWARD, 10);
-  assert.equal(right.puppy.x, CORRIDOR_HALF_WIDTH);
+  assert.equal(right.puppy.x, HALF_WIDTH);
 
   const left = worldFacing(-Math.PI / 2);
   hold(left, FORWARD, 10);
-  assert.equal(left.puppy.x, -CORRIDOR_HALF_WIDTH);
+  assert.equal(left.puppy.x, -HALF_WIDTH);
 
   const back = worldFacing(Math.PI);
   hold(back, FORWARD, 10);
@@ -175,7 +174,7 @@ test('a world restored from JSON plays on the same', () => {
     hold(restored, input, 1);
     assert.equal(digest(restored), digest(world));
   }
-  assert.ok(world.spawned > 1);
+  assert.ok(world.foes.length > 1);
 });
 
 test('nothing moves once the run is over', () => {

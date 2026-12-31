@@ -1,4 +1,3 @@
-import { CORRIDOR_HALF_WIDTH } from './config.js';
 import { atan2, cos, hypot, sin } from './trig.js';
 
 export function clamp(value, low, high) {
@@ -7,10 +6,6 @@ export function clamp(value, low, high) {
 
 export function approach(value, target, step) {
   return clamp(target, value - step, value + step);
-}
-
-export function clampToCorridor(x) {
-  return clamp(x, -CORRIDOR_HALF_WIDTH, CORRIDOR_HALF_WIDTH);
 }
 
 export function distanceBetween(a, b) {
@@ -24,13 +19,6 @@ export function angleTo(from, to) {
 // Return the shortest turn from one angle to another.
 export function turnBetween(from, to) {
   return atan2(sin(to - from), cos(to - from));
-}
-
-// Find a spot at this distance inside the corridor, sliding along a wall if need be.
-export function spotAround({ x, y }, angle, distance) {
-  const spotX = clampToCorridor(x + sin(angle) * distance);
-  const along = Math.sqrt(Math.max(0, distance * distance - (spotX - x) * (spotX - x)));
-  return { x: spotX, y: y + (cos(angle) < 0 ? -along : along) };
 }
 
 export function placeAt({ x, y }) {

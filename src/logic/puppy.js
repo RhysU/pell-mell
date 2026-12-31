@@ -1,7 +1,10 @@
 import {
+  ARENA_DEPTH,
+  CREAM_SHARE,
   GRACE_TIME,
   HIT_CHARGE,
   HIT_DAMAGE,
+  IDLE_PER_STEP,
   LETTER_POKINESS,
   LETTER_TIME,
   MAX_HEALTH,
@@ -9,21 +12,26 @@ import {
   PROGRESS_CHARGE,
   PUSH_BRAKING,
   RUN_SPEED,
+  SLICK_GRIP,
+  SLICK_TURN_SPEED,
   TICK,
   TURN_ACCELERATION,
   TURN_BRAKING,
   TURN_SPEED,
   WALK_ACCELERATION,
 } from './config.js';
-import { angleTo, approach, clampToCorridor, placeAt, rememberPlace } from './geometry.js';
+import { angleTo, approach, clamp, placeAt, rememberPlace, turnBetween } from './geometry.js';
+import { isSlipping, shedHindrance } from './hindrance.js';
+import { clampToPath, goalOf } from './path.js';
 import { cos, hypot, sin } from './trig.js';
 
-export function createPuppy() {
+export function createPuppy(y = 0) {
   return {
-    ...placeAt({ x: 0, y: 0 }),
+    ...placeAt({ x: 0, y }),
     facing: 0,
     lastFacing: 0,
     turnRate: 0,
+    course: 0,
     speed: 0,
     health: MAX_HEALTH,
     pokiness: 0,
@@ -33,6 +41,10 @@ export function createPuppy() {
     reload: 0,
     pushX: 0,
     pushY: 0,
+    cream: 0,
+    blanketed: false,
+    spun: 0,
+    hurtBy: null,
   };
 }
 
@@ -42,19 +54,20 @@ export function stepPuppy(world, input) {
   puppy.lastFacing = puppy.facing;
   puppy.grace = Math.max(0, puppy.grace - TICK);
   turn(puppy, input);
-  walk(puppy, input);
-  slide(puppy);
+  shedHindrance(puppy);
+  walk(world, input);
+  slide(world);
   spendPokiness(world, input);
   advanceProgress(world);
 }
 
-export function hurtPuppy(world) {
+export function hurtPuppy(world, cause) {
   const { puppy } = world;
   if (puppy.grace > 0) return;
   if (!world.god) puppy.health = Math.max(0, puppy.health - HIT_DAMAGE);
+  puppy.hurtBy = cause;
   puppy.grace = GRACE_TIME;
   chargePokiness(puppy, HIT_CHARGE);
-  world.over = puppy.health === 0;
 }
 
 // Push him straight away from a spot. The push fades as he slides.
@@ -76,25 +89,38 @@ function turn(puppy, input) {
   puppy.facing += puppy.turnRate * TICK;
 }
 
-function walk(puppy, { forward }) {
-  const target = forward * RUN_SPEED;
-  puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * TICK);
+function walk(world, { forward }) {
+  const { puppy } = world;
+  const target = forward * RUN_SPEED * (puppy.cream > 0 ? CREAM_SHARE : 1);
+  const slipping = isSlipping(world);
+  const grip = slipping ? SLICK_GRIP : 1;
+  puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * grip * TICK);
+  if (slipping) skid(puppy);
+  else puppy.course = puppy.facing;
   const distance = puppy.speed * TICK;
-  move(puppy, sin(puppy.facing) * distance, cos(puppy.facing) * distance);
+  move(world, sin(puppy.course) * distance, cos(puppy.course) * distance);
 }
 
-function slide(puppy) {
+// Keep going the old way while he turns.
+function skid(puppy) {
+  puppy.course += approach(0, turnBetween(puppy.course, puppy.facing), SLICK_TURN_SPEED * TICK);
+}
+
+function slide(world) {
+  const { puppy } = world;
   const speed = hypot(puppy.pushX, puppy.pushY);
   if (speed === 0) return;
-  move(puppy, puppy.pushX * TICK, puppy.pushY * TICK);
+  move(world, puppy.pushX * TICK, puppy.pushY * TICK);
   const kept = Math.max(0, speed - PUSH_BRAKING * TICK) / speed;
   puppy.pushX *= kept;
   puppy.pushY *= kept;
 }
 
-function move(puppy, dx, dy) {
-  puppy.x = clampToCorridor(puppy.x + dx);
-  puppy.y = Math.max(0, puppy.y + dy);
+function move({ puppy, level, atBoss }, dx, dy) {
+  const goal = goalOf(level);
+  puppy.x += dx;
+  puppy.y = clamp(puppy.y + dy, atBoss ? goal : 0, goal + ARENA_DEPTH);
+  puppy.x = clampToPath(level, puppy);
 }
 
 // Each quarter of the meter latches a letter: P, O, K, Y.
@@ -129,5 +155,6 @@ function advanceProgress(world) {
   const { puppy } = world;
   const gained = Math.max(0, puppy.y - world.progress);
   world.progress = Math.max(world.progress, puppy.y);
+  world.idle = Math.max(0, world.idle + TICK - gained * IDLE_PER_STEP);
   chargePokiness(puppy, gained * PROGRESS_CHARGE);
 }

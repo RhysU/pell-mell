@@ -19,6 +19,7 @@
 <body>
   <canvas id="game"></canvas>
   <div id="tint"></div>
+  <img id="blanket" src="./art/quilt.webp" alt="A blanket. Spin to throw it off." hidden>
   <svg id="paw" viewBox="-12 -12 24 24" hidden>
     <ellipse cy="4" rx="6" ry="5"/>
     <circle cx="-8" cy="-2" r="2.5"/>
@@ -32,8 +33,11 @@
     <path d="M-10 0Q0 -12 10 0Q0 12 -10 0z"/>
     <g class="pupil"><circle class="iris" r="4"/><circle r="2"/></g>
   </svg>
+  <header id="journey"><div id="journey-fill"></div><span id="stretch"></span></header>
+  <div id="banner"></div>
   <div id="replaying" hidden>Replay</div>
   <footer id="controls">
+    <div id="lives"><svg viewBox="0 0 32 24"><path d="M2 3Q16 10 30 3L16 22z"/></svg></div>
     <div id="damage"><div id="lost"></div><div id="health"></div></div>
     <div id="pad">
       <div data-button="forward"><svg viewBox="0 0 24 24"><path d="M12 3l8 10h-5v8h-6v-8h-5z"/></svg></div>
@@ -52,6 +56,8 @@
     <p id="status"><span id="build">unstamped</span> · <span id="rate">–</span> fps</p>
   </footer>
   <div id="curtain">
+    <img id="sign" src="./art/sign-1.webp" alt="No desserts ever unless puppies never dig holes under this fence again!" hidden>
+    <img id="dessert" src="./art/shortcake.webp" alt="" hidden>
     <div id="verdict"></div>
     <div id="message">Loading</div>
     <div id="choices" hidden>

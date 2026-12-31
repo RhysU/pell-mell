@@ -1,6 +1,7 @@
 import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
+import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
 import { loadArt } from './view/art.js';
@@ -12,6 +13,8 @@ const element = (id) => document.getElementById(id);
 const canvas = element('game');
 const curtain = element('curtain');
 const message = element('message');
+const sign = element('sign');
+const dessert = element('dessert');
 const verdict = element('verdict');
 const choices = element('choices');
 const replayButton = element('replay');
@@ -20,14 +23,18 @@ const replaying = element('replaying');
 const rate = element('rate');
 
 const query = new URLSearchParams(location.search);
+const level = Number(query.get('level') ?? 1);
+if (!LEVELS[level]) message.textContent = `There is no level ${level} yet`;
 let run = createRun({
+  level,
+  boss: query.has('boss'),
   seed: Number(query.get('seed') ?? 1),
   god: query.has('god'),
 });
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
 const drift = createDrift(Number(query.get('shots') ?? 0), run.world.puppy);
-const view = createView(canvas, await loadArt());
+const view = createView(canvas, await loadArt(), LEVELS[level]);
 const hud = createHud();
 const input = createInput(element('controls'));
 
@@ -45,12 +52,17 @@ const showCurtain = (text) => {
   input.release();
   message.textContent = text;
   verdict.textContent = '';
+  sign.hidden = true;
+  dessert.hidden = true;
   choices.hidden = true;
   curtain.hidden = false;
 };
 
 const finish = () => {
-  showCurtain('Tap to try again');
+  const { won } = run.world;
+  showCurtain(won ? 'Tap to play again' : 'Tap to try again');
+  dessert.hidden = !won;
+  if (won) verdict.textContent = 'You won the strawberry shortcake.';
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';
@@ -133,6 +145,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
+sign.hidden = false;
 message.textContent = 'Tap to start';
 window.pellMell = {
   get run() { return run; },

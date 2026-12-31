@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url);
 const MAP = /(<script type="importmap">)[^<]*/;
 const ID = /(<span id="build">)\w*/;
-const ADDRESS = /(="\.\/[^"]+\.(?:css|js))"/g;
+const ADDRESS = /(="\.\/[^"]+\.(?:css|js|webp))"/g;
 
 const read = (path) => readFileSync(new URL(path, ROOT));
 

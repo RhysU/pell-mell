@@ -1,5 +1,6 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { turnBetween } from '../logic/geometry.js';
+import { createBerries } from './berries.js';
 import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
@@ -23,15 +24,16 @@ const NOTICE_HEIGHT = 1.9;
 
 const lerpAngle = (a, b, t) => a + turnBetween(a, b) * t;
 
-export const createView = (canvas, art) => {
+export const createView = (canvas, art, level) => {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
-  const ground = createGround(art);
+  const ground = createGround(art, level);
   const horizon = createHorizon(art);
-  const prints = createPrints();
+  const prints = createPrints(level);
   const puppy = createPuppy(art);
   const foes = createFoes(art);
+  const berries = createBerries(art);
   const shots = createShots(art);
   const puffs = createPuffs(art);
   const pose = { x: 0, y: 0, facing: 0 };
@@ -47,6 +49,7 @@ export const createView = (canvas, art) => {
     prints.object,
     puppy.object,
     foes.object,
+    berries.object,
     shots.object,
     puffs.object,
   );
@@ -74,6 +77,7 @@ export const createView = (canvas, art) => {
     prints.follow(pose.y);
     puppy.place(pose, world.puppy);
     foes.place(world.foes, alpha, pose.facing);
+    berries.place(world, alpha, camera);
     shots.place(world, drift, alpha, camera);
     puffs.place(world.puffs, camera);
     renderer.render(scene, camera);
@@ -118,18 +122,18 @@ export const createView = (canvas, art) => {
   };
 
   const trailHint = () => {
-    if (prints.near().some(isLegible)) return null;
+    if (world.atBoss || prints.near().some(isLegible)) return null;
     hint.angle = angleTo(trailAheadX(), pose.y + TRAIL_AHEAD);
     return hint;
   };
 
   const threats = () => world.foes
-    .filter(({ x, y, height = 0 }) => !isInView(x, height, y))
+    .filter(({ x, y, height = 0, hidden }) => !hidden && !isInView(x, height, y))
     .map(({ x, y }) => ({ angle: angleTo(x, y) }));
 
   const notice = () => {
-    const foe = world.foes.at(-1);
-    if (!foe || foe.age >= NOTICE_TIME) return null;
+    const foe = world.foes.findLast(({ age, hidden }) => !hidden && age < NOTICE_TIME);
+    if (!foe) return null;
     point.set(pose.x, NOTICE_HEIGHT, -pose.y).project(camera);
     return {
       x: ((1 + point.x) / 2) * canvas.clientWidth,

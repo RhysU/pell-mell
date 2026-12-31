@@ -96,9 +96,62 @@ body {
   fill: #557a94;
 }
 
+#blanket {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+#journey {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  height: 26px;
+  overflow: hidden;
+  border: 3px solid var(--umber);
+  border-radius: 13px;
+  background: rgb(241 239 230 / 80%);
+  color: var(--umber);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#journey-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--napkin);
+  transform-origin: left;
+}
+
+#journey.boss #journey-fill {
+  background: #e08a78;
+}
+
+#stretch {
+  position: relative;
+  display: inline-block;
+}
+
+#banner {
+  position: absolute;
+  inset: 40% 0 auto;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 0 6px var(--umber), 0 0 3px var(--umber);
+  pointer-events: none;
+}
+
 #replaying {
   position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(42px + env(safe-area-inset-top));
   left: 12px;
   padding: 2px 10px;
   border-radius: 12px;
@@ -112,6 +165,24 @@ body {
   position: absolute;
   inset: auto 0 0;
   padding: 0 8px env(safe-area-inset-bottom);
+}
+
+#lives {
+  height: 26px;
+  pointer-events: none;
+}
+
+#lives svg {
+  height: 22px;
+  margin-right: 4px;
+  fill: var(--napkin);
+  stroke: var(--umber);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+#lives .lost {
+  opacity: 0.3;
 }
 
 #damage {
@@ -242,6 +313,15 @@ body {
   background: rgb(63 44 39 / 65%);
   font-size: 32px;
   font-weight: 700;
+}
+
+#sign {
+  width: 280px;
+  margin-top: -80px;
+}
+
+#dessert {
+  width: 160px;
 }
 
 #verdict {

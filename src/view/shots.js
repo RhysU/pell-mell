@@ -1,10 +1,13 @@
-import { DynamicDrawUsage, Group, InstancedMesh, PlaneGeometry } from 'three';
+import { DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Mesh, PlaneGeometry } from 'three';
+import { BLANKET_RADIUS } from '../logic/config.js';
 import { cutout } from './art.js';
+import { createPool } from './pool.js';
 import { layFlat, lerp, oval, SHADOW_HEIGHT, shadowMaterial } from './shapes.js';
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
-const SIZES = { shot: 0.49, bark: 0.44 };
+const SIZES = { shot: 0.49, bark: 0.44, cream: 0.8 };
+const BLANKET = { height: 0.7, tilt: 0.5, spin: 6 };
 
 const createLayer = (geometry, material, capacity) => {
   const mesh = new InstancedMesh(geometry, material, capacity);
@@ -78,14 +81,35 @@ const createSwarm = (texture, size, shadowSize) => {
   return { object: group, place };
 };
 
-export const createShots = ({ shot, bark }) => {
+const createBlankets = (texture) => {
+  const geometry = layFlat(new PlaneGeometry(2 * BLANKET_RADIUS, 2 * BLANKET_RADIUS));
+  const material = cutout(texture, { side: DoubleSide });
+  const pool = createPool(() => {
+    const mesh = new Mesh(geometry, material);
+    mesh.rotation.x = BLANKET.tilt;
+    mesh.renderOrder = 8;
+    return { object: mesh };
+  });
+  const place = (shots, alpha) => pool.show(shots, ({ object }, shot) => {
+    object.position.set(lerp(shot.lastX, shot.x, alpha), BLANKET.height, -lerp(shot.lastY, shot.y, alpha));
+    object.rotation.y = shot.life * BLANKET.spin;
+  });
+  return { object: pool.object, place };
+};
+
+export const createShots = ({ shot, bark, cream, quilt }) => {
   const group = new Group();
   const orbs = createSwarm(shot, SIZES.shot, 0.32);
   const barks = createSwarm(bark, SIZES.bark, 0.22);
-  group.add(orbs.object, barks.object);
+  const creams = createSwarm(cream, SIZES.cream, 0.4);
+  const blankets = createBlankets(quilt);
+  group.add(orbs.object, barks.object, creams.object, blankets.object);
 
   const place = ({ shots, barks: fired }, drift, alpha, camera) => {
-    orbs.place([...shots, ...drift], alpha, camera);
+    const ofKind = (name) => shots.filter(({ kind }) => kind === name);
+    orbs.place([...ofKind('shot'), ...drift], alpha, camera);
+    creams.place(ofKind('cream'), alpha, camera);
+    blankets.place(ofKind('blanket'), alpha);
     barks.place(fired, alpha, camera);
   };
 

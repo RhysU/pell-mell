@@ -1,8 +1,8 @@
 import {
-  CORRIDOR_HALF_WIDTH,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
   SNAKE_RADIUS,
+  SNAKE_ROUSE_RANGE,
   SNAKE_SHOT_GAP,
   SNAKE_SHOT_SPEED,
   SNAKE_SPEED,
@@ -13,11 +13,11 @@ import {
 import {
   angleTo,
   approach,
-  clampToCorridor,
   distanceBetween,
   placeAt,
   turnBetween,
 } from './geometry.js';
+import { clampToPath, halfWidthAt } from './path.js';
 import { fireShot } from './shots.js';
 import { cos, sin } from './trig.js';
 
@@ -40,18 +40,27 @@ export function createSnake(spot, puppy) {
     age: 0,
     hurt: 0,
     reload: SNAKE_SHOT_GAP,
+    hidden: false,
   };
 }
 
 function step(world, snake, elapsed) {
+  if (snake.hidden) return wait(world, snake);
   // Slither straight on when near, or it circles him forever.
   const near = distanceBetween(snake, world.puppy) < SNAKE_NEAR_RANGE;
   if (!near) steer(snake, world.puppy, elapsed);
-  slither(snake, elapsed);
+  slither(world, snake, elapsed);
   snake.reload = Math.max(0, snake.reload - elapsed);
   if (near || snake.reload > 0) return;
   snake.reload = SNAKE_SHOT_GAP;
   fireShot(world, snake, snake.facing, SNAKE_SHOT_SPEED);
+}
+
+// Lie in the grass until he comes near, then strike as new.
+function wait({ puppy }, snake) {
+  snake.hidden = distanceBetween(snake, puppy) > SNAKE_ROUSE_RANGE;
+  snake.course = angleTo(snake, puppy);
+  snake.age = 0;
 }
 
 // Leave after a bump, or it plows him along forever.
@@ -64,13 +73,14 @@ function steer(snake, puppy, elapsed) {
   snake.course += approach(0, turn, SNAKE_TURN_SPEED * elapsed);
 }
 
-function slither(snake, elapsed) {
+function slither({ level }, snake, elapsed) {
   snake.facing = snake.course + sin(snake.age * SNAKE_WEAVE_RATE) * SNAKE_WEAVE_ANGLE;
-  snake.x = clampToCorridor(snake.x + sin(snake.facing) * SNAKE_SPEED * elapsed);
+  snake.x = snake.x + sin(snake.facing) * SNAKE_SPEED * elapsed;
   snake.y += cos(snake.facing) * SNAKE_SPEED * elapsed;
-  if (isAtWall(snake)) snake.course = -snake.course;
+  snake.x = clampToPath(level, snake);
+  if (isAtWall(level, snake)) snake.course = -snake.course;
 }
 
-function isAtWall({ x, course }) {
-  return Math.abs(x) === CORRIDOR_HALF_WIDTH && x * sin(course) > 0;
+function isAtWall(level, { x, y, course }) {
+  return Math.abs(x) === halfWidthAt(level, y) && x * sin(course) > 0;
 }

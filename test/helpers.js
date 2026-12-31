@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { FOE_SHOT_LIFE, TICK_RATE, WALK_SHARE } from '../src/logic/config.js';
 import { launch, placeAt } from '../src/logic/geometry.js';
+import { LEVELS } from '../src/logic/levels.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 
+export const HALF_WIDTH = LEVELS[1].stretches[0].halfWidth;
 export const IDLE = { turn: 0, forward: 0, poky: false };
 export const LEFT = { ...IDLE, turn: -1 };
 export const RIGHT = { ...IDLE, turn: 1 };
@@ -27,8 +29,8 @@ export function hold(world, input, seconds, onTick = () => {}) {
   }
 }
 
-export function addShot(world, spot, angle = 0, speed = 0) {
-  const shot = { ...launch(spot, angle, speed), life: FOE_SHOT_LIFE, missed: false };
+export function addShot(world, spot, angle = 0, speed = 0, kind = 'shot') {
+  const shot = { kind, from: 'test', ...launch(spot, angle, speed), life: FOE_SHOT_LIFE, missed: false };
   world.shots.push(shot);
   return shot;
 }

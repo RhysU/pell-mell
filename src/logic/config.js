@@ -1,7 +1,11 @@
 export const TICK_RATE = 60;
 export const TICK = 1 / TICK_RATE;
 
-export const CORRIDOR_HALF_WIDTH = 6;
+export const LIVES = 3;
+export const LULL_TIME = 1.5;
+
+export const ARENA_HALF_WIDTH = 7;
+export const ARENA_DEPTH = 15;
 
 // Buttons and slides report shares of full effect in this many steps.
 export const INPUT_STEPS = 12;
@@ -50,6 +54,7 @@ export const SNAKE_WEAVE_RATE = 4;
 export const SNAKE_NEAR_RANGE = 2.5;
 export const SNAKE_SHOT_GAP = 0.4;
 export const SNAKE_SHOT_SPEED = 3.5;
+export const SNAKE_ROUSE_RANGE = 8;
 
 export const GRASSHOPPER_HEALTH = 1;
 export const GRASSHOPPER_RADIUS = 0.45;
@@ -65,11 +70,50 @@ export const BURST_COUNT = 12;
 export const BURST_SPEED = 3;
 
 export const FIRST_SPAWN_TIME = 1.5;
-export const SPAWN_GAP = 3;
-export const MAX_FOES = 4;
-export const OPENING_SNAKES = 3;
-export const GRASSHOPPER_CHANCE = 0.5;
-export const SNAKE_BEHIND_CHANCE = 1 / 3;
 export const SNAKE_AHEAD_DISTANCE = 20;
 export const SNAKE_BEHIND_DISTANCE = 13;
+export const HIDDEN_DISTANCE = 15;
 export const GRASSHOPPER_DISTANCE = 14;
+
+// Quicken the foes once he stalls this long. Each step ahead wins back time.
+export const PATIENCE = 4;
+export const DAWDLE_TIME = 4;
+export const MAX_HASTE = 9;
+export const IDLE_PER_STEP = 0.5;
+
+export const SIBLING_HEALTH = 80;
+export const SIBLING_RADIUS = 0.8;
+export const SIBLING_REACH_HEIGHT = 1.2;
+export const PROWL_SPEED = 3;
+export const PROWL_TIME = 1.4;
+export const PROWL_DISTANCE = 8;
+export const MERCY_TIME = 4;
+export const POUNCE_TIME = 1;
+export const POUNCE_HEIGHT = 3;
+export const CRUMB_COUNT = 12;
+export const CRUMB_SPEED = 3.5;
+
+export const BERRY_COUNT = 3;
+export const BERRY_GAP = 0.45;
+export const BERRY_TIME = 1.3;
+export const BERRY_HEIGHT = 4;
+export const BERRY_SCATTER = 4;
+export const SPLAT_RADIUS = 1;
+export const SEED_COUNT = 7;
+export const SEED_SPEED = 3;
+export const PATCH_RADIUS = 1.2;
+export const PATCH_TIME = 6;
+export const SLICK_GRIP = 0.12;
+export const SLICK_TURN_SPEED = 0.5;
+
+export const CREAM_COUNT = 9;
+export const CREAM_GAP = 0.08;
+export const CREAM_FAN = 1.2;
+export const CREAM_SPEED = 5;
+export const CREAM_RADIUS = 0.15;
+export const CREAM_TIME = 1.5;
+export const CREAM_SHARE = 0.4;
+
+export const BLANKET_WINDUP = 0.7;
+export const BLANKET_SPEED = 6;
+export const BLANKET_RADIUS = 0.8;
