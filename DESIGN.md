@@ -26,7 +26,7 @@ Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
 Give each level about two minutes of play and a one-minute boss fight.
-Give the fight with Mother two minutes.
+Give the fight with Mother a minute and a half.
 Fight each level's end boss at the top of the hill to win the dessert.
 
 | Level | Dessert | Enemies | End boss | Alert |
