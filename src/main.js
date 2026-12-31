@@ -1,54 +1,70 @@
+import { createHud } from './hud.js';
 import { createInput } from './input.js';
-import { createRun, stepRun } from './logic/run.js';
+import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
 import { createView } from './view/view.js';
 
-const PAW_MARGIN = 28;
+const MASHING_TIME = 600;
 
 const element = (id) => document.getElementById(id);
 const canvas = element('game');
 const curtain = element('curtain');
-const paw = element('paw');
-const pad = element('pad');
+const message = element('message');
+const verdict = element('verdict');
+const choices = element('choices');
+const replayButton = element('replay');
+const copyButton = element('copy');
+const replaying = element('replaying');
 const rate = element('rate');
 
 const query = new URLSearchParams(location.search);
-const run = createRun({
+let run = createRun({
   seed: Number(query.get('seed') ?? 1),
   shotCount: Number(query.get('shots') ?? 0),
+  god: query.has('god'),
 });
+// A replay plays into a new run and leaves the recording as it was.
+let recording = run;
 const view = createView(canvas);
+const hud = createHud();
 const input = createInput(element('controls'));
 
-const poseOf = ({ puppy, shots }) => ({
-  puppy: { ...puppy },
-  shots: shots.map((shot) => ({ ...shot })),
-});
-let previous = poseOf(run.world);
+const isReplay = () => run !== recording;
 
-const placePaw = (hint) => {
-  paw.toggleAttribute('hidden', !hint);
-  if (!hint) return;
-  const middleX = innerWidth / 2;
-  const middleY = pad.getBoundingClientRect().top / 2;
-  const across = Math.sin(hint.angle);
-  const down = -Math.cos(hint.angle);
-  const reach = Math.min(
-    (middleX - PAW_MARGIN) / Math.abs(across),
-    (middleY - PAW_MARGIN) / Math.abs(down),
-  );
-  const x = middleX + across * reach;
-  const y = middleY + down * reach;
-  paw.style.transform = `translate(${x}px, ${y}px) rotate(${hint.angle}rad)`;
+const isDone = () => run.world.over || (isReplay() && run.world.tick >= recording.inputs.length);
+
+const judgeReplay = () => {
+  const second = recording.checks.findIndex((check, index) => check !== run.checks[index]) + 1;
+  return second ? `Replay differed at ${second} s` : 'Replay matched';
+};
+
+const showCurtain = (text) => {
+  loop.stop();
+  input.release();
+  message.textContent = text;
+  verdict.textContent = '';
+  choices.hidden = true;
+  curtain.hidden = false;
+};
+
+const finish = () => {
+  showCurtain('Tap to try again');
+  if (isReplay()) verdict.textContent = judgeReplay();
+  replaying.hidden = true;
+  copyButton.textContent = 'Copy run';
+  choices.hidden = false;
+  // Ignore taps at first, since thumbs are still mashing.
+  curtain.inert = true;
+  setTimeout(() => { curtain.inert = false; }, MASHING_TIME);
 };
 
 const step = () => {
-  previous = poseOf(run.world);
-  stepRun(run, input.held);
+  stepRun(run, isReplay() ? inputAt(recording, run.world.tick) : input.held);
+  if (isDone()) finish();
 };
 const draw = (alpha) => {
-  view.draw(previous, run.world, alpha);
-  placePaw(view.trailHint());
+  view.draw(run.world, alpha);
+  hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
 const showRate = (framesPerSecond) => {
   rate.textContent = Math.round(framesPerSecond);
@@ -61,16 +77,10 @@ const resize = () => {
 };
 
 const pause = () => {
-  if (!curtain.hidden) return;
-  loop.stop();
-  input.release();
-  curtain.textContent = 'Tap to resume';
-  curtain.hidden = false;
+  if (curtain.hidden) showCurtain('Tap to resume');
 };
 
-// Each thumb of a two-thumb tap lands here, so play only once.
 const play = () => {
-  if (curtain.hidden) return;
   curtain.hidden = true;
   input.release();
   loop.start();
@@ -78,8 +88,35 @@ const play = () => {
   document.documentElement.requestFullscreen({ navigationUI: 'hide' });
 };
 
+const startReplay = () => {
+  run = createRun(recording.options);
+  replaying.hidden = false;
+  play();
+};
+
+const startNext = () => {
+  const { options } = recording;
+  run = createRun({ ...options, seed: options.seed + 1 });
+  recording = run;
+  play();
+};
+
+const copyRun = async () => {
+  await navigator.clipboard.writeText(packRun(recording));
+  copyButton.textContent = 'Copied';
+};
+
+// Each thumb of a two-thumb tap lands here, so act only on the first.
+const tap = ({ target }) => {
+  if (curtain.hidden) return;
+  if (choices.hidden) play();
+  else if (target === replayButton) startReplay();
+  else if (target === copyButton) copyRun();
+  else startNext();
+};
+
 // Ignore a click, since lifting a thumb held through a pause makes one here.
-curtain.addEventListener('pointerup', play);
+curtain.addEventListener('pointerup', tap);
 addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);
@@ -93,4 +130,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
-window.pellMell = { run, view };
+window.pellMell = {
+  get run() { return run; },
+  view,
+};

@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node tools/serve.js",
     "stamp": "node tools/stamp.js",
+    "record": "node tools/record.js",
     "test": "node --test \"test/*.test.js\"",
     "smoke": "playwright test"
   },

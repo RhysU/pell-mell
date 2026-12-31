@@ -1,24 +1,57 @@
-import { INPUT_STEPS } from './config.js';
+import { INPUT_STEPS, TICK_RATE } from './config.js';
+import { digest } from './digest.js';
 import { createWorld, stepWorld } from './world.js';
 
 const FORWARD_VALUES = INPUT_STEPS + 1;
+const NO_INPUT = encodeInput({ turn: 0, forward: 0, poky: false });
 
 export function createRun(options) {
-  return { options, inputs: [], world: createWorld(options) };
+  return { options, inputs: [], checks: [], world: createWorld(options) };
 }
 
 export function stepRun(run, input) {
-  run.inputs.push(encodeInput(input));
-  stepWorld(run.world, input);
+  const { inputs, checks, world } = run;
+  if (world.over) return;
+  inputs.push(encodeInput(input));
+  stepWorld(world, input);
+  if (world.over || world.tick % TICK_RATE === 0) checks.push(digest(world));
 }
 
-export function replay(options, inputs, onTick = () => {}) {
-  const world = createWorld(options);
+export function inputAt({ inputs }, tick) {
+  return decodeInput(inputs[tick] ?? NO_INPUT);
+}
+
+export function packRun({ options, checks, inputs }) {
+  return JSON.stringify({ options, checks, inputs: packInputs(inputs) });
+}
+
+export function unpackRun(text) {
+  const { options, checks, inputs } = JSON.parse(text);
+  return { options, checks, inputs: inputs.flatMap(([code, count]) => Array(count).fill(code)) };
+}
+
+export function replay(options, inputs, onTick) {
+  return rerun(options, inputs, onTick).world;
+}
+
+// Play the inputs as a new run, with checks of its own.
+export function rerun(options, inputs, onTick = () => {}) {
+  const run = createRun(options);
   for (const code of inputs) {
-    stepWorld(world, decodeInput(code));
-    onTick(world);
+    stepRun(run, decodeInput(code));
+    onTick(run.world);
   }
-  return world;
+  return run;
+}
+
+function packInputs(inputs) {
+  const pairs = [];
+  for (const code of inputs) {
+    const last = pairs.at(-1);
+    if (last?.[0] === code) last[1] += 1;
+    else pairs.push([code, 1]);
+  }
+  return pairs;
 }
 
 // Pack poky, forward, and turn into one number, lowest digit first.

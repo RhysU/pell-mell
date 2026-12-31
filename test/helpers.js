@@ -1,0 +1,38 @@
+import { TICK_RATE, WALK_SHARE } from '../src/logic/config.js';
+import { launch, placeAt } from '../src/logic/geometry.js';
+import { createWorld, stepWorld } from '../src/logic/world.js';
+
+export const IDLE = { turn: 0, forward: 0, poky: false };
+export const LEFT = { ...IDLE, turn: -1 };
+export const RIGHT = { ...IDLE, turn: 1 };
+export const FORWARD = { ...IDLE, forward: WALK_SHARE };
+export const POKY = { ...IDLE, poky: true };
+
+// Put off the first foe for longer than any test runs.
+export function quietWorld(options = {}) {
+  const world = createWorld({ seed: 1, ...options });
+  world.spawnClock = 1e6;
+  return world;
+}
+
+export function hold(world, input, seconds, onTick = () => {}) {
+  for (let tick = 0; tick < Math.round(seconds * TICK_RATE); tick += 1) {
+    stepWorld(world, input);
+    onTick(world);
+  }
+}
+
+export function addShot(world, spot, angle = 0, speed = 0) {
+  const shot = { ...launch(spot, angle, speed), missed: false };
+  world.shots.push(shot);
+  return shot;
+}
+
+export function hushPuppy({ puppy }) {
+  puppy.reload = 1e6;
+}
+
+export function movePuppy(world, spot) {
+  Object.assign(world.puppy, placeAt(spot));
+  world.progress = Math.max(world.progress, spot.y);
+}
