@@ -63,7 +63,18 @@ Place the puppy high on the screen, so thumbs do not hide threats from behind.
 Keep the controls very minimal: slide to turn, forward, and Poky.
 Center forward, with room to slide a thumb on either side and Poky as a bar below.
 Hold forward to walk. Slide up from it to go faster.
-Put the UI, except the meter of mother's love, at the bottom of the screen to avoid obscuring the action.
+Put the UI at the bottom of the screen to avoid obscuring the action.
+Allow two exceptions at the top: a slim level bar and the meter of mother's love.
+Fill the level bar as he nears the hill, so the player sees the end coming. Turn it into the boss's health bar at the boss.
+Name the stretch on the bar as he enters it:
+
+1. Digging under the fence
+2. Wandering the meadow
+3. Following the road
+4. Crossing the bridge
+5. Cutting through the grass
+6. Climbing the hill
+
 Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
 
 Make spinning around to bear on an enemy an important play element.

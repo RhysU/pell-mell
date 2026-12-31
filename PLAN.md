@@ -18,6 +18,7 @@ Have the lawyer read the game before Release.
    Add replays, and god mode with `?god`. Settle feel here.
    - Pass when Rhys calls the feel settled and a replay repeats exactly.
 3. **Level 1.** Drive the level from data. Add the opening sign, six stretches, the sibling boss, lives, the boss checkpoint, and restarts.
+   Show progress in a bar at the top that names each stretch and becomes the boss's health bar.
    Pick a level with `?level=`. Mother is level 4.
    Add the bots.
    - Pass when the level runs about three minutes and the competent bot finishes it.
@@ -80,7 +81,7 @@ Draw these:
 - Strawberries, whipped cream, custard, rice pudding, bowls, and blankets
 - Shots, webs, bristles, and paw prints
 - The eye, ear, and nose alerts
-- The controls, damage bar, Pokiness meter, hearts, and love meter
+- The controls, damage bar, level bar, Pokiness meter, hearts, and love meter
 - The quilt and the empty bowl
 
 Make these sounds:
