@@ -2,7 +2,7 @@ import { MathUtils, ShaderChunk } from 'three';
 
 const { smoothstep } = MathUtils;
 const BRIDGE = { height: 3, near: 10, far: 40 };
-const HILL = { height: 5, girth: 30 };
+const HILL = { height: 10, girth: 30 };
 
 // Write each rise twice, for the camera and for the shader. Keep the two alike.
 const RISES = {
