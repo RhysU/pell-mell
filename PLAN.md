@@ -22,7 +22,7 @@ Have the lawyer read the game before Release.
    Pick a level with `?level=`. Mother is level 4.
    Start at a level's boss with `?boss`.
    Add the bots.
-   - Pass when the level runs about two minutes and the competent bot finishes it.
+   - Pass when the level runs just under two minutes and the competent bot finishes it.
 4. **Art trial.** Finish the art for one stretch of level 1.
    - Pass when the frame rate holds and shots stay easy to see.
 5. **Level 2.** Add its data, enemies, boss, and fence sign.
