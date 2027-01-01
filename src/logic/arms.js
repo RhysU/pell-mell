@@ -12,8 +12,11 @@ import {
   COOK_DISTANCE,
   CREAM_COUNT,
   CREAM_FAN,
-  CREAM_GAP,
-  CREAM_SPEED,
+  CREAM_GUST,
+  CREAM_LIFE,
+  CREAM_OUT_TIME,
+  CREAM_REACH,
+  CREAM_WINDUP,
   CROAK_BEAT,
   CROAK_BEATS,
   CUSTARD_GAP,
@@ -36,7 +39,7 @@ import {
   STREAM_GAP,
   STREAM_WEAVE,
 } from './config.js';
-import { angleTo, spotToward } from './geometry.js';
+import { angleTo, distanceBetween, spotToward } from './geometry.js';
 import { burst } from './grasshopper.js';
 import { snap } from './lizard.js';
 import { lob } from './lobs.js';
@@ -58,13 +61,13 @@ export const ARMS = {
   thrower: {
     distance: PROWL_DISTANCE,
     // Let the cream wear off before the next blanket. It would speed that too.
-    routine: ['shoot', 'berries', 'blanket', 'shoot', 'pounce', 'cream', 'shoot', 'berries', 'pounce'],
+    routine: ['shoot', 'berries', 'blanket', 'shoot', 'pounce', 'cream', 'encore', 'berries', 'pounce'],
     patterns: ['stream', 'rings'],
     volleys: {
       stream: { count: STREAM_COUNT, gap: STREAM_GAP, launch: weaveStream },
       rings: { count: RINGS, gap: RING_GAP, launch: burst },
       berries: { count: BERRY_COUNT, gap: BERRY_GAP, launch: lobBerry },
-      cream: { count: CREAM_COUNT, gap: CREAM_GAP, launch: sprayCream },
+      cream: { count: 1, gap: CREAM_WINDUP, launch: sprayCream },
       blanket: { count: 1, gap: BLANKET_WINDUP, launch: throwBlanket },
     },
   },
@@ -124,9 +127,18 @@ function weaveStream(world, sibling, thrown) {
   fireStream(world, sibling, angleTo(sibling, world.puppy) + sin(thrown * STREAM_WEAVE) * SNAKE_WEAVE_ANGLE);
 }
 
-function sprayCream(world, sibling, thrown) {
-  const sweep = (thrown / (CREAM_COUNT - 1) - 0.5) * CREAM_FAN;
-  fireShot(world, sibling, angleTo(sibling, world.puppy) + sweep, { speed: CREAM_SPEED, kind: 'cream' });
+// Scatter the puffs before him, all to blow his way at once.
+function sprayCream(world, sibling) {
+  const { random, puppy } = world;
+  const heading = angleTo(sibling, puppy);
+  const speed = distanceBetween(sibling, puppy) / CREAM_OUT_TIME;
+  const gust = spotToward({ x: 0, y: 0 }, heading, CREAM_GUST);
+  const { least, most } = CREAM_REACH;
+  for (let index = 0; index < CREAM_COUNT; index += 1) {
+    const sweep = ((index + nextRandom(random)) / CREAM_COUNT - 0.5) * CREAM_FAN;
+    const reach = least + nextRandom(random) * (most - least);
+    fireShot(world, sibling, heading + sweep, { kind: 'cream', speed: speed * reach, life: CREAM_LIFE, gust });
+  }
 }
 
 function throwBlanket(world, sibling) {

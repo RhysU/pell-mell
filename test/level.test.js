@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   CREAM_TIME,
+  ENCORE_CHANCE,
   FAST_SCALE,
   HIT_DAMAGE,
   LETTER_POKINESS,
@@ -11,6 +12,7 @@ import {
   MAX_HEALTH,
   MIRE_SHARE,
   PATCHES,
+  PROWL_TIME,
   RUN_SPEED,
   SEED_COUNT,
   SHOVE_TIME,
@@ -24,10 +26,11 @@ import {
 import { ARMS } from '../src/logic/arms.js';
 import { shovePuppy } from '../src/logic/hindrance.js';
 import { lob } from '../src/logic/lobs.js';
-import { distanceBetween } from '../src/logic/geometry.js';
+import { distanceBetween, placeAt, spotToward } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
 import { goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
+import { sibling as PROWLER } from '../src/logic/sibling.js';
 import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { addShot, assertClose, FORWARD, hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld, RIGHT } from './helpers.js';
@@ -240,6 +243,18 @@ test('the custard boss throws more bowls than dollops', () => {
   assert.ok(thrown.bowl > thrown.dollop && thrown.dollop > 0);
 });
 
+test('the strawberry boss sprays cream for a tenth of his encores', () => {
+  const { world, sibling } = bossWorld();
+  const encore = ARMS.thrower.routine.indexOf('encore');
+  const attacks = Array.from({ length: 4000 }, () => {
+    Object.assign(sibling, { ...placeAt(spotToward(world.puppy, 0, 8)), phase: 'prowl', clock: PROWL_TIME, round: encore });
+    PROWLER.step(world, sibling, TICK);
+    return sibling.attack;
+  });
+  const share = attacks.filter((attack) => attack === 'cream').length / attacks.length;
+  assert.ok(Math.abs(share - ENCORE_CHANCE) < 0.02);
+});
+
 test('he crawls in a mire, and turns as freely as ever', () => {
   const world = quietWorld();
   movePuppy(world, { x: 0, y: 50 });
@@ -322,16 +337,20 @@ test('a slick lets a standing puppy set off the way he faces', () => {
   assert.ok(world.puppy.y < 50);
 });
 
+function addCream(world) {
+  addShot(world, world.puppy, 0, 0, 'cream').gust = { x: 0, y: 0 };
+}
+
 test('one hindrance at a time', () => {
   assert.ok(Math.abs(skidFrom({ blanketed: true })) < 0.01);
   const world = quietWorld();
-  addShot(world, world.puppy, 0, 0, 'cream');
+  addCream(world);
   stepWorld(world, IDLE);
   assert.ok(world.puppy.cream > 0);
   addShot(world, world.puppy, 0, 0, 'blanket');
   stepWorld(world, IDLE);
   assert.deepEqual([world.puppy.blanketed, world.puppy.cream], [true, 0]);
-  addShot(world, world.puppy, 0, 0, 'cream');
+  addCream(world);
   stepWorld(world, IDLE);
   assert.equal(world.puppy.cream, 0);
   assert.equal(world.puppy.health, MAX_HEALTH);
@@ -355,7 +374,7 @@ test('cream speeds up the world, and Poky more than makes up for it', () => {
 test('cream and Poky each run their own time', () => {
   const world = quietWorld();
   world.puppy.pokiness = LETTER_POKINESS;
-  addShot(world, world.puppy, 0, 0, 'cream');
+  addCream(world);
   stepWorld(world, POKY);
   hold(world, IDLE, CREAM_TIME + TICK);
   assert.deepEqual([world.puppy.cream, world.slow], [0, true]);

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ARMS } from '../src/logic/arms.js';
-import { CREAM_FAN, SNAKE_WEAVE_ANGLE, SNAP_FAN, SPIT_FAN } from '../src/logic/config.js';
+import { CREAM_COUNT, CREAM_HANG_TIME, CREAM_OUT_TIME, SNAKE_WEAVE_ANGLE, SNAP_FAN, SPIT_FAN } from '../src/logic/config.js';
 import { angleTo, turnBetween } from '../src/logic/geometry.js';
 import { snap } from '../src/logic/lizard.js';
 import { spit } from '../src/logic/spider.js';
-import { assertClose, movePuppy, quietWorld } from './helpers.js';
+import { assertClose, hold, IDLE, movePuppy, quietWorld } from './helpers.js';
 
 const FOE = { kind: 'test', x: 3, y: 60 };
 
@@ -22,7 +22,6 @@ const { cream, stream, blanket } = ARMS.thrower.volleys;
 const SPREADS = {
   'the spider’s spit': [sweepsOf(spit), SPIT_FAN],
   'the lizard’s snap': [sweepsOf(snap), SNAP_FAN],
-  'the cream': [sweepsOf(cream.launch, cream.count), CREAM_FAN],
 };
 
 for (const [name, [sweeps, fan]] of Object.entries(SPREADS)) {
@@ -40,4 +39,24 @@ test('the stream weaves to both sides of the puppy', () => {
 
 test('the blanket flies straight at him', () => {
   sweepsOf(blanket.launch).forEach((sweep) => assertClose(sweep, 0));
+});
+
+test('the cream scatters, hangs, then blows his way all at once', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: -2, y: 50 });
+  cream.launch(world, FOE);
+  const heading = angleTo(FOE, world.puppy);
+  const spots = () => world.shots.map(({ x, y }) => ({ x, y }));
+  const speeds = () => world.shots.map(({ vx, vy }) => Math.hypot(vx, vy));
+  hold(world, IDLE, CREAM_OUT_TIME + 0.1);
+  const hung = spots();
+  assert.equal(hung.length, CREAM_COUNT);
+  hold(world, IDLE, CREAM_HANG_TIME - 0.2);
+  assert.deepEqual(spots(), hung);
+  hold(world, IDLE, 0.25);
+  const [speed] = speeds();
+  world.shots.forEach((shot, index) => assertClose(turnBetween(heading, angleTo(hung[index], shot)), 0));
+  speeds().forEach((other) => assertClose(other, speed));
+  hold(world, IDLE, 0.05);
+  assert.ok(speeds().every((later) => later > speed));
 });
