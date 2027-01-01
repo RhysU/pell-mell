@@ -91,10 +91,10 @@ test('a spider scurries in along the ground, then spits', () => {
   assert.equal(untilShots(world).length, SPIT_COUNT);
 });
 
-test('a spider keeps out of the water on its way', () => {
+test('a spider keeps clear of the first fence and the water on its way', () => {
   for (let seed = 0; seed < 30; seed += 1) {
-    for (const y of [BRIDGE.start - 6, BRIDGE_Y, BRIDGE.start + BRIDGE.length - 4]) {
-      const { world, foe } = worldWith((world) => createSpider(world, 0), y, seed);
+    for (const y of [0, 5, 9, BRIDGE.start - 6, BRIDGE_Y, BRIDGE.start + BRIDGE.length - 4]) {
+      const { world, foe } = worldWith((world) => createSpider(world, seed % 2 ? Math.PI : 0), y, seed);
       hold(world, IDLE, SCURRY_TIME, () => assert.ok(!isOutside(world.level, foe)));
     }
   }

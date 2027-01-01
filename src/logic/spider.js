@@ -48,10 +48,11 @@ export function createSpider(world, heading) {
   return spider;
 }
 
-// Run straight across the path, or along the bridge, to keep out of the water.
+// Run straight across the path, or along it between walls, to keep clear of fence and water.
 function entranceTo({ level, puppy }, { x, y }) {
+  const hasRoomBehind = y < puppy.y && y > SCURRY_DISTANCE;
   const isWalled = reachAt(level, y) < Infinity;
-  if (isWalled) return { x, y: y + (y < puppy.y ? -SCURRY_DISTANCE : SCURRY_DISTANCE) };
+  if (isWalled) return { x, y: y + (hasRoomBehind ? -SCURRY_DISTANCE : SCURRY_DISTANCE) };
   return { x: x + (x < puppy.x ? -SCURRY_DISTANCE : SCURRY_DISTANCE), y };
 }
 
