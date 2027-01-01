@@ -150,12 +150,13 @@ Change the pattern at each stretch of the path:
 
 The boss is one sibling, a fifth larger than the puppy and armed with strawberry shortcake:
 
-- Lob strawberries that burst into seeds and leave wide slicks.
+- Lob strawberries that burst into seeds and leave wide, lasting slicks.
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream, Poky in reverse. It briefly speeds up everything except the puppy.
   Poky cancels it exactly while both last. Each runs its own time.
   Show cream on his head, a ring that empties as it wears off, and a few words. Do not hint at Poky.
-- Throw a blanket that blinds the view until the puppy spins free. Hold off a while as he spins.
+- Throw a blanket that blinds the view and muffles his barks until the puppy spins free. Hold off a while as he spins.
+  Keep the cream and the blanket apart, or the cream speeds the blanket past dodging.
   Show him under it in a small lit circle, ringed by arrows, and close the ring as he turns.
 
 ## Level 2

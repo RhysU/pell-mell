@@ -104,7 +104,7 @@ export const LOB_TIME = 1.3;
 export const LOB_HEIGHT = 4;
 export const LOB_SCATTER = 4;
 export const PATCHES = {
-  slick: { radius: 2, time: 6 },
+  slick: { radius: 2, time: 18 },
   mire: { radius: 2, time: 8 },
 };
 
