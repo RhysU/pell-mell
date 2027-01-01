@@ -123,12 +123,13 @@ export const LOB_TIME = 1.3;
 export const LOB_HEIGHT = 4;
 export const LOB_SCATTER = 4;
 export const PATCHES = {
-  slick: { radius: 8, time: 18 },
+  slick: { radius: 6, time: 18 },
   mire: { radius: 2, time: 8 },
 };
 
 export const BERRY_COUNT = 3;
 export const BERRY_GAP = 0.45;
+export const BERRY_SPREAD = 15;
 export const SPLAT_RADIUS = 1;
 export const SEED_COUNT = 7;
 export const SEED_SPEED = 3;

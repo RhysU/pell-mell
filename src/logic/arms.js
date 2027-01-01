@@ -2,6 +2,7 @@ import { shed } from './caterpillar.js';
 import {
   BERRY_COUNT,
   BERRY_GAP,
+  BERRY_SPREAD,
   BLANKET_SPEED,
   BLANKET_WINDUP,
   BOSS_SHED_SPEED,
@@ -62,7 +63,7 @@ export const ARMS = {
     volleys: {
       stream: { count: STREAM_COUNT, gap: STREAM_GAP, launch: weaveStream },
       rings: { count: RINGS, gap: RING_GAP, launch: burst },
-      berries: { count: BERRY_COUNT, gap: BERRY_GAP, launch: lobAround('strawberry') },
+      berries: { count: BERRY_COUNT, gap: BERRY_GAP, launch: lobBerry },
       cream: { count: CREAM_COUNT, gap: CREAM_GAP, launch: sprayCream },
       blanket: { count: 1, gap: BLANKET_WINDUP, launch: throwBlanket },
     },
@@ -109,6 +110,13 @@ function lobAround(...kinds) {
     const distance = thrown === 0 ? 0 : nextRandom(random) * LOB_SCATTER;
     lob(world, kinds[thrown % kinds.length], sibling, spotToward(puppy, angle, distance));
   };
+}
+
+// Aim the first berry at him, and one to each side, so their slicks lie apart.
+function lobBerry(world, sibling, thrown) {
+  const { puppy } = world;
+  const side = [0, -1, 1][thrown];
+  lob(world, 'strawberry', sibling, spotToward(puppy, angleTo(puppy, sibling) + Math.PI / 2, side * BERRY_SPREAD));
 }
 
 // Weave the stream as a snake does, and follow the puppy with it.

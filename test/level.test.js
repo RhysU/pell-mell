@@ -272,6 +272,20 @@ test('a strawberry hurts where it lands, bursts, and leaves a slick for a while'
   assert.deepEqual(world.patches, []);
 });
 
+test('the boss spreads his strawberries, and no two slicks touch', () => {
+  const { world, sibling } = bossWorld();
+  world.god = true;
+  const slicks = new Set();
+  for (let round = 0; round < 2; round += 1) {
+    Object.assign(sibling, { phase: 'volley', attack: 'berries', clock: 0, thrown: 0 });
+    hold(world, IDLE, 3, () => world.patches.forEach((patch) => slicks.add(patch)));
+  }
+  assert.ok(slicks.size >= 3);
+  for (const slick of slicks) {
+    for (const other of slicks) assert.ok(slick === other || distanceBetween(slick, other) > 2 * PATCHES.slick.radius);
+  }
+});
+
 function skidFrom(hindrance = {}) {
   const world = quietWorld();
   movePuppy(world, { x: 0, y: 50 });
@@ -295,7 +309,7 @@ test('he glides clear across a slick without slowing, and barely steers', () => 
   hold(world, IDLE, 1);
   assertClose(world.puppy.speed, RUN_SPEED);
   world.puppy.facing = Math.PI / 2;
-  hold(world, { ...IDLE, forward: 1 }, 1);
+  hold(world, { ...IDLE, forward: 1 }, 0.5);
   assert.ok(world.puppy.course > 0 && world.puppy.course < 0.2);
 });
 
