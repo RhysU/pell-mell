@@ -33,11 +33,11 @@ const KINDS = {
   bowl: { ring: { count: BOWL_COUNT, speed: BOWL_SPEED } },
   empty: { ring: { count: EMPTY_COUNT, speed: BOWL_SPEED } },
   blanket: { covers: true },
-  snake: { hatch: (world, spot) => createSnake(spot, world.puppy) },
+  snake: { hatch: createSnake },
   grasshopper: { hatch: landGrasshopper },
-  toad: { hatch: (world, spot) => createToad(spot) },
+  toad: { hatch: createToad },
   spider: { hatch: landSpider },
-  caterpillar: { hatch: (world, spot) => createCaterpillar(spot, world.puppy) },
+  caterpillar: { hatch: createCaterpillar },
   lizard: { hatch: createLizard },
 };
 

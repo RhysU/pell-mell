@@ -40,7 +40,7 @@ function worldWithSnake(spot) {
   const world = quietWorld();
   movePuppy(world, { x: 0, y: 50 });
   hushPuppy(world);
-  const snake = createSnake(spot, world.puppy);
+  const snake = createSnake(world, spot);
   world.foes.push(snake);
   return { world, snake };
 }

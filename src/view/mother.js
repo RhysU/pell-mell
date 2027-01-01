@@ -2,10 +2,11 @@ import {
   CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace,
 } from 'three';
 import { FENCE_LINE, HURT_TIME } from '../logic/config.js';
+import { lerp } from '../logic/geometry.js';
 import { isLoved, phaseOf } from '../logic/mother.js';
 import { cutout } from './art.js';
 import { createBed } from './bed.js';
-import { createShadow, layFlat, lerp, oval } from './shapes.js';
+import { createShadow, layFlat, oval, spotOf } from './shapes.js';
 
 // Her head sits this far along the drawn shadow.
 const SHADOW = { head: 0.55, aspect: 0.53, height: 0.015, opacity: 0.6, struck: 0.3 };
@@ -132,8 +133,9 @@ const createHeart = (texture) => {
     place: ({ heart, clock }, alpha, camera) => {
       object.visible = Boolean(heart);
       if (!heart) return;
-      object.position.set(lerp(heart.lastX, heart.x, alpha), 0, -lerp(heart.lastY, heart.y, alpha));
-      body.position.y = string.position.y = lerp(heart.lastHeight, heart.height, alpha);
+      const { x, y, height } = spotOf(heart, alpha);
+      object.position.set(x, 0, -y);
+      body.position.y = string.position.y = height;
       body.quaternion.copy(camera.quaternion);
       body.scale.setScalar(1 + Math.sin(clock * HEART.rate) * HEART.throb);
       string.rotation.y = camera.rotation.y;

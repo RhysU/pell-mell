@@ -38,7 +38,7 @@ function worldWith(createFoe, y = 50, seed = 1) {
   return { world, foe };
 }
 
-const toadAt = (spot) => worldWith(() => createToad(spot));
+const toadAt = (spot) => worldWith((world) => createToad(world, spot));
 
 function untilShots(world) {
   while (world.shots.length === 0) stepWorld(world, IDLE);
@@ -174,9 +174,9 @@ test('no strand or pair of strands traps him, wherever they are', () => {
 
 test('each shot is named for how it moves', () => {
   const kindOf = (createFoe) => untilShots(worldWith(createFoe).world)[0].kind;
-  assert.equal(kindOf(() => createToad({ x: 0, y: 57 })), 'spiral');
+  assert.equal(kindOf((world) => createToad(world, { x: 0, y: 57 })), 'spiral');
   assert.equal(kindOf((world) => createSpider(world, 0)), 'fan');
-  assert.equal(kindOf(() => createToad({ x: 0, y: 43 })), 'chase');
+  assert.equal(kindOf((world) => createToad(world, { x: 0, y: 43 })), 'chase');
   assert.equal(kindOf((world) => createSpider(world, Math.PI)), 'chase');
 });
 

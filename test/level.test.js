@@ -106,7 +106,7 @@ test('the hilltop clears the field, heals him, and brings the boss', () => {
   movePuppy(world, { x: 0, y: goal - 0.05 });
   world.puppy.health = HIT_DAMAGE;
   const shot = addShot(world, { x: 3, y: goal });
-  const snake = createSnake({ x: 0, y: goal + 9 }, world.puppy);
+  const snake = createSnake(world, { x: 0, y: goal + 9 });
   world.foes.push(snake);
   hold(world, FORWARD, 0.2);
   assert.equal(world.atBoss, true);

@@ -1,6 +1,6 @@
 import { DESSERT_BEYOND, OPEN_REACH } from './config.js';
-import { clamp } from './geometry.js';
-import { createRandom, nextRandom } from './random.js';
+import { clamp, ease, lerp } from './geometry.js';
+import { between, createRandom } from './random.js';
 import { cos, sin } from './trig.js';
 
 // Swing at most this far to either side, a bend at each gap. Straighten over the taper.
@@ -48,17 +48,12 @@ export function strayFrom(level, { x, y }) {
 
 function bendAt(place) {
   const index = Math.floor(place);
-  const [from, to] = [BENDS[index], BENDS[index + 1]];
-  return from + (to - from) * ease(place - index);
-}
-
-function ease(share) {
-  return share * share * (3 - 2 * share);
+  return lerp(BENDS[index], BENDS[index + 1], ease(place - index));
 }
 
 function drawBends(count) {
   const random = createRandom(WANDER.seed);
-  return Array.from({ length: count }, () => 2 * nextRandom(random) - 1);
+  return Array.from({ length: count }, () => between(random, -1, 1));
 }
 
 // Only the fence and the bridge have walls. All else is open.

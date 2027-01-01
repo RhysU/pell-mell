@@ -72,7 +72,7 @@ test('god mode takes hits without harm', () => {
 test('touching a foe nudges him back without harm', () => {
   const world = quietWorld();
   movePuppy(world, { x: 0, y: 10 });
-  const snake = createSnake({ x: 0, y: 10.7 }, world.puppy);
+  const snake = createSnake(world, { x: 0, y: 10.7 });
   world.foes.push(snake);
   hold(world, IDLE, 0.1);
   assert.ok(world.puppy.y < 10 && world.puppy.y > 8.5);
@@ -158,7 +158,7 @@ test('only new progress charges Pokiness', () => {
 
 test('a kill charges Pokiness', () => {
   const world = quietWorld();
-  world.foes.push(createSnake({ x: 0, y: 6 }, world.puppy));
+  world.foes.push(createSnake(world, { x: 0, y: 6 }));
   while (world.foes.length > 0) stepWorld(world, IDLE);
   assert.equal(world.puppy.pokiness, KILL_CHARGE);
 });

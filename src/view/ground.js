@@ -3,8 +3,8 @@ import {
 } from 'three';
 import { FENCE_LINE, OPEN_REACH } from '../logic/config.js';
 import { dessertSpot, goalOf, halfWidthAt, middleAt } from '../logic/path.js';
-import { createRandom, nextRandom } from '../logic/random.js';
-import { cutout, tile } from './art.js';
+import { between, createRandom, nextRandom, pickSide } from '../logic/random.js';
+import { cutout, FLAT, tile } from './art.js';
 import { createRibbon } from './ribbon.js';
 import { scatter, scatterCrossed } from './scatter.js';
 import { layFlat } from './shapes.js';
@@ -20,10 +20,11 @@ const SPREAD = 60;
 const COLUMNS = 72;
 const TURF_ROW = 4;
 const FADE = 4;
+const FLOWER_SIZE = 0.55;
 const PLANTS = [
   { name: 'tuft', count: 150, size: 0.7, margin: 0 },
-  { name: 'daisy', count: 36, size: 0.55, margin: 1 },
-  { name: 'marigold', count: 24, size: 0.55, margin: 1 },
+  { name: 'daisy', count: 36, size: FLOWER_SIZE, margin: 1 },
+  { name: 'marigold', count: 24, size: FLOWER_SIZE, margin: 1 },
 ];
 const PATH_HALF_WIDTH = 6;
 const LOOKS = {
@@ -52,9 +53,6 @@ const FENCE = { y: FENCE_LINE, width: 72, longer: 240, height: 1.7, aspect: 4 };
 const HOLE = { reach: 0.7, width: 2.6, height: 1.3 };
 const DESSERT_SIZE = 5;
 
-// Skip depth on the ground, so coplanar layers never flicker.
-const FLAT = { depthTest: false, depthWrite: false };
-
 export const groundMaterial = (color) => new MeshBasicMaterial({ color, ...FLAT });
 
 const strip = (width, length, material, order, columns, rows) => {
@@ -73,40 +71,40 @@ const steps = (gap, from, to) =>
   Array.from({ length: Math.floor((to - from) / gap) + 1 }, (_, i) => from + i * gap);
 
 // Shift what grows beside the path along with it.
-const bend = (level, plant) => ({ ...plant, x: plant.x + middleAt(level, plant.y) });
+const bend = (level, place) => ({ ...place, x: place.x + middleAt(level, place.y) });
 
-const flowerGeometry = (size) => layFlat(new PlaneGeometry(size, size));
+const plant = (level, texture, size, places, order) => {
+  const geometry = layFlat(new PlaneGeometry(size, size));
+  const mesh = scatter(geometry, cutout(texture, FLAT), places.map((place) => bend(level, place)));
+  mesh.renderOrder = order;
+  return mesh;
+};
 
 // Sow one period over and over, well past the goal. Keep it off the path.
 const createPlants = (random, level, texture, { count, size, margin }) => {
   const inner = margin && PATH_HALF_WIDTH + margin;
   const pattern = Array.from({ length: count }, () => ({
-    x: Math.sign(nextRandom(random) - 0.5) * (inner + nextRandom(random) * (SPREAD - inner)),
+    x: pickSide(random) * between(random, inner, SPREAD),
     y: nextRandom(random) * PERIOD,
-    size: 0.7 + nextRandom(random) * 0.6,
+    size: between(random, 0.7, 1.3),
   }));
   const places = steps(PERIOD, -REACH, goalOf(level) + OPEN_REACH + REACH)
-    .flatMap((start) => pattern.map((plant) => ({ ...plant, y: plant.y + start })))
-    .map((plant) => bend(level, plant));
-  const mesh = scatter(flowerGeometry(size), cutout(texture, FLAT), places);
-  mesh.renderOrder = ORDER.plants;
-  return mesh;
+    .flatMap((start) => pattern.map((place) => ({ ...place, y: place.y + start })));
+  return plant(level, texture, size, places, ORDER.plants);
 };
 
 const createFlowers = (random, level, texture, { count, spread }, from, to) => {
   const places = Array.from({ length: count }, () => ({
-    x: (2 * nextRandom(random) - 1) * spread,
-    y: from + nextRandom(random) * (to - from),
-    size: 0.7 + nextRandom(random) * 0.6,
-  })).map((flower) => bend(level, flower));
-  const mesh = scatter(flowerGeometry(0.55), cutout(texture, FLAT), places);
-  mesh.renderOrder = ORDER.flowers;
-  return mesh;
+    x: between(random, -1, 1) * spread,
+    y: between(random, from, to),
+    size: between(random, 0.7, 1.3),
+  }));
+  return plant(level, texture, FLOWER_SIZE, places, ORDER.flowers);
 };
 
 const createTrees = (random, level, texture, count, { start, length }) =>
   scatterCrossed(texture, TREE, Array.from({ length: count }, (_, i) => ({
-    x: (i % 2 ? 1 : -1) * (TREE.least + nextRandom(random) * (TREE.most - TREE.least)),
+    x: (i % 2 ? 1 : -1) * between(random, TREE.least, TREE.most),
     y: start + ((i + nextRandom(random)) / count) * length,
   })).map((tree) => bend(level, tree)));
 

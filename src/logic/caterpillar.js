@@ -12,7 +12,8 @@ import {
   SHED_SLOTS,
   SHED_SPEED,
 } from './config.js';
-import { angleTo, distanceBetween, placeAt, spotToward } from './geometry.js';
+import { createFoe } from './foe.js';
+import { angleTo, distanceBetween, spotToward } from './geometry.js';
 import { halfWidthAt, isAtWall, keepInside } from './path.js';
 import { nextRandom } from './random.js';
 import { fireShot } from './shots.js';
@@ -20,25 +21,14 @@ import { sin } from './trig.js';
 
 export const caterpillar = {
   radius: CATERPILLAR_RADIUS,
-  isInReach: () => true,
   step,
-  bump: () => {},
 };
 
 // Crawl across his way, toward him first.
-export function createCaterpillar(spot, puppy) {
+export function createCaterpillar({ puppy }, spot) {
   const side = spot.x < puppy.x ? 1 : -1;
-  return {
-    kind: 'caterpillar',
-    ...placeAt(spot),
-    facing: side * CRAWL_SLANT,
-    health: CATERPILLAR_HEALTH,
-    age: 0,
-    hurt: 0,
-    height: 0,
-    lastHeight: 0,
-    clock: SHED_GAP / 2,
-  };
+  const facing = side * CRAWL_SLANT;
+  return createFoe('caterpillar', spot, { facing, health: CATERPILLAR_HEALTH, clock: SHED_GAP / 2 });
 }
 
 function step(world, caterpillar, elapsed) {

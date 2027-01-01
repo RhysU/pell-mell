@@ -1,8 +1,9 @@
 import { DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Mesh, PlaneGeometry } from 'three';
 import { BLANKET_RADIUS } from '../logic/config.js';
+import { lerp } from '../logic/geometry.js';
 import { cutout } from './art.js';
 import { createPool } from './pool.js';
-import { layFlat, lerp, oval, SHADOW_HEIGHT, shadowMaterial } from './shapes.js';
+import { layFlat, oval, SHADOW_HEIGHT, shadowMaterial, spotOf } from './shapes.js';
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
@@ -95,7 +96,8 @@ const createBlankets = (texture) => {
     return { object: mesh };
   });
   const place = (shots, alpha) => pool.show(shots, ({ object }, shot) => {
-    object.position.set(lerp(shot.lastX, shot.x, alpha), BLANKET.height, -lerp(shot.lastY, shot.y, alpha));
+    const { x, y } = spotOf(shot, alpha);
+    object.position.set(x, BLANKET.height, -y);
     object.rotation.y = shot.life * BLANKET.spin;
   });
   return { object: pool.object, place };

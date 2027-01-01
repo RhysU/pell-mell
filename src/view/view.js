@@ -1,6 +1,6 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { WIN_TIME } from '../logic/config.js';
-import { distanceBetween, turnBetween } from '../logic/geometry.js';
+import { distanceBetween, lerp, turnBetween } from '../logic/geometry.js';
 import { patchUnder } from '../logic/hindrance.js';
 import { headOf } from '../logic/mother.js';
 import { isTucked } from './bed.js';
@@ -15,7 +15,6 @@ import { createMother } from './mother.js';
 import { createPrints } from './prints.js';
 import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
-import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
 import { ENTRANCE_TIME, PLAY, bask, enter, sit } from './stance.js';
 import { createTerrain, drawAlways } from './terrain.js';

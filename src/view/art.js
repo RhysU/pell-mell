@@ -113,6 +113,9 @@ export const tile = (texture, across, along) => {
   return texture;
 };
 
+// Skip depth on the ground, so coplanar layers never flicker.
+export const FLAT = { depthTest: false, depthWrite: false };
+
 // Cut along the outline instead of blending, so sprites need no sorting.
 export const cutout = (map, options) =>
   new MeshBasicMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, ...options });

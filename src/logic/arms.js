@@ -44,7 +44,7 @@ import { angleTo, distanceBetween, spotToward } from './geometry.js';
 import { burst } from './grasshopper.js';
 import { snap } from './lizard.js';
 import { lob } from './lobs.js';
-import { nextRandom } from './random.js';
+import { between, nextRandom, pickSide } from './random.js';
 import { fireShot } from './shots.js';
 import { fireStream } from './snake.js';
 import { spit } from './spider.js';
@@ -134,10 +134,9 @@ function sprayCream(world, sibling) {
   const heading = angleTo(sibling, puppy);
   const speed = distanceBetween(sibling, puppy) / CREAM_OUT_TIME;
   const gust = spotToward({ x: 0, y: 0 }, heading, CREAM_GUST);
-  const { least, most } = CREAM_REACH;
   for (let index = 0; index < CREAM_COUNT; index += 1) {
     const sweep = ((index + nextRandom(random)) / CREAM_COUNT - 0.5) * CREAM_FAN;
-    const reach = least + nextRandom(random) * (most - least);
+    const reach = between(random, CREAM_REACH.least, CREAM_REACH.most);
     fireShot(world, sibling, heading + sweep, { kind: 'cream', speed: speed * reach, life: CREAM_LIFE, gust });
   }
 }
@@ -145,7 +144,7 @@ function sprayCream(world, sibling) {
 // Throw it like a boomerang: one full circle out through him, and back to the thrower.
 function throwBlanket(world, sibling) {
   const { random, puppy } = world;
-  const side = nextRandom(random) < 0.5 ? -1 : 1;
+  const side = pickSide(random);
   const radius = distanceBetween(sibling, puppy) / (2 * sin(BLANKET_BOW));
   const turning = BLANKET_SPEED / radius;
   fireShot(world, sibling, angleTo(sibling, puppy) - side * BLANKET_BOW, {

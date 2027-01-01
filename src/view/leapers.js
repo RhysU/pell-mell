@@ -2,9 +2,8 @@ import { Group, Mesh, PlaneGeometry } from 'three';
 import { createSkin, wear } from './art.js';
 import { createLanding } from './landing.js';
 import { createPool } from './pool.js';
-import { createShadow, layFlat, lerp, oval } from './shapes.js';
+import { createShadow, layFlat, LEAN, oval, spotOf } from './shapes.js';
 
-export const TILT = 0.9;
 const LIFT = 0.4;
 const LANDING_SIZE = 1.8;
 
@@ -24,13 +23,11 @@ export const createLeapers = (art, { looks, lookOf, landsAfter, lift = LIFT }) =
   });
 
   const pose = ({ body, shadow, landing }, foe, alpha, cameraFacing) => {
-    const x = lerp(foe.lastX, foe.x, alpha);
-    const y = lerp(foe.lastY, foe.y, alpha);
-    const height = lerp(foe.lastHeight, foe.height, alpha);
+    const { x, y, height } = spotOf(foe, alpha);
     const { geometry, skin } = dressed[lookOf(foe)];
     body.position.set(x, lift + height, -y);
     // Face the camera, since a flat shape vanishes when seen from behind.
-    body.rotation.set(TILT - Math.PI / 2, -cameraFacing, 0);
+    body.rotation.set(LEAN, -cameraFacing, 0);
     body.scale.x = Math.sin(foe.facing - cameraFacing) < 0 ? -1 : 1;
     body.geometry = geometry;
     wear(body, skin, foe);

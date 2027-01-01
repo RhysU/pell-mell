@@ -57,7 +57,7 @@ function untilDangle(world) {
 
 function fellOne(world) {
   const spot = { x: 5, y: 12 };
-  world.foes.push({ ...createCaterpillar(spot, world.puppy), health: 1 });
+  world.foes.push({ ...createCaterpillar(world, spot), health: 1 });
   world.barks.push(launch(spot, 0, 0));
   stepWorld(world, IDLE);
 }

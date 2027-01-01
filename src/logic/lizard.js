@@ -1,5 +1,4 @@
 import {
-  CHASE_SHOT,
   DART_LEAD,
   DART_SPEED,
   DART_TIME,
@@ -14,35 +13,27 @@ import {
   SNAP_SPEED,
   SNAP_TIME,
 } from './config.js';
-import { angleTo, distanceBetween, isBehind, placeAt, spotToward, turnBetween } from './geometry.js';
+import { createFoe } from './foe.js';
+import { angleTo, distanceBetween, spotToward, turnBetween } from './geometry.js';
 import { keepInside } from './path.js';
-import { nextRandom } from './random.js';
-import { fireShot } from './shots.js';
+import { between, pickSide } from './random.js';
+import { fireFan } from './shots.js';
 
 export const lizard = {
   radius: LIZARD_RADIUS,
-  isInReach: () => true,
   step,
-  bump: () => {},
 };
 
 export function createLizard({ random, puppy }, spot) {
-  const lizard = {
-    kind: 'lizard',
-    ...placeAt(spot),
-    facing: angleTo(spot, puppy),
-    health: LIZARD_HEALTH,
-    age: 0,
-    hurt: 0,
-  };
+  const lizard = createFoe('lizard', spot, { facing: angleTo(spot, puppy), health: LIZARD_HEALTH });
   startDart(random, lizard);
   return lizard;
 }
 
 // Circle either way, to one side or the other of his tail.
 function startDart(random, lizard) {
-  const side = nextRandom(random) < 0.5 ? -1 : 1;
-  const berth = (nextRandom(random) * 2 - 1) * LIZARD_BERTH;
+  const side = pickSide(random);
+  const berth = between(random, -1, 1) * LIZARD_BERTH;
   Object.assign(lizard, { phase: 'dart', clock: 0, side, berth });
 }
 
@@ -71,12 +62,6 @@ function poise(world, lizard, elapsed) {
   if (clock >= POISE_TIME) startDart(world.random, lizard);
 }
 
-// Snap faster from behind, so he cannot outrun it.
 export function snap(world, foe) {
-  const { puppy } = world;
-  const flight = isBehind(puppy, foe) ? CHASE_SHOT : { kind: 'fan', speed: SNAP_SPEED };
-  for (let index = 0; index < SNAP_COUNT; index += 1) {
-    const sweep = (index / (SNAP_COUNT - 1) - 0.5) * SNAP_FAN;
-    fireShot(world, foe, angleTo(foe, puppy) + sweep, flight);
-  }
+  fireFan(world, foe, { count: SNAP_COUNT, fan: SNAP_FAN, speed: SNAP_SPEED });
 }

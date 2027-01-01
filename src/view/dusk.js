@@ -2,7 +2,8 @@ import {
   BackSide, CylinderGeometry, Float32BufferAttribute, Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { FENCE_LINE } from '../logic/config.js';
-import { layFlat, lerp } from './shapes.js';
+import { lerp } from '../logic/geometry.js';
+import { layFlat } from './shapes.js';
 
 const SHADE = 0x0c1430;
 const DEPTH = 0.6;

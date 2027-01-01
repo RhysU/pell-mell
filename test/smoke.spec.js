@@ -409,7 +409,7 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
     Object.assign(world, { spawnClock: 1e6, barks: [] });
     // Pin him in place, since he would crawl into view.
     const pin = (value) => ({ get: () => value, set: () => {} });
-    const snake = createSnake({ x: 0, y: puppy.y - 20 }, puppy);
+    const snake = createSnake({ puppy }, { x: 0, y: puppy.y - 20 });
     world.foes = [Object.defineProperties(snake, { x: pin(snake.x), y: pin(snake.y) })];
   });
   const eye = page.locator('.alert:not(#notice):visible');
