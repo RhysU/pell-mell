@@ -21,7 +21,8 @@ import { fireShot } from './shots.js';
 // Arm a sibling with his level's dessert. Pounces and shoves need no arms.
 export const DESSERTS = {
   shortcake: {
-    routine: ['berries', 'pounce', 'cream', 'blanket', 'berries', 'pounce'],
+    // Let the cream wear off before the next blanket. It would speed that too.
+    routine: ['berries', 'blanket', 'pounce', 'cream', 'berries', 'pounce', 'pounce'],
     volleys: {
       berries: { count: BERRY_COUNT, gap: BERRY_GAP, launch: lobAround('strawberry') },
       cream: { count: CREAM_COUNT, gap: CREAM_GAP, launch: sprayCream },

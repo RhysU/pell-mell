@@ -276,6 +276,27 @@ test('cream and Poky each run their own time', () => {
   assert.equal(world.slow, false);
 });
 
+test('a blanket muffles his barks until he throws it off', () => {
+  const world = quietWorld();
+  Object.assign(world.puppy, { blanketed: true, reload: 0 });
+  hold(world, IDLE, 1);
+  assert.deepEqual(world.barks, []);
+  world.puppy.blanketed = false;
+  stepWorld(world, IDLE);
+  assert.equal(world.barks.length, 1);
+});
+
+test('the cream wears off before the next blanket flies', () => {
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const world = createWorld({ seed, boss: true, god: true });
+    hushPuppy(world);
+    hold(world, RIGHT, 40, () => {
+      const isFlying = world.shots.some(({ kind }) => kind === 'blanket');
+      assert.ok(!(isFlying && world.puppy.cream > 0), `seed ${seed}`);
+    });
+  }
+});
+
 test('one full turn throws off the blanket, and wobbling does not', () => {
   const world = quietWorld();
   addShot(world, world.puppy, 0, 0, 'blanket');
