@@ -164,7 +164,7 @@ Change the pattern at each stretch of the path:
 The boss is one sibling, a fifth larger than the puppy and armed with strawberry shortcake:
 
 - Shoot a weaving stream like the snake, or bursting rings like the grasshopper.
-- Lob strawberries that burst into seeds and leave wide, lasting slicks.
+- Lob strawberries that burst into seeds and leave slicks like ice rinks. He glides across without slowing, and barely steers.
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream, Poky in reverse. It briefly speeds up everything except the puppy.
   Poky cancels it exactly while both last. Each runs its own time.

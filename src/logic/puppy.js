@@ -12,15 +12,14 @@ import {
   PROGRESS_CHARGE,
   PUSH_BRAKING,
   RUN_SPEED,
-  SLICK_GRIP,
-  SLICK_TURN_SPEED,
+  SLICK_PUSH,
   TICK,
   TURN_ACCELERATION,
   TURN_BRAKING,
   TURN_SPEED,
   WALK_ACCELERATION,
 } from './config.js';
-import { angleTo, approach, clamp, placeAt, rememberPlace, turnBetween } from './geometry.js';
+import { angleTo, approach, clamp, placeAt, rememberPlace } from './geometry.js';
 import { patchUnder, shedHindrance } from './hindrance.js';
 import { clampToHilltop, clampToRoute } from './path.js';
 import { cos, hypot, sin } from './trig.js';
@@ -92,19 +91,24 @@ function turn(puppy, input) {
 
 function walk(world, { forward }) {
   const { puppy } = world;
-  const target = forward * RUN_SPEED * (patchUnder(world, 'mire') ? MIRE_SHARE : 1);
-  const slipping = patchUnder(world, 'slick');
-  const grip = slipping ? SLICK_GRIP : 1;
-  if (slipping && puppy.speed > 0) skid(puppy);
-  else puppy.course = puppy.facing;
-  puppy.speed = approach(puppy.speed, target, WALK_ACCELERATION * grip * TICK);
+  if (patchUnder(world, 'slick')) glide(puppy, forward);
+  else stride(puppy, forward * (patchUnder(world, 'mire') ? MIRE_SHARE : 1));
   const distance = puppy.speed * TICK;
   move(world, sin(puppy.course) * distance, cos(puppy.course) * distance);
 }
 
-// Keep going the old way while he turns.
-function skid(puppy) {
-  puppy.course += approach(0, turnBetween(puppy.course, puppy.facing), SLICK_TURN_SPEED * TICK);
+function stride(puppy, share) {
+  puppy.course = puppy.facing;
+  puppy.speed = approach(puppy.speed, share * RUN_SPEED, WALK_ACCELERATION * TICK);
+}
+
+// Skate as on ice. He never slows, and pushes off feebly the way he faces.
+function glide(puppy, forward) {
+  const push = forward * SLICK_PUSH * TICK;
+  const x = sin(puppy.course) * puppy.speed + sin(puppy.facing) * push;
+  const y = cos(puppy.course) * puppy.speed + cos(puppy.facing) * push;
+  puppy.course = angleTo({ x: 0, y: 0 }, { x, y });
+  puppy.speed = Math.min(RUN_SPEED, hypot(x, y));
 }
 
 function slide(world) {
