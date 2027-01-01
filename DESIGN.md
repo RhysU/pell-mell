@@ -137,7 +137,7 @@ Draw every enemy shot as one flickering round pellet, as the arcades did. Color 
 
 | Movement | Color |
 | --- | --- |
-| Rings, spirals, and bristles winding outward | Blue |
+| Rings, spirals, and creeping rows of bristles | Blue |
 | Streams and aimed fans | Orange |
 | Chasers from behind, faster than he runs | Pink |
 
@@ -231,8 +231,9 @@ The boss is one sibling, the size of Level 1's and armed with chocolate custard:
 ## Level 3
 
 The fuzzy caterpillar teaches patience and planning a path.
-It crawls slowly to and fro across the way, shedding rings of bristles.
-They drift outward, stop, and linger for seconds. Scatter them, so a gap always opens.
+It crawls slowly to and fro across the way, shedding rows of bristles.
+Each row spreads wide and humps toward him like the caterpillar, going and stopping by turns.
+Leave one bristle out of each row, so he can wait for the gap and slip through.
 It takes three barks to fell. Color it brown, as the book does.
 
 The green lizard teaches quick spins.
@@ -254,7 +255,7 @@ Change the pattern at each stretch of the path:
 
 The boss is two siblings at once, armed with rice pudding. Fell both to win:
 
-- One sheds rings of bristles like the caterpillar. The other snaps tight spreads like the lizard.
+- One sheds rows of bristles like the caterpillar. The other snaps tight spreads like the lizard.
   Deal the two patterns afresh each life.
 - The cook circles wide. He lays rice pudding that mires like custard, and lobs bowls that burst.
 - The bully circles close. He throws a blanket that blinds the view until the puppy spins free.

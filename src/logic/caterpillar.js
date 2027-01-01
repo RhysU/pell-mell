@@ -1,18 +1,21 @@
 import {
+  BRISTLE_DRAG,
   BRISTLE_LIFE,
+  BRISTLE_SPACING,
   CATERPILLAR_HEALTH,
   CATERPILLAR_RADIUS,
   CRAWL_SLANT,
   CRAWL_SPEED,
-  SHED_COUNT,
+  HUMP_LAG,
   SHED_GAP,
   SHED_RANGE,
+  SHED_SLOTS,
   SHED_SPEED,
 } from './config.js';
-import { distanceBetween, placeAt, spotToward } from './geometry.js';
+import { angleTo, distanceBetween, placeAt, spotToward } from './geometry.js';
 import { halfWidthAt, isAtWall, keepInside } from './path.js';
 import { nextRandom } from './random.js';
-import { fireRing } from './shots.js';
+import { fireShot } from './shots.js';
 import { sin } from './trig.js';
 
 export const caterpillar = {
@@ -55,8 +58,13 @@ function crawl({ level, puppy }, caterpillar, elapsed) {
   if (strayed || blocked) caterpillar.facing = -caterpillar.facing;
 }
 
-// Scatter each ring by its speed, so the rings leave gaps.
+// Send a row of bristles at him, less one from its midst to let him through.
 export function shed(world, foe, speed) {
-  const share = 0.5 + nextRandom(world.random) / 2;
-  fireRing(world, foe, SHED_COUNT, { kind: 'bristle', speed: speed * share, life: BRISTLE_LIFE });
+  const course = angleTo(foe, world.puppy);
+  const gap = 1 + Math.floor(nextRandom(world.random) * (SHED_SLOTS - 2));
+  for (let slot = 0; slot < SHED_SLOTS; slot += 1) {
+    const spread = (slot - (SHED_SLOTS - 1) / 2) * BRISTLE_SPACING * BRISTLE_DRAG;
+    const flight = { kind: 'bristle', speed, life: BRISTLE_LIFE, pace: speed, course, spread, hump: slot * HUMP_LAG };
+    if (slot !== gap) fireShot(world, foe, course, flight);
+  }
 }

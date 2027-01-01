@@ -3,6 +3,7 @@ import {
   BRISTLE_DRAG,
   CREAM_RADIUS,
   FOE_SHOT_LIFE,
+  HUMP_RATE,
   MISS_CHARGE,
   MISS_RADIUS,
   PUPPY_RADIUS,
@@ -11,7 +12,7 @@ import { distanceBetween, fly, launch } from './geometry.js';
 import { blanketPuppy, creamPuppy } from './hindrance.js';
 import { chargePokiness, hurtPuppy } from './puppy.js';
 import { nextRandom } from './random.js';
-import { hypot } from './trig.js';
+import { cos, hypot, sin } from './trig.js';
 
 const STING = { radius: 0, land: (world, { from }) => hurtPuppy(world, from) };
 
@@ -22,14 +23,14 @@ const KINDS = {
   fan: STING,
   spiral: STING,
   chase: STING,
-  bristle: { ...STING, drag: BRISTLE_DRAG },
+  bristle: { ...STING, steer: humpAlong },
   cream: { radius: CREAM_RADIUS, land: creamPuppy },
   blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
 };
 
-export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE }) {
+export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE, ...gait }) {
   const flight = launch(foe, angle, speed);
-  world.shots.push({ kind, from: foe.kind, ...flight, life, missed: false });
+  world.shots.push({ kind, from: foe.kind, ...flight, life, missed: false, ...gait });
 }
 
 export function fireRing(world, foe, count, flight) {
@@ -41,17 +42,21 @@ export function fireRing(world, foe, count, flight) {
 
 export function moveShots(world, elapsed) {
   for (const shot of world.shots) {
+    KINDS[shot.kind].steer?.(shot, elapsed);
     fly(shot, elapsed);
-    slowDown(shot, elapsed);
     shot.life -= elapsed;
   }
   world.shots = world.shots.filter(({ life }) => life > 0);
 }
 
-function slowDown(shot, elapsed) {
-  const { drag = 0 } = KINDS[shot.kind];
-  shot.vx *= 1 - drag * elapsed;
-  shot.vy *= 1 - drag * elapsed;
+// Go and stop by turns, each bristle a little after the last, and ease out to a place in the row.
+function humpAlong(shot, elapsed) {
+  shot.hump += HUMP_RATE * elapsed;
+  shot.spread *= 1 - BRISTLE_DRAG * elapsed;
+  const { course, spread } = shot;
+  const pace = shot.pace * (1 - cos(shot.hump));
+  shot.vx = sin(course) * pace + cos(course) * spread;
+  shot.vy = cos(course) * pace - sin(course) * spread;
 }
 
 export function landShots(world) {

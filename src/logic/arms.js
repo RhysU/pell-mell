@@ -27,8 +27,8 @@ import {
   PUDDINGS,
   RING_GAP,
   RINGS,
-  SHED_RING_GAP,
-  SHED_RINGS,
+  SHED_ROW_GAP,
+  SHED_ROWS,
   SNAKE_WEAVE_ANGLE,
   SNAP_GAP,
   SNAPS,
@@ -49,7 +49,7 @@ import { sin } from './trig.js';
 
 // Shoot like the caterpillar or the lizard.
 const LAST_PATTERNS = {
-  bristles: { count: SHED_RINGS, gap: SHED_RING_GAP, launch: (world, foe) => shed(world, foe, BOSS_SHED_SPEED) },
+  bristles: { count: SHED_ROWS, gap: SHED_ROW_GAP, launch: (world, foe) => shed(world, foe, BOSS_SHED_SPEED) },
   snaps: { count: SNAPS, gap: SNAP_GAP, launch: snap },
 };
 
