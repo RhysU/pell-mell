@@ -31,7 +31,7 @@ Give each level about 75 seconds of play and a 30-second boss fight.
 Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
-Greet a win on Levels 1 and 2 in the book's words: "As happy as a lark".
+Greet a win on Levels 1 to 3 in the book's words: "As happy as a lark".
 Go on to the next level after a win, with every life back.
 
 | Level | Dessert | Enemies | End boss | Alert |
@@ -124,7 +124,7 @@ Draw every enemy shot as one flickering round pellet, as the arcades did. Color 
 
 | Movement | Color |
 | --- | --- |
-| Rings and spirals winding outward | Blue |
+| Rings, spirals, and bristles winding outward | Blue |
 | Streams and aimed fans | Orange |
 | Chasers from behind, faster than he runs | Pink |
 
@@ -216,10 +216,15 @@ The boss is one sibling, the size of Level 1's and armed with chocolate custard:
 ## Level 3
 
 The fuzzy caterpillar teaches patience and planning a path.
-It crawls slowly, shedding bristles that drift outward and linger.
+It crawls slowly to and fro across the way, shedding rings of bristles.
+They drift outward, stop, and linger for seconds. Scatter them, so a gap always opens.
+It takes three barks to fell. Color it brown, as the book does.
 
 The green lizard teaches quick spins.
-It darts fast, circles behind the puppy, then snaps a tight spread of shots.
+It darts faster than the puppy runs, circling either way to get behind him.
+It holds still, snaps a tight spread of shots, and holds still again. Spin in time to bark it down.
+One bark fells it. From behind, its shots fly faster than the puppy runs.
+Show it from above, as the book does, so its heading is plain.
 
 Change the pattern at each stretch of the path:
 
@@ -232,10 +237,15 @@ Change the pattern at each stretch of the path:
 | Green grass | Lizards circling behind |
 | Hill | Both together |
 
-The boss is two siblings at once, armed with rice pudding:
+The boss is two siblings at once, armed with rice pudding. Fell both to win:
 
-- The cook lays rice pudding mires and lobs bowls that burst.
-- The bully shoves the puppy into the mires and throws a blanket that blinds the view until he spins free.
+- Each shoots rings of bristles like the caterpillar, or tight spreads like the lizard.
+- The cook circles wide. He lays rice pudding that mires like custard, and lobs bowls that burst.
+- The bully circles close. He throws a blanket that blinds the view until the puppy spins free.
+  He shoves as on Level 2, but bends the shove toward the nearest pudding.
+
+Rest them longer between attacks while both stand. The last one left presses harder.
+Fill one health bar with both.
 
 ## Mother
 

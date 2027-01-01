@@ -35,7 +35,7 @@ let recording = run;
 history.replaceState(history.state, '', writeAddress({ ...asked, shots }));
 
 const drift = createDrift(shots, run.world.puppy);
-const view = createView(canvas, await loadArt(), level);
+const view = createView(canvas, await loadArt(level), level);
 const hud = createHud(level, options.lives);
 const input = createInput(element('controls'));
 

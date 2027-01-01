@@ -20,7 +20,7 @@ import {
   TURN_SPEED,
   WALK_SPEED,
 } from '../src/logic/config.js';
-import { DESSERTS } from '../src/logic/desserts.js';
+import { ARMS } from '../src/logic/arms.js';
 import { shovePuppy } from '../src/logic/hindrance.js';
 import { lob } from '../src/logic/lobs.js';
 import { distanceBetween } from '../src/logic/geometry.js';
@@ -139,14 +139,15 @@ test('the boss heads off a puppy who runs away', () => {
 });
 
 test('the boss sets off across his aim, either way at random on every life', () => {
-  for (const level of [1, 2]) {
+  for (const level of Object.keys(LEVELS)) {
     const sides = Array.from({ length: 40 }, (_, seed) => {
-      const world = createWorld({ seed, boss: true, level });
+      const world = createWorld({ seed, boss: true, level: Number(level) });
       return Array.from({ length: LIVES }, () => {
         const [sibling] = world.foes;
+        const { x } = sibling;
         hold(world, IDLE, 0.5);
         assert.ok(Math.abs(sibling.x - world.puppy.x) > SIBLING_RADIUS);
-        const side = Math.sign(sibling.x - world.puppy.x);
+        const side = Math.sign(sibling.x - x);
         world.puppy.health = 0;
         hold(world, IDLE, LULL + TICK);
         return side;
@@ -169,6 +170,7 @@ test('felling the boss wins the run', () => {
 const WEAPONS = {
   1: ['blanket', 'chase', 'cream', 'pounce', 'prowl', 'ring', 'strawberry', 'stream', 'volley'],
   2: ['bowl', 'brace', 'charge', 'chase', 'dollop', 'fan', 'prowl', 'ring', 'spiral', 'volley'],
+  3: ['blanket', 'bowl', 'brace', 'bristle', 'charge', 'chase', 'dollop', 'fan', 'pounce', 'prowl', 'ring', 'volley'],
 };
 
 for (const [level, weapons] of Object.entries(WEAPONS)) {
@@ -179,19 +181,19 @@ for (const [level, weapons] of Object.entries(WEAPONS)) {
       hushPuppy(world);
       hold(world, IDLE, 40, () => {
         for (const { kind } of [...world.shots, ...world.lobs]) seen.add(kind);
-        seen.add(world.foes[0].phase);
+        for (const { phase } of world.foes) seen.add(phase);
       });
     }
     assert.deepEqual([...seen].sort(), weapons);
   });
 }
 
-for (const [level, patterns] of Object.entries({ 1: ['stream', 'rings'], 2: ['fans', 'spiral'] })) {
+for (const [level, patterns] of Object.entries({ 1: ['stream', 'rings'], 2: ['fans', 'spiral'], 3: ['bristles', 'snaps'] })) {
   test(`the boss of level ${level} opens by shooting like either of its monsters`, () => {
     const openings = Array.from({ length: 12 }, (_, seed) => {
       const world = createWorld({ seed, boss: true, god: true, level: Number(level) });
       while (world.shots.length === 0) stepWorld(world, IDLE);
-      return world.foes[0].attack;
+      return world.foes.find(({ attack }) => attack).attack;
     });
     assert.deepEqual(new Set(openings), new Set(patterns));
   });
@@ -232,7 +234,7 @@ test('a dollop leaves a mire without harm, and a bowl bursts without one', () =>
 });
 
 test('the custard boss throws more bowls than dollops', () => {
-  const { routine, volleys } = DESSERTS.custard;
+  const { routine, volleys } = ARMS.shover;
   const thrown = { bowl: 0, dollop: 0 };
   for (const name of routine.filter((name) => volleys[name])) {
     const world = createWorld({ level: 2, boss: true });

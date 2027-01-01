@@ -1,10 +1,14 @@
+import { shed } from './caterpillar.js';
 import {
   BERRY_COUNT,
   BERRY_GAP,
   BLANKET_SPEED,
   BLANKET_WINDUP,
+  BOSS_SHED_SPEED,
   BOWL_GAP,
   BOWLS,
+  BULLY_DISTANCE,
+  COOK_DISTANCE,
   CREAM_COUNT,
   CREAM_FAN,
   CREAM_GAP,
@@ -16,15 +20,24 @@ import {
   FAN_GAP,
   FANS,
   LOB_SCATTER,
+  PROWL_DISTANCE,
+  PUDDING_BOWLS,
+  PUDDING_GAP,
+  PUDDINGS,
   RING_GAP,
   RINGS,
+  SHED_RING_GAP,
+  SHED_RINGS,
   SNAKE_WEAVE_ANGLE,
+  SNAP_GAP,
+  SNAPS,
   STREAM_COUNT,
   STREAM_GAP,
   STREAM_WEAVE,
 } from './config.js';
 import { angleTo, spotToward } from './geometry.js';
 import { burst } from './grasshopper.js';
+import { snap } from './lizard.js';
 import { lob } from './lobs.js';
 import { nextRandom } from './random.js';
 import { fireShot } from './shots.js';
@@ -33,9 +46,16 @@ import { spit } from './spider.js';
 import { croakBeat } from './toad.js';
 import { sin } from './trig.js';
 
-// Arm a sibling with his level's dessert, and have him shoot like its monsters. Pounces and shoves need no arms.
-export const DESSERTS = {
-  shortcake: {
+// Shoot like the caterpillar or the lizard.
+const LAST_PATTERNS = {
+  bristles: { count: SHED_RINGS, gap: SHED_RING_GAP, launch: (world, foe) => shed(world, foe, BOSS_SHED_SPEED) },
+  snaps: { count: SNAPS, gap: SNAP_GAP, launch: snap },
+};
+
+// Arm each sibling with his level's dessert, and have him shoot like its monsters. Pounces and shoves need no arms.
+export const ARMS = {
+  thrower: {
+    distance: PROWL_DISTANCE,
     // Let the cream wear off before the next blanket. It would speed that too.
     routine: ['shoot', 'berries', 'blanket', 'shoot', 'pounce', 'cream', 'shoot', 'berries', 'pounce'],
     patterns: ['stream', 'rings'],
@@ -47,7 +67,8 @@ export const DESSERTS = {
       blanket: { count: 1, gap: BLANKET_WINDUP, launch: throwBlanket },
     },
   },
-  custard: {
+  shover: {
+    distance: PROWL_DISTANCE,
     // Throw more bowls than dollops. A bowl bursts into one more pattern to dodge.
     routine: ['shoot', 'bowls', 'shove', 'shoot', 'custards', 'shove'],
     patterns: ['fans', 'spiral'],
@@ -56,6 +77,26 @@ export const DESSERTS = {
       spiral: { count: CROAK_BEATS, gap: CROAK_BEAT, launch: croakBeat },
       bowls: { count: BOWLS, gap: BOWL_GAP, launch: lobAround('bowl') },
       custards: { count: CUSTARDS, gap: CUSTARD_GAP, launch: lobAround('dollop', 'bowl') },
+    },
+  },
+  cook: {
+    distance: COOK_DISTANCE,
+    routine: ['shoot', 'puddings', 'shoot', 'bowls'],
+    patterns: Object.keys(LAST_PATTERNS),
+    volleys: {
+      ...LAST_PATTERNS,
+      puddings: { count: PUDDINGS, gap: PUDDING_GAP, launch: lobAround('dollop') },
+      bowls: { count: PUDDING_BOWLS, gap: BOWL_GAP, launch: lobAround('bowl') },
+    },
+  },
+  bully: {
+    distance: BULLY_DISTANCE,
+    herds: true,
+    routine: ['shoot', 'shove', 'blanket', 'shoot', 'shove', 'shove'],
+    patterns: Object.keys(LAST_PATTERNS),
+    volleys: {
+      ...LAST_PATTERNS,
+      blanket: { count: 1, gap: BLANKET_WINDUP, launch: throwBlanket },
     },
   },
 };

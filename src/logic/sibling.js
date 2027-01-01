@@ -1,3 +1,4 @@
+import { ARMS } from './arms.js';
 import {
   BOSS_DISTANCE,
   BRACE_TIME,
@@ -7,18 +8,19 @@ import {
   CHASE_RANGE,
   CRUMB_COUNT,
   CRUMB_SPEED,
+  HERD_TURN,
+  LANE_ANGLE,
   MERCY_TIME,
+  PAIR_PROWL_TIME,
   POUNCE_HEIGHT,
   POUNCE_TIME,
-  PROWL_DISTANCE,
   PROWL_SPEED,
   PROWL_SWING,
   PROWL_TIME,
   SIBLING_RADIUS,
   SIBLING_REACH_HEIGHT,
 } from './config.js';
-import { DESSERTS } from './desserts.js';
-import { angleTo, distanceBetween, placeAt, spotToward } from './geometry.js';
+import { angleTo, clamp, distanceBetween, placeAt, spotToward, turnBetween } from './geometry.js';
 import { shovePuppy } from './hindrance.js';
 import { followArc, startLeap } from './leap.js';
 import { goalOf } from './path.js';
@@ -34,22 +36,29 @@ export const sibling = {
   bump: shove,
 };
 
-// Start him across the puppy's aim, so standing to shoot misses.
-export function createSibling(world) {
+// Start them across the puppy's aim, so standing to shoot misses.
+export function createSiblings(world) {
+  const { siblings } = world.level;
+  return siblings.map((name, index) => createSibling(world, name, index - (siblings.length - 1) / 2));
+}
+
+// Keep a pair apart by lane, and stagger their attacks.
+function createSibling(world, name, lane) {
   const { level, puppy } = world;
-  const spot = { x: puppy.x, y: goalOf(level) + BOSS_DISTANCE };
+  const spot = spotToward({ x: puppy.x, y: goalOf(level) }, lane * LANE_ANGLE, BOSS_DISTANCE - Math.abs(lane));
   const sibling = {
     kind: 'sibling',
     ...placeAt(spot),
     facing: Math.PI,
-    dessert: level.dessert,
+    name,
+    lane,
     health: level.bossHealth,
     age: 0,
     hurt: 0,
     height: 0,
     lastHeight: 0,
     phase: 'prowl',
-    clock: 0,
+    clock: lane,
     round: 0,
   };
   pickProwl(world, sibling);
@@ -61,13 +70,18 @@ function step(world, sibling, elapsed) {
   PHASES[sibling.phase](world, sibling, elapsed);
 }
 
-// Hold off a while when the blanket blinds him.
 function prowl(world, sibling, elapsed) {
   if (distanceBetween(sibling, world.puppy) > CHASE_RANGE) return headOff(world, sibling);
   stroll(world, sibling, elapsed);
-  if (sibling.clock < (world.puppy.blanketed ? MERCY_TIME : PROWL_TIME)) return;
+  if (sibling.clock < restOf(world)) return;
   sibling.facing = angleTo(sibling, world.puppy);
   attack(world, sibling);
+}
+
+// Hold off a while when the blanket blinds him. Rest longer as a pair, so the last one left presses harder.
+function restOf({ puppy, foes }) {
+  if (puppy.blanketed) return MERCY_TIME;
+  return foes.length > 1 ? PAIR_PROWL_TIME : PROWL_TIME;
 }
 
 function attack(world, sibling) {
@@ -79,7 +93,7 @@ function attack(world, sibling) {
 
 // Shoot like one of the level's monsters, picked by chance.
 function nextAttack({ random }, sibling) {
-  const { routine, patterns } = DESSERTS[sibling.dessert];
+  const { routine, patterns } = ARMS[sibling.name];
   const choice = routine[sibling.round % routine.length];
   sibling.round += 1;
   return choice === 'shoot' ? patterns[Math.floor(nextRandom(random) * patterns.length)] : choice;
@@ -99,12 +113,12 @@ function stroll(world, sibling, elapsed) {
 function pickProwl({ random, puppy }, sibling) {
   const side = nextRandom(random) < 0.5 ? -1 : 1;
   const swing = PROWL_SWING.least + nextRandom(random) * (PROWL_SWING.most - PROWL_SWING.least);
-  sibling.prowlTo = spotToward(puppy, angleTo(puppy, sibling) + side * swing, PROWL_DISTANCE);
+  sibling.prowlTo = spotToward(puppy, angleTo(puppy, sibling) + side * swing, ARMS[sibling.name].distance);
 }
 
 // Keep moving as he shoots and throws.
 function volley(world, sibling, elapsed) {
-  const { count, gap, launch } = DESSERTS[sibling.dessert].volleys[sibling.attack];
+  const { count, gap, launch } = ARMS[sibling.name].volleys[sibling.attack];
   stroll(world, sibling, elapsed);
   if (sibling.clock < gap) return;
   sibling.clock -= gap;
@@ -115,7 +129,7 @@ function volley(world, sibling, elapsed) {
 
 // Land in front of a puppy who runs off.
 function headOff({ puppy }, sibling) {
-  startPounce(sibling, spotToward(puppy, puppy.course, puppy.speed * POUNCE_TIME + CHASE_LEAD));
+  startPounce(sibling, spotToward(puppy, puppy.course + sibling.lane * LANE_ANGLE, puppy.speed * POUNCE_TIME + CHASE_LEAD));
 }
 
 function startPounce(sibling, spot) {
@@ -143,8 +157,18 @@ function charge(world, sibling, elapsed) {
 
 function shove(world, sibling) {
   if (sibling.phase !== 'charge') return;
-  shovePuppy(world, sibling);
+  shovePuppy(world, ARMS[sibling.name].herds ? herdFrom(world, sibling) : sibling);
   startProwl(world, sibling);
+}
+
+// Bend the shove toward the nearest mire.
+function herdFrom({ puppy, patches }, sibling) {
+  const mires = patches.filter(({ kind }) => kind === 'mire');
+  if (mires.length === 0) return sibling;
+  const nearest = mires.reduce((a, b) => (distanceBetween(a, puppy) <= distanceBetween(b, puppy) ? a : b));
+  const away = angleTo(sibling, puppy);
+  const bend = clamp(turnBetween(away, angleTo(puppy, nearest)), -HERD_TURN, HERD_TURN);
+  return spotToward(puppy, away + bend + Math.PI, 1);
 }
 
 function startProwl(world, sibling) {

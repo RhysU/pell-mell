@@ -1,6 +1,10 @@
+import { createCaterpillar } from './caterpillar.js';
 import {
+  CATERPILLAR_DISTANCE,
   DAWDLE_TIME,
   HIDDEN_DISTANCE,
+  LIZARD_AHEAD_DISTANCE,
+  LIZARD_BEHIND_DISTANCE,
   MAX_HASTE,
   PATIENCE,
   SNAKE_AHEAD_DISTANCE,
@@ -9,6 +13,7 @@ import {
 } from './config.js';
 import { clamp } from './geometry.js';
 import { createGrasshopper } from './grasshopper.js';
+import { createLizard } from './lizard.js';
 import { halfWidthAt, keepInside, stretchAt } from './path.js';
 import { nextRandom } from './random.js';
 import { createSnake } from './snake.js';
@@ -27,6 +32,9 @@ const ENTRANCES = {
   toad: (world) => createToad(spotAlong(world, TOAD_DISTANCE)),
   spider: (world) => createSpider(world, 0),
   spiderBehind: (world) => createSpider(world, Math.PI),
+  caterpillar: (world) => createCaterpillar(spotAlong(world, CATERPILLAR_DISTANCE), world.puppy),
+  lizard: (world) => createLizard(world, spotAlong(world, LIZARD_AHEAD_DISTANCE)),
+  lizardBehind: (world) => createLizard(world, spotAlong(world, -LIZARD_BEHIND_DISTANCE)),
 };
 
 export function stepSpawner(world, elapsed) {

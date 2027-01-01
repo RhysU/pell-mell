@@ -108,9 +108,20 @@ body {
   fill: #d98e9b;
 }
 
+.scent,
 .sound {
   fill: none;
   stroke: var(--berry);
+}
+
+.shine,
+.muzzle {
+  fill: none;
+  stroke: var(--cream);
+}
+
+.muzzle {
+  stroke: var(--umber);
 }
 
 /* Center on the puppy, who keeps his place on the screen. */
@@ -141,7 +152,7 @@ body {
   stroke-width: 7;
 }
 
-#custard {
+#mire {
   background: radial-gradient(circle at 50% 35%, transparent 30%, rgb(93 58 44 / 85%));
 }
 
@@ -183,7 +194,7 @@ body {
 }
 
 #cream p,
-#custard p,
+#mire p,
 #shove p {
   text-shadow: 0 0 6px var(--umber), 0 0 3px var(--umber);
 }
