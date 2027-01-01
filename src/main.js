@@ -165,6 +165,7 @@ dessert.src = addressOf(level.dessert);
 sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
 message.textContent = 'Tap to start';
+message.disabled = false;
 window.pellMell = {
   get run() { return run; },
   view,
