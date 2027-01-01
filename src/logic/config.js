@@ -97,7 +97,10 @@ export const PROWL_SWING = { least: 0.8, most: 1.6 };
 export const PROWL_TIME = 1.4;
 export const PAIR_PROWL_TIME = 2.8;
 export const PROWL_DISTANCE = 8;
-export const BOSS_DISTANCE = 12;
+// Start him off the side of a phone's screen, and run him in faster than the puppy flees.
+export const APPROACH_DISTANCE = 20;
+export const APPROACH_ANGLE = 1.1;
+export const APPROACH_SPEED = 8;
 // Give a pair a lane each, and the cook a wider circle than the bully.
 export const LANE_ANGLE = 1;
 export const COOK_DISTANCE = 9;
@@ -123,6 +126,7 @@ export const LOB_TIME = 1.3;
 export const LOB_HEIGHT = 4;
 export const LOB_SCATTER = 4;
 export const DESSERT_BEYOND = 20;
+export const DESSERT_RANGE = 30;
 export const SANCTUARY_RADIUS = 3;
 export const PATCHES = {
   slick: { radius: 6, time: 18 },

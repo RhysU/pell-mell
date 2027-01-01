@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  APPROACH_ANGLE,
+  APPROACH_DISTANCE,
   CREAM_TIME,
+  DESSERT_RANGE,
   ENCORE_CHANCE,
   FAST_SCALE,
   HIT_DAMAGE,
@@ -28,7 +31,7 @@ import {
 import { ARMS } from '../src/logic/arms.js';
 import { shovePuppy } from '../src/logic/hindrance.js';
 import { lob } from '../src/logic/lobs.js';
-import { distanceBetween, placeAt, spotToward } from '../src/logic/geometry.js';
+import { angleTo, distanceBetween, placeAt, spotToward, turnBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
 import { dessertSpot, goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
@@ -46,9 +49,11 @@ function fell(world) {
   stepWorld(world, IDLE);
 }
 
+// Begin once the boss has run up.
 function bossWorld(level = 1) {
   const world = createWorld({ seed: 1, boss: true, level });
   hushPuppy(world);
+  while (world.foes[0].phase === 'approach') stepWorld(world, IDLE);
   return { world, sibling: world.foes[0], goal: goalOf(world.level) };
 }
 
@@ -144,15 +149,37 @@ test('the boss heads off a puppy who runs away', () => {
   assert.ok(farthest < 25);
 });
 
+test('each boss starts off to the side, and runs up to circle him', () => {
+  for (const level of Object.keys(LEVELS).filter((name) => LEVELS[name].siblings)) {
+    const world = createWorld({ seed: 1, boss: true, god: true, level: Number(level) });
+    for (const foe of world.foes) {
+      assertClose(distanceBetween(foe, world.puppy), APPROACH_DISTANCE);
+      assertClose(Math.abs(angleTo(world.puppy, foe)), APPROACH_ANGLE);
+    }
+    while (world.foes.some(({ phase }) => phase === 'approach')) stepWorld(world, FORWARD);
+    assert.ok(world.tick * TICK < 4);
+  }
+});
+
+test('a lone boss comes from either side, and a pair from both', () => {
+  const sidesOf = (level, seed) => createWorld({ seed, boss: true, level }).foes.map(({ x }) => Math.sign(x));
+  for (const level of [1, 2]) {
+    assert.equal(new Set(Array.from({ length: 8 }, (_, seed) => sidesOf(level, seed)[0])).size, 2);
+  }
+  assert.deepEqual(sidesOf(3, 1), [-1, 1]);
+});
+
 test('the boss sets off across his aim, either way', () => {
   for (const level of Object.keys(LEVELS).filter((name) => LEVELS[name].siblings)) {
     const sides = Array.from({ length: 8 }, (_, seed) => {
       const world = createWorld({ seed, boss: true, level: Number(level) });
       const [sibling] = world.foes;
-      const { x } = sibling;
+      while (sibling.phase === 'approach') stepWorld(world, IDLE);
+      const aim = angleTo(world.puppy, sibling);
       hold(world, IDLE, 0.5);
-      assert.ok(Math.abs(sibling.x - world.puppy.x) > SIBLING_RADIUS);
-      return Math.sign(sibling.x - x);
+      const turn = turnBetween(aim, angleTo(world.puppy, sibling));
+      assert.ok(Math.abs(turn) * distanceBetween(sibling, world.puppy) > SIBLING_RADIUS);
+      return Math.sign(turn);
     });
     assert.equal(new Set(sides).size, 2);
   }
@@ -169,9 +196,9 @@ test('felling the boss wins the run', () => {
 });
 
 const WEAPONS = {
-  1: ['blanket', 'chase', 'cream', 'pounce', 'prowl', 'ring', 'strawberry', 'stream', 'volley'],
-  2: ['bowl', 'brace', 'charge', 'chase', 'dollop', 'fan', 'prowl', 'ring', 'spiral', 'volley'],
-  3: ['blanket', 'bowl', 'brace', 'bristle', 'charge', 'chase', 'dollop', 'fan', 'pounce', 'prowl', 'ring', 'volley'],
+  1: ['approach', 'blanket', 'chase', 'cream', 'pounce', 'prowl', 'ring', 'strawberry', 'stream', 'volley'],
+  2: ['approach', 'bowl', 'brace', 'charge', 'chase', 'dollop', 'fan', 'prowl', 'ring', 'spiral', 'volley'],
+  3: ['approach', 'blanket', 'bowl', 'brace', 'bristle', 'charge', 'chase', 'dollop', 'fan', 'pounce', 'prowl', 'ring', 'volley'],
 };
 
 for (const [level, weapons] of Object.entries(WEAPONS)) {
@@ -315,6 +342,21 @@ test('no lob lands or spreads on the dessert, wherever he stands by it', () => {
       assertClose(gap, Math.max(Math.abs(aside), SANCTUARY_RADIUS + radius));
     }
   }
+});
+
+test('he senses the dessert as he nears it, and through the fight', () => {
+  const world = quietWorld({ god: true });
+  const { y } = dessertSpot(world.level);
+  movePuppy(world, { x: 0, y: y - DESSERT_RANGE - 1 });
+  stepWorld(world, IDLE);
+  assert.equal(world.dessert, null);
+  movePuppy(world, { x: 0, y: y - DESSERT_RANGE });
+  hold(world, IDLE, 0.5);
+  assertClose(world.dessert.age, 0.5);
+  const { world: fight } = bossWorld();
+  movePuppy(fight, { x: 50, y });
+  stepWorld(fight, IDLE);
+  assert.deepEqual([fight.dessert.x, fight.dessert.y], [0, y]);
 });
 
 test('shots still hurt him beside the dessert', () => {
