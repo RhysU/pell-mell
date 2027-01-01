@@ -1,9 +1,9 @@
 const PATH = [
   { look: 'fence', name: 'Under the fence', length: 6, halfWidth: 6, walled: true },
-  { look: 'meadow', name: 'Through the meadow', length: 62, halfWidth: 6 },
+  { look: 'meadow', name: 'Through the meadow', length: 62, halfWidth: 6, clumps: { path: 6, sides: 30 } },
   { look: 'road', name: 'Down the road', length: 58, halfWidth: 6 },
   { look: 'bridge', name: 'Over the bridge', length: 58, halfWidth: 3, walled: true },
-  { look: 'grass', name: 'Across the green grass', length: 58, halfWidth: 6 },
+  { look: 'grass', name: 'Across the green grass', length: 58, halfWidth: 6, clumps: { path: 26, sides: 170 } },
   { look: 'hill', name: 'Up the hill', length: 58, halfWidth: 6 },
 ];
 
@@ -73,7 +73,7 @@ const LEVEL_FOUR = {
   sign: 'No dessert.',
   farewell: 'Dear me.',
   prelude: 20,
-  stretches: [{ look: 'yard', name: 'Home', start: 0, length: 15, halfWidth: 6 }],
+  stretches: [{ look: 'yard', name: 'Home', start: 0, length: 15, halfWidth: 6, clumps: { path: 0, sides: 12 } }],
   phases: [
     {
       sign: 'No dessert.',

@@ -1,6 +1,9 @@
 import { stepBarks } from './barks.js';
-import { ENDING_TIME, FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, MAX_POKINESS, TICK } from './config.js';
+import {
+  ENDING_TIME, FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, MAX_POKINESS, TICK, WIN_TIME,
+} from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
+import { cutGrass, growGrass } from './grass.js';
 import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
 import { dryPatches, stepLobs } from './lobs.js';
@@ -28,6 +31,7 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
     over: false,
     god,
     puffs: [],
+    clumps: growGrass(LEVELS[level], seed),
   };
   resume(world, { pokiness: phases ? MAX_POKINESS : 0 });
   return world;
@@ -52,6 +56,7 @@ function play(world, input) {
   stepLobs(world, elapsed);
   if (world.mother) stepMother(world, elapsed);
   else if (!world.atBoss) stepSpawner(world, elapsed);
+  cutGrass(world);
   landBarks(world);
   if (world.mother) barkAtShadow(world);
   landShots(world);
@@ -88,7 +93,7 @@ function fall(world) {
 
 function win(world) {
   world.won = true;
-  world.lull = LULL_TIME;
+  world.lull = WIN_TIME;
 }
 
 // Hold still after a fall or a win, then move on.

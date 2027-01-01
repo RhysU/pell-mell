@@ -15,8 +15,12 @@ const open = async (page, query = '') => {
   await page.waitForFunction(() => window.pellMell);
 };
 
+// Tap Poky to begin, since it does nothing without a letter.
+const begin = (page) => page.locator('[data-button=poky]').tap();
+
 const start = async (page) => {
-  await curtain(page).tap();
+  const isWaiting = await page.evaluate(() => document.body.classList.contains('waiting'));
+  await (isWaiting ? begin(page) : curtain(page).tap());
   await expect(curtain(page)).toBeHidden();
   await waitTicks(page, 5);
 };
@@ -109,10 +113,10 @@ test.afterEach(() => {
   expect(problems).toEqual([]);
 });
 
-test('loads, shows the build ID, and waits for a tap', async ({ page }) => {
+test('loads, shows the build ID, and waits for a press', async ({ page }) => {
   await open(page);
   await expect(page.locator('#build')).toHaveText(/^[0-9a-f]{7}$/);
-  await expect(message(page)).toHaveText('Tap to start');
+  await expect(message(page)).toBeHidden();
   expect((await world(page)).tick).toBe(0);
   await start(page);
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
@@ -203,8 +207,11 @@ test('a thumb below the buttons still presses one', async ({ page }) => {
   await fingers.lift();
 });
 
-test('a two-thumb tap starts one loop, which pauses', async ({ page }) => {
+test('a two-thumb tap resumes one loop, which pauses', async ({ page }) => {
   await open(page);
+  await start(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectPaused(page);
   const fingers = await createFingers(page);
   await fingers.pressAt(1, 80, 400);
   await fingers.pressAt(2, 280, 400);
@@ -357,27 +364,60 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
     foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
   });
   const eye = page.locator('.alert:not(#notice):visible');
-  await expect(eye).toHaveCount(1);
-  const box = await eye.boundingBox();
   const controls = await page.locator('#controls').boundingBox();
-  expect(box.y).toBeGreaterThan(controls.y / 2);
-  expect(box.y + box.height).toBeLessThanOrEqual(controls.y);
+  // Measure at once, since the snake soon crawls into view.
+  const spans = () => eye.evaluateAll((eyes) => eyes.map((one) => one.getBoundingClientRect())
+    .map(({ top, bottom }) => ({ top, bottom })));
+  await expect.poll(async () => (await spans())
+    .map(({ top, bottom }) => top > controls.y / 2 && bottom <= controls.y)).toEqual([true]);
 });
 
-test('a tap on the button starts', async ({ page }) => {
+test('the first press starts, and already counts', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Tap to start' }).tap();
+  const { y } = await puppy(page);
+  const fingers = await createFingers(page);
+  await fingers.press(0, 'forward');
+  await waitTicks(page, 20);
+  expect((await puppy(page)).y).toBeGreaterThan(y);
+  await expect(curtain(page)).toBeHidden();
+  await fingers.lift();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+});
+
+test('he crawls in under the fence before play', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  await begin(page);
+  await expect(curtain(page)).toBeHidden();
+  expect((await world(page)).tick).toBe(0);
+  await waitTicks(page, 5);
+});
+
+test('a key starts', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('ArrowUp');
   await expect(curtain(page)).toBeHidden();
 });
 
-test('the start button covers the controls on a short screen', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 560 });
+test('a paw pats Poky until he first tries it in each life', async ({ page }) => {
   await open(page);
-  const isOnTop = await page.locator('#message').evaluate((button) => {
-    const { left, top, width, height } = button.getBoundingClientRect();
-    return document.elementFromPoint(left + width / 2, top + height / 2) === button;
-  });
-  expect(isOnTop).toBe(true);
+  await start(page);
+  const paw = page.locator('#pat');
+  const light = () => page.evaluate(() => { window.pellMell.run.world.puppy.pokiness = 40; });
+  await expect(paw).toBeHidden();
+  await light();
+  await expect(paw).toBeVisible();
+  const fingers = await createFingers(page);
+  await fingers.press(0, 'poky');
+  await expect(paw).toBeHidden();
+  await fingers.lift();
+  await light();
+  await waitTicks(page, 60);
+  await expect(paw).toBeHidden();
+  await page.evaluate(() => { window.pellMell.run.world.puppy.health = 0; });
+  await page.waitForFunction(() => window.pellMell.run.world.puppy.health > 0);
+  await light();
+  await expect(paw).toBeVisible();
 });
 
 test('the opening sign shows until he starts', async ({ page }) => {

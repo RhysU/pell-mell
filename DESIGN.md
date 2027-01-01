@@ -24,6 +24,11 @@ Open on the final sign from the book:
 
 > No desserts ever unless puppies never dig holes under this fence again!
 
+Stand it in the open scene, and glow the forward arrow.
+Start on the first press of any control, and count that press.
+Crawl in under the fence while the camera circles him, past his face and back behind.
+Skip the crawl on a retry, at the boss, at Mother’s fence, and for anyone who asks for less motion.
+
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
@@ -32,6 +37,7 @@ Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
 Greet a win on Levels 1 to 3 in the book's words: "As happy as a lark".
+First swing the camera round to find him sitting.
 Go on to the next level after a win, with every life back.
 
 | Level | Dessert | Enemies | End boss | Alert |
@@ -55,6 +61,8 @@ Set one heading per level. Count only movement toward it as progress, whether or
 Do not make the player navigate a course.
 Fence only the start and the bridge. Leave the rest open.
 Keep him out of the water. Slide him along the bank to the bridge.
+Grow tall grass over the green grass, thinly through the meadow, and far to either side. Let barks mow it down without stopping.
+Paint the hill as in the book: deep green, with daisies, thistles, dead trees, and a bare rosy trail.
 Leave the hilltop open on every side for the boss fight. Have the boss head off a puppy who runs away.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
@@ -90,6 +98,7 @@ Fill the button itself to show the charge.
 Latch a letter at each quarter, spelling P, O, K, Y.
 Tap to spend a letter. Drain to one quarter below the last letter latched, so 5/8 drains to 1/4.
 Slow time while it drains. Tap again to spend another.
+Pat the button with a paw once a letter lights, in each life, until he first taps it.
 His own shots keep their speed.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
 Forward progress, kills, and near misses charge it too.
@@ -159,7 +168,7 @@ Change the pattern at each stretch of the path:
 | Meadow | Snakes in numbers, to learn aiming |
 | Road | First grasshoppers, one at a time |
 | Bridge | Narrow, with snakes head on |
-| Green grass | Snakes hidden in tall clumps, with grasshoppers behind |
+| Green grass | Snakes hidden in a few of the tall clumps, with grasshoppers behind |
 | Hill | Both together, with the thickest fire |
 
 The boss is one sibling, a fifth larger than the puppy and armed with strawberry shortcake:

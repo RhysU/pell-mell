@@ -1,9 +1,11 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import { WIN_TIME } from '../logic/config.js';
 import { distanceBetween, turnBetween } from '../logic/geometry.js';
 import { patchUnder } from '../logic/hindrance.js';
 import { headOf } from '../logic/mother.js';
 import { createLobs } from './lobs.js';
 import { createFoes } from './foes.js';
+import { createGrass } from './grass.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
 import { createLeaving } from './leaving.js';
@@ -13,11 +15,16 @@ import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
 import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
+import { ENTRANCE_TIME, PLAY, enter, sit } from './stance.js';
 
 const MAX_PIXEL_RATIO = 2;
 const HAZE = 0xc3cf95;
+const SKY = 0x97b8d1;
 const FOG = { near: 45, far: 95 };
 const CAMERA = { fov: 80, near: 0.5, far: 150, height: 9, back: 17.2, pitch: 0.688 };
+// Come close to see his face. Look up to clear the sign.
+const CLOSE = { height: 3.4, back: 4.6 };
+const LOOK_UP = 0.4;
 // The damage bar and buttons cover this share of the screen, so things there do not count as seen.
 const BUTTON_SHARE = 0.29;
 const LEGIBLE_RANGE = 16;
@@ -26,13 +33,21 @@ const TRAIL_AHEAD_DEPTH = 4;
 const NOTICE_TIME = 0.6;
 const NOTICE_HEIGHT = 1.9;
 
+// Mother's ending plays out where he stands.
+const stanceOf = ({ won, lull, mother }, entered) => {
+  if (entered < ENTRANCE_TIME) return enter(entered);
+  return won && !mother ? sit(WIN_TIME - lull) : PLAY;
+};
+
 const lerpAngle = (a, b, t) => a + turnBetween(a, b) * t;
 
 export const createView = (canvas, art, level) => {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
+  renderer.localClippingEnabled = true;
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
   const ground = createGround(art, level);
+  const grass = createGrass(art, level);
   const horizon = createHorizon(art);
   const prints = createPrints(level);
   const puppy = createPuppy(art);
@@ -46,11 +61,13 @@ export const createView = (canvas, art, level) => {
   const point = new Vector3();
   const hint = { angle: 0 };
   let world;
+  let stance;
 
-  scene.background = new Color(HAZE);
+  scene.background = new Color(SKY);
   scene.fog = new Fog(HAZE, FOG.near, FOG.far);
   scene.add(
     ground.object,
+    grass.object,
     horizon.object,
     prints.object,
     puppy.object,
@@ -64,26 +81,27 @@ export const createView = (canvas, art, level) => {
   camera.rotation.order = 'YXZ';
 
   const aimCamera = () => {
-    const { x, y, facing } = pose;
-    camera.position.set(
-      x - Math.sin(facing) * CAMERA.back,
-      CAMERA.height,
-      -(y - Math.cos(facing) * CAMERA.back),
-    );
-    camera.rotation.set(-CAMERA.pitch, -facing, 0);
+    const { x, y } = pose;
+    const facing = pose.facing + stance.turn;
+    const back = lerp(CAMERA.back, CLOSE.back, stance.near);
+    const height = lerp(CAMERA.height, CLOSE.height, stance.near);
+    camera.position.set(x - Math.sin(facing) * back, height, -(y - Math.cos(facing) * back));
+    camera.rotation.set(LOOK_UP * stance.lift - CAMERA.pitch, -facing, 0);
     camera.updateMatrixWorld();
   };
 
-  const draw = (current, alpha, drift = []) => {
+  const draw = (current, alpha, drift = [], entered = ENTRANCE_TIME) => {
     world = current;
+    stance = stanceOf(world, entered);
     pose.x = lerp(world.puppy.lastX, world.puppy.x, alpha);
-    pose.y = lerp(world.puppy.lastY, world.puppy.y, alpha);
+    pose.y = lerp(world.puppy.lastY, world.puppy.y, alpha) + stance.y;
     pose.facing = lerpAngle(world.puppy.lastFacing, world.puppy.facing, alpha);
     aimCamera();
     ground.follow(pose.y);
+    grass.place(world.clumps);
     horizon.follow(pose);
     prints.follow(pose.y);
-    puppy.place(pose, world.puppy, patchUnder(world, 'mire'));
+    puppy.place(pose, world.puppy, patchUnder(world, 'mire'), stance);
     foes.place(world.foes, alpha, pose.facing);
     lobs.place(world, alpha, camera);
     shots.place(world, drift, alpha, camera);
@@ -142,7 +160,7 @@ export const createView = (canvas, art, level) => {
 
   const trailHint = () => {
     if (world.mother) return world.won ? null : loveHint(world.mother);
-    if (world.atBoss || prints.near().some(isLegible)) return null;
+    if (stance !== PLAY || world.atBoss || prints.near().some(isLegible)) return null;
     hint.angle = angleTo(trailAheadX(), pose.y + TRAIL_AHEAD);
     return hint;
   };
