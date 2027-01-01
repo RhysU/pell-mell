@@ -259,6 +259,7 @@ The boss is two siblings at once, armed with rice pudding. Fell both to win:
 Rest them longer between attacks while both stand. The last one left presses harder.
 Give each three quarters of a lone boss's health.
 Split the health bar in two, a half for each in the color of his coat.
+Shade each half into the color of his shots.
 
 ## Mother
 

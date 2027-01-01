@@ -528,6 +528,22 @@ test('each sibling has his own health bar, and the pudding names itself', async 
   expect(await widthOf('bully')).toBeGreaterThan(155);
 });
 
+test('each of a pair tints his health bar for his shots', async ({ page }) => {
+  await open(page, '?level=3&boss&god');
+  await start(page);
+  const deal = (...hands) => page.evaluate((hands) => {
+    window.pellMell.run.world.foes.forEach((foe, index) => { foe.patterns = [hands[index]]; });
+  }, hands);
+  const colorOf = (name) => page.locator(`.${name} div`).evaluate((bar) => getComputedStyle(bar).backgroundImage);
+  await deal('bristles', 'snaps');
+  await expect(page.locator('.cook')).toHaveAttribute('data-pattern', 'bristles');
+  const before = [await colorOf('cook'), await colorOf('bully')];
+  await deal('snaps', 'bristles');
+  await expect(page.locator('.cook')).toHaveAttribute('data-pattern', 'snaps');
+  const after = [await colorOf('cook'), await colorOf('bully')];
+  expect(new Set([...before, ...after]).size).toBe(4);
+});
+
 test('a blanket covers the view until he spins free', async ({ page }) => {
   await open(page, '?god');
   await start(page);
