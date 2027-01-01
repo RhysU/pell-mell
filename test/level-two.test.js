@@ -8,22 +8,25 @@ import {
   CROAK_GAP,
   CROAK_RANGE,
   CROAK_TURN,
-  DROP_HEIGHT,
-  DROP_TIME,
   HOP_TIME,
   RUN_SPEED,
+  SCURRY_DISTANCE,
+  SCURRY_TIME,
   SPIT_COUNT,
   TICK,
   TOAD_NEAR_RANGE,
   WEB_SLANT,
 } from '../src/logic/config.js';
 import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geometry.js';
+import { isOutside } from '../src/logic/path.js';
 import { createSpider } from '../src/logic/spider.js';
 import { createToad } from '../src/logic/toad.js';
 import { hypot } from '../src/logic/trig.js';
 import { nearestOn } from '../src/logic/webs.js';
 import { stepWorld } from '../src/logic/world.js';
 import { BRIDGE, FORWARD, HALF_WIDTH, hold, hushPuppy, IDLE, movePuppy, quietWorld } from './helpers.js';
+
+const BRIDGE_Y = BRIDGE.start + BRIDGE.length / 2;
 
 function worldWith(createFoe, y = 50, seed = 1) {
   const world = quietWorld({ level: 2, seed });
@@ -79,16 +82,25 @@ test('he cannot outrun a croak from behind', () => {
   assertOutruns(world);
 });
 
-test('a spider drops where it said, then spits', () => {
+test('a spider scurries in along the ground, then spits', () => {
   const { world, foe } = worldWith((world) => createSpider(world, 0));
   const { landX, landY } = foe;
-  assert.equal(foe.height, DROP_HEIGHT);
-  hold(world, IDLE, DROP_TIME + 2 * TICK);
-  assert.deepEqual([foe.x, foe.y, foe.height], [landX, landY, 0]);
+  assert.ok(Math.abs(foe.x - world.puppy.x) > SCURRY_DISTANCE);
+  hold(world, IDLE, SCURRY_TIME + 2 * TICK, () => assert.equal(foe.height, 0));
+  assert.deepEqual([foe.x, foe.y], [landX, landY]);
   assert.equal(untilShots(world).length, SPIT_COUNT);
 });
 
-test('a spider drops on either side as told, and its spit from behind outruns him', () => {
+test('a spider keeps out of the water on its way', () => {
+  for (let seed = 0; seed < 30; seed += 1) {
+    for (const y of [BRIDGE.start - 6, BRIDGE_Y, BRIDGE.start + BRIDGE.length - 4]) {
+      const { world, foe } = worldWith((world) => createSpider(world, 0), y, seed);
+      hold(world, IDLE, SCURRY_TIME, () => assert.ok(!isOutside(world.level, foe)));
+    }
+  }
+});
+
+test('a spider comes from either side as told, and its spit from behind outruns him', () => {
   for (let seed = 1; seed < 30; seed += 1) {
     assert.ok(worldWith((world) => createSpider(world, 0), 50, seed).foe.y > 50);
     assert.ok(worldWith((world) => createSpider(world, Math.PI), 50, seed).foe.y < 50);
@@ -98,17 +110,15 @@ test('a spider drops on either side as told, and its spit from behind outruns hi
   assertOutruns(world);
 });
 
-const BRIDGE_Y = BRIDGE.start + BRIDGE.length / 2;
-
 function bridgeWeb(seed) {
   const { world, foe } = worldWith((world) => createSpider(world, 0), BRIDGE_Y, seed);
-  foe.clock = DROP_TIME;
+  foe.clock = SCURRY_TIME;
   stepWorld(world, IDLE);
   return { world, foe };
 }
 
 // Run him at the strands from all sides, then have him turn and bark at each spider in reach.
-test('no strand or pair of strands traps him, wherever they hang', () => {
+test('no strand or pair of strands traps him, wherever they are', () => {
   for (const y of [50, BRIDGE.start - 4, BRIDGE_Y, BRIDGE.start + BRIDGE.length - 4, 200]) {
     for (let seed = 0; seed < 30; seed += 1) {
       const { world } = worldWith((world) => createSpider(world, 0), y, seed);
@@ -146,7 +156,7 @@ test('each shot is named for how it moves', () => {
 test('strands are wide, and slant both ways', () => {
   const slopes = Array.from({ length: 30 }, (_, seed) => {
     const { world, foe } = worldWith((world) => createSpider(world, 0), 50, seed);
-    hold(world, IDLE, DROP_TIME + 2 * TICK);
+    hold(world, IDLE, SCURRY_TIME + 2 * TICK);
     const { left, right } = foe.web;
     assert.ok(right.x - left.x > 2 * HALF_WIDTH - 2);
     assert.ok(nearestOn(foe.web, world.puppy).y > world.puppy.y);
