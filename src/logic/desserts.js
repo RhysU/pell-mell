@@ -76,7 +76,7 @@ function weaveStream(world, sibling, thrown) {
 
 function sprayCream(world, sibling, thrown) {
   const sweep = (thrown / (CREAM_COUNT - 1) - 0.5) * CREAM_FAN;
-  fireShot(world, sibling, sibling.facing + sweep, { speed: CREAM_SPEED, kind: 'cream' });
+  fireShot(world, sibling, angleTo(sibling, world.puppy) + sweep, { speed: CREAM_SPEED, kind: 'cream' });
 }
 
 function throwBlanket(world, sibling) {

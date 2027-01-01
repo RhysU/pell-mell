@@ -88,7 +88,8 @@ export const MAX_IDLE = PATIENCE + DAWDLE_TIME * (MAX_HASTE - 1);
 
 export const SIBLING_RADIUS = 0.55;
 export const SIBLING_REACH_HEIGHT = 0.85;
-export const PROWL_SPEED = 3;
+export const PROWL_SPEED = 4;
+export const PROWL_SWING = { least: 0.8, most: 1.6 };
 export const PROWL_TIME = 1.4;
 export const PROWL_DISTANCE = 8;
 export const BOSS_DISTANCE = 12;

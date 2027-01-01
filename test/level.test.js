@@ -13,6 +13,7 @@ import {
   PATCHES,
   RUN_SPEED,
   SEED_COUNT,
+  SIBLING_RADIUS,
   SLOW_SCALE,
   TICK,
   TURN_SPEED,
@@ -132,6 +133,24 @@ test('the boss heads off a puppy who runs away', () => {
   });
   assert.ok(Math.hypot(world.puppy.x, world.puppy.y - goal) > 30);
   assert.ok(farthest < 25);
+});
+
+test('the boss sets off across his aim, either way at random on every life', () => {
+  for (const level of [1, 2]) {
+    const sides = Array.from({ length: 40 }, (_, seed) => {
+      const world = createWorld({ seed, boss: true, level });
+      return Array.from({ length: LIVES }, () => {
+        const [sibling] = world.foes;
+        hold(world, IDLE, 0.5);
+        assert.ok(Math.abs(sibling.x - world.puppy.x) > SIBLING_RADIUS);
+        const side = Math.sign(sibling.x - world.puppy.x);
+        world.puppy.health = 0;
+        hold(world, IDLE, LULL + TICK);
+        return side;
+      }).join();
+    });
+    assert.equal(new Set(sides).size, 2 ** LIVES);
+  }
 });
 
 test('felling the boss wins the run', () => {
