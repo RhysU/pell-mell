@@ -363,7 +363,9 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
 
 test('the opening sign shows until he starts', async ({ page }) => {
   await open(page);
+  await expect(page.locator('#sign')).toContainText('No desserts ever');
   await expect(page.locator('#sign')).toBeVisible();
+  expect(await page.evaluate(() => document.fonts.check('700 16px Grandstander'))).toBe(true);
   await start(page);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expect(page.locator('#sign')).toBeHidden();

@@ -6,7 +6,7 @@ import { stampedPage } from './page.js';
 const PORT = 8123;
 const BASE = '/pell-mell/';
 const ROOT = new URL('../', import.meta.url);
-const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
+const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 // Serve under the GitHub Pages path, so a link from the root breaks here too.
 const server = createServer((request, response) => {

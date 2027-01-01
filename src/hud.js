@@ -46,7 +46,7 @@ export const createHud = (lives) => {
   const health = element('health');
   const lost = element('lost');
   const pokiness = element('pokiness');
-  const letters = [...pokiness.parentElement.querySelectorAll('svg')];
+  const letters = [...pokiness.parentElement.querySelectorAll('b')];
   const paw = element('paw');
   const journey = element('journey');
   const journeyFill = element('journey-fill');

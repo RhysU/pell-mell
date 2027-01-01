@@ -9,6 +9,7 @@ const PATH = [
 
 // Draw each stretch's foes evenly from its list, so repeat a foe to favor it.
 const LEVEL_ONE = {
+  sign: 'No desserts ever unless puppies never dig holes under this fence again!',
   dessert: 'shortcake',
   boss: 'sibling',
   taunt: 'What in the world are you doing?',
