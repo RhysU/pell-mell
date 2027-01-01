@@ -63,16 +63,22 @@ function prowl(world, sibling, elapsed) {
   stroll(world, sibling, elapsed);
   if (sibling.clock < (world.puppy.blanketed ? MERCY_TIME : PROWL_TIME)) return;
   sibling.facing = angleTo(sibling, world.puppy);
-  attack(sibling, world.puppy);
+  attack(world, sibling);
 }
 
-function attack(sibling, puppy) {
-  const { routine } = DESSERTS[sibling.dessert];
-  const choice = routine[sibling.round % routine.length];
-  sibling.round += 1;
-  if (choice === 'pounce') startPounce(sibling, puppy);
+function attack(world, sibling) {
+  const choice = nextAttack(world, sibling);
+  if (choice === 'pounce') startPounce(sibling, world.puppy);
   else if (choice === 'shove') Object.assign(sibling, { phase: 'brace', clock: 0 });
   else Object.assign(sibling, { phase: 'volley', attack: choice, clock: 0, thrown: 0 });
+}
+
+// Shoot like one of the level's monsters, picked by chance.
+function nextAttack({ random }, sibling) {
+  const { routine, patterns } = DESSERTS[sibling.dessert];
+  const choice = routine[sibling.round % routine.length];
+  sibling.round += 1;
+  return choice === 'shoot' ? patterns[Math.floor(nextRandom(random) * patterns.length)] : choice;
 }
 
 function stroll(world, sibling, elapsed) {

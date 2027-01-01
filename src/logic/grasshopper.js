@@ -66,9 +66,9 @@ function rest(world, grasshopper, elapsed) {
 }
 
 // Burst faster from behind, so he cannot outrun the ring.
-function burst(world, grasshopper) {
-  const flight = isBehind(world.puppy, grasshopper) ? CHASE_SHOT : { speed: BURST_SPEED };
-  fireRing(world, grasshopper, BURST_COUNT, flight);
+export function burst(world, foe) {
+  const flight = isBehind(world.puppy, foe) ? CHASE_SHOT : { speed: BURST_SPEED };
+  fireRing(world, foe, BURST_COUNT, flight);
 }
 
 function leapTo(grasshopper, spot) {

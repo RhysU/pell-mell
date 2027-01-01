@@ -56,13 +56,13 @@ function step(world, snake, elapsed) {
   snake.reload = Math.max(0, snake.reload - elapsed);
   if (near || snake.reload > 0) return;
   snake.reload = SNAKE_SHOT_GAP;
-  fire(world, snake);
+  fireStream(world, snake, snake.facing);
 }
 
 // Fire faster from behind, so he cannot outrun the shots.
-function fire(world, snake) {
-  const flight = isBehind(world.puppy, snake) ? CHASE_SHOT : { kind: 'stream', speed: SNAKE_SHOT_SPEED };
-  fireShot(world, snake, snake.facing, flight);
+export function fireStream(world, foe, angle) {
+  const flight = isBehind(world.puppy, foe) ? CHASE_SHOT : { kind: 'stream', speed: SNAKE_SHOT_SPEED };
+  fireShot(world, foe, angle, flight);
 }
 
 // Lie in the grass until he comes near, then strike as new.

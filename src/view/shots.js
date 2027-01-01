@@ -6,7 +6,7 @@ import { layFlat, lerp, oval, SHADOW_HEIGHT, shadowMaterial } from './shapes.js'
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
-const SIZES = { ring: 0.49, stream: 0.55, fan: 0.62, spiral: 0.49, chase: 0.7, bark: 0.44, cream: 0.8 };
+const SIZES = { ring: 0.49, stream: 0.55, fan: 0.62, spiral: 0.49, chase: 0.8, bark: 0.44, cream: 0.8 };
 const UPRIGHT = ['ring', 'stream', 'fan', 'spiral'];
 const BLANKET = { height: 0.7, tilt: 0.5, spin: 6 };
 

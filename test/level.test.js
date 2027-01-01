@@ -144,20 +144,33 @@ test('felling the boss wins the run', () => {
 });
 
 const WEAPONS = {
-  1: ['blanket', 'cream', 'pounce', 'prowl', 'ring', 'strawberry', 'volley'],
-  2: ['bowl', 'brace', 'charge', 'dollop', 'prowl', 'ring', 'volley'],
+  1: ['blanket', 'chase', 'cream', 'pounce', 'prowl', 'ring', 'strawberry', 'stream', 'volley'],
+  2: ['bowl', 'brace', 'charge', 'chase', 'dollop', 'fan', 'prowl', 'ring', 'spiral', 'volley'],
 };
 
 for (const [level, weapons] of Object.entries(WEAPONS)) {
   test(`the boss of level ${level} brings out every weapon`, () => {
-    const world = createWorld({ seed: 1, boss: true, god: true, level: Number(level) });
-    hushPuppy(world);
     const seen = new Set();
-    hold(world, IDLE, 40, () => {
-      for (const { kind } of [...world.shots, ...world.lobs]) seen.add(kind);
-      seen.add(world.foes[0].phase);
-    });
+    for (const seed of [1, 2, 3, 4]) {
+      const world = createWorld({ seed, boss: true, god: true, level: Number(level) });
+      hushPuppy(world);
+      hold(world, IDLE, 40, () => {
+        for (const { kind } of [...world.shots, ...world.lobs]) seen.add(kind);
+        seen.add(world.foes[0].phase);
+      });
+    }
     assert.deepEqual([...seen].sort(), weapons);
+  });
+}
+
+for (const [level, patterns] of Object.entries({ 1: ['stream', 'rings'], 2: ['fans', 'spiral'] })) {
+  test(`the boss of level ${level} opens by shooting like either of its monsters`, () => {
+    const openings = Array.from({ length: 12 }, (_, seed) => {
+      const world = createWorld({ seed, boss: true, god: true, level: Number(level) });
+      while (world.shots.length === 0) stepWorld(world, IDLE);
+      return world.foes[0].attack;
+    });
+    assert.deepEqual(new Set(openings), new Set(patterns));
   });
 }
 
