@@ -15,6 +15,7 @@ import {
 } from '../src/logic/config.js';
 import { createCaterpillar } from '../src/logic/caterpillar.js';
 import { distanceBetween, isBehind } from '../src/logic/geometry.js';
+import { LEVELS } from '../src/logic/levels.js';
 import { createLizard } from '../src/logic/lizard.js';
 import { halfWidthAt, isOutside } from '../src/logic/path.js';
 import { createSiblings } from '../src/logic/sibling.js';
@@ -146,6 +147,12 @@ test('the pair stays apart as he runs away', () => {
   let together = 0;
   hold(world, { ...IDLE, forward: 1 }, 12, () => { together += distanceBetween(cook, bully) < 1 ? TICK : 0; });
   assert.ok(together < 1);
+});
+
+test('each of the pair has three quarters of a lone boss’s health', () => {
+  const { cook, bully } = pairWorld();
+  const share = Math.ceil(0.75 * LEVELS[1].bossHealth);
+  assert.deepEqual([cook.health, bully.health], [share, share]);
 });
 
 test('the pair share out the patterns, afresh each life', () => {

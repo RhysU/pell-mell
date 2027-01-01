@@ -396,7 +396,7 @@ test('the bar names the stretch and fills', async ({ page }) => {
   await expect(page.locator('#stretch')).toHaveText('Under the fence');
   await page.evaluate(() => { window.pellMell.run.world.puppy.y = 160; });
   await expect(page.locator('#stretch')).toHaveText('Over the bridge');
-  const share = async () => (await page.locator('#journey-fill').boundingBox()).width / 330;
+  const share = async () => (await page.locator('.track div >> nth=0').boundingBox()).width / 330;
   expect(await share()).toBeGreaterThan(0.45);
   expect(await share()).toBeLessThan(0.65);
 });
@@ -473,7 +473,7 @@ test('custard and a shove show while they last', async ({ page }) => {
   await expect(page.locator('#shove')).toBeHidden();
 });
 
-test('the bar holds the health of both siblings, and the pudding names itself', async ({ page }) => {
+test('each sibling has his own health bar, and the pudding names itself', async ({ page }) => {
   await open(page, '?level=3&boss&god');
   await start(page);
   await page.evaluate(() => {
@@ -483,9 +483,9 @@ test('the bar holds the health of both siblings, and the pudding names itself', 
     world.foes[0].health = 0;
   });
   await expect(page.locator('#mire')).toContainText('Rice pudding');
-  const share = async () => (await page.locator('#journey-fill').boundingBox()).width / 330;
-  await expect.poll(share).toBeLessThan(0.55);
-  expect(await share()).toBeGreaterThan(0.35);
+  const widthOf = async (name) => (await page.locator(`.${name} div`).boundingBox()).width;
+  await expect.poll(() => widthOf('cook')).toBe(0);
+  expect(await widthOf('bully')).toBeGreaterThan(155);
 });
 
 test('a blanket covers the view until he spins free', async ({ page }) => {

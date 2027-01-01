@@ -247,7 +247,8 @@ The boss is two siblings at once, armed with rice pudding. Fell both to win:
   He shoves as on Level 2, but bends the shove toward the nearest pudding.
 
 Rest them longer between attacks while both stand. The last one left presses harder.
-Fill one health bar with both.
+Give each three quarters of a lone boss's health.
+Split the health bar in two, a half for each in the color of his coat.
 
 ## Mother
 
