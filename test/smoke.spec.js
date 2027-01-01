@@ -30,6 +30,9 @@ const waitTicks = async (page, count) => {
   await page.waitForFunction((goal) => window.pellMell.run.world.tick >= goal, tick + count);
 };
 
+// Firefox leaves the phone's size in full screen, so measure each bar against its holder.
+const widthOf = async (page, selector) => (await page.locator(selector).first().boundingBox()).width;
+
 const waitFrames = (page, count) => page.evaluate(async (left) => {
   for (; left > 0; left -= 1) await new Promise(requestAnimationFrame);
 }, count);
@@ -332,9 +335,9 @@ test.describe('on a sharp screen', () => {
   test('the scene draws at twice its size', async ({ page }) => {
     await open(page);
     await start(page);
-    const { width, height } = page.viewportSize();
-    const size = await page.locator('#game').evaluate((canvas) => [canvas.width, canvas.height]);
-    expect(size).toEqual([2 * width, 2 * height]);
+    const drawn = await page.locator('#game').evaluate((canvas) =>
+      [canvas.width / canvas.clientWidth, canvas.height / canvas.clientHeight]);
+    expect(drawn).toEqual([2, 2]);
   });
 });
 
@@ -385,11 +388,11 @@ test('the damage bar and Poky fill follow the world', async ({ page }) => {
   await open(page);
   await start(page);
   await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { health: 40, pokiness: 50 }));
-  const widthOf = async (selector) => (await page.locator(selector).boundingBox()).width;
-  await expect.poll(() => widthOf('#health')).toBeCloseTo(0.4 * 360, 0);
-  await expect.poll(() => widthOf('#lost')).toBeCloseTo(0.4 * 360, 0);
+  const shareOf = async (selector) => (await widthOf(page, selector)) / (await widthOf(page, '#damage'));
+  await expect.poll(() => shareOf('#health')).toBeCloseTo(0.4, 2);
+  await expect.poll(() => shareOf('#lost')).toBeCloseTo(0.4, 2);
   const { width } = await page.locator('[data-button=poky]').boundingBox();
-  const fill = await widthOf('#pokiness');
+  const fill = await widthOf(page, '#pokiness');
   expect(fill / width).toBeGreaterThan(0.45);
   expect(fill / width).toBeLessThan(0.6);
   const bar = await page.locator('#damage').boundingBox();
@@ -643,7 +646,7 @@ test('the bar names the stretch and fills', async ({ page }) => {
   await expect(page.locator('#stretch')).toHaveText('Under the fence');
   await page.evaluate(() => { window.pellMell.run.world.puppy.y = 160; });
   await expect(page.locator('#stretch')).toHaveText('Over the bridge');
-  const share = async () => (await page.locator('.track div >> nth=0').boundingBox()).width / 330;
+  const share = async () => (await widthOf(page, '#journey .track div')) / (await widthOf(page, '#journey .track'));
   expect(await share()).toBeGreaterThan(0.45);
   expect(await share()).toBeLessThan(0.65);
 });
