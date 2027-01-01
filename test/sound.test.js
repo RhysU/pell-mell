@@ -4,7 +4,7 @@ import { HURT_TIME } from '../src/logic/config.js';
 import { LEVELS } from '../src/logic/levels.js';
 import { hurtPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
-import { stepWorld } from '../src/logic/world.js';
+import { createWorld, stepWorld } from '../src/logic/world.js';
 import { cuesOf } from '../src/sound/cues.js';
 import { renderPrelude, RING_TIME } from '../src/sound/music-box.js';
 import { PRELUDES } from '../src/sound/preludes.js';
@@ -71,6 +71,16 @@ test('the hit that fells him thuds once, through the lull', () => {
   world.puppy.health = 1;
   addShot(world, world.puppy);
   assert.deepEqual(cuesOver(world, 2), ['thud']);
+});
+
+test('a hit as the boss falls thuds once', () => {
+  const world = createWorld({ seed: 1, boss: true });
+  world.foes[0].health = 1;
+  world.barks.push({ x: world.foes[0].x, y: world.foes[0].y, vx: 0, vy: 0 });
+  addShot(world, world.puppy);
+  const cues = cuesOver(world, 1);
+  assert.ok(world.won);
+  assert.equal(cues.filter((cue) => cue === 'thud').length, 1);
 });
 
 test('a foe ticks when hit and pops when felled', () => {

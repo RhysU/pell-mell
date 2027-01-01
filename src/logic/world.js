@@ -24,7 +24,8 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
     over: false,
     god,
     puffs: [],
-    clumps: growGrass(LEVELS[level], seed),
+    seed,
+    still: false,
   };
   resume(world);
   return world;
@@ -32,7 +33,8 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
 
 export function stepWorld(world, input) {
   if (world.over) return;
-  if (world.lull > 0) rest(world);
+  world.still = world.lull > 0;
+  if (world.still) rest(world);
   else play(world, input);
   world.tick += 1;
 }
@@ -82,10 +84,11 @@ function rest(world) {
   else resume(world, world.puppy);
 }
 
-// Start at the boss once he has reached it.
+// Start at the boss once he has reached it. Grow back the grass.
 function resume(world, { pokiness = 0, tapped = false } = {}) {
   const y = world.atBoss ? goalOf(world.level) : 0;
   Object.assign(world, { puppy: { ...createPuppy(y), pokiness, tapped }, progress: y, idle: 0 });
+  world.clumps = growGrass(world.level, world.seed);
   clearField(world);
   if (world.atBoss) meetBoss(world);
 }
