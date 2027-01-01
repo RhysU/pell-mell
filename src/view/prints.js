@@ -1,5 +1,5 @@
 import { InstancedMesh, Object3D } from 'three';
-import { halfWidthAt } from '../logic/path.js';
+import { halfWidthAt, middleAt } from '../logic/path.js';
 import { pawPrintsNear } from '../logic/trail.js';
 import { groundMaterial } from './ground.js';
 import { blendInOrder, layFlat, merge, oval } from './shapes.js';
@@ -26,8 +26,13 @@ export const createPrints = (level) => {
   Object.assign(material, { opacity: OPACITY, ...blendInOrder });
   mesh.renderOrder = 4;
 
-  // Close ranks where the path narrows.
-  const squeeze = (print) => ({ ...print, x: (print.x * halfWidthAt(level, print.y)) / TRAIL_HALF_WIDTH });
+  // Follow the bends, and close ranks where the path narrows.
+  const bend = ({ x, y, facing, ...print }) => ({
+    ...print,
+    x: middleAt(level, y) + (x * halfWidthAt(level, y)) / TRAIL_HALF_WIDTH,
+    y,
+    facing: facing + Math.atan(middleAt(level, y + 0.5) - middleAt(level, y - 0.5)),
+  });
 
   const lay = (print, i) => {
     spot.position.set(print.x, 0, -print.y);
@@ -42,7 +47,7 @@ export const createPrints = (level) => {
     const center = Math.round(y / REFRESH) * REFRESH;
     if (center === state.center) return;
     state.center = center;
-    state.near = pawPrintsNear(center, RANGE).map(squeeze);
+    state.near = pawPrintsNear(center, RANGE).map(bend);
     state.near.forEach(lay);
     mesh.count = state.near.length;
     mesh.instanceMatrix.needsUpdate = true;

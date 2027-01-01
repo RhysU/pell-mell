@@ -1,6 +1,11 @@
 import { DESSERT_BEYOND, OPEN_REACH } from './config.js';
 import { clamp } from './geometry.js';
+import { createRandom, nextRandom } from './random.js';
 import { cos, sin } from './trig.js';
+
+// Swing at most this far to either side, a bend at each gap. Straighten over the taper.
+const WANDER = { most: 7, gap: 26, taper: 24, seed: 12 };
+const BENDS = drawBends(13);
 
 // The boss waits past the goal, at the top of the hill. Mother waits beyond the first fence.
 export function goalOf({ stretches }) {
@@ -26,6 +31,30 @@ export function halfWidthAt({ stretches }, spotY) {
     narrowest = Math.min(narrowest, halfWidth + Math.max(0, start - y, y - start - length));
   }
   return narrowest;
+}
+
+// Wander left and right as drawn. Run straight at the fence, the bridge, and the goal.
+// Nothing in play follows the bends.
+export function middleAt(level, y) {
+  const straight = level.stretches.filter(({ wanders }) => !wanders);
+  const gaps = straight.map(({ start, length }) => Math.max(start - y, y - start - length));
+  const clear = clamp(Math.min(y, goalOf(level) - y, ...gaps) / WANDER.taper, 0, 1);
+  return clear === 0 ? 0 : WANDER.most * ease(clear) * bendAt(y / WANDER.gap);
+}
+
+function bendAt(place) {
+  const index = Math.floor(place);
+  const [from, to] = [BENDS[index], BENDS[index + 1]];
+  return from + (to - from) * ease(place - index);
+}
+
+function ease(share) {
+  return share * share * (3 - 2 * share);
+}
+
+function drawBends(count) {
+  const random = createRandom(WANDER.seed);
+  return Array.from({ length: count }, () => 2 * nextRandom(random) - 1);
 }
 
 // Only the fence and the bridge have walls. All else is open.

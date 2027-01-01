@@ -61,6 +61,8 @@ Make standing still costly. Crowd a puppy who dawdles, and give him no Pokiness 
 
 Set one heading per level. Count only movement toward it as progress, whether or not the puppy is turning.
 Do not make the player navigate a course.
+Let the path wander left and right, but run it straight at the fence, the bridge, and the hilltop.
+Bend only what he sees. Foes and progress ignore the bends, so he may cut across.
 Fence only the start and the bridge. Leave the rest open.
 Keep him out of the water. Slide him along the bank to the bridge.
 Grow tall grass over the green grass, thinly through the meadow, and far to either side. Let barks mow it down without stopping.

@@ -1,10 +1,10 @@
 const PATH = [
   { look: 'fence', name: 'Under the fence', length: 6, halfWidth: 6, walled: true },
-  { look: 'meadow', name: 'Through the meadow', length: 62, halfWidth: 6, clumps: { path: 6, sides: 30 } },
-  { look: 'road', name: 'Down the road', length: 58, halfWidth: 6 },
+  { look: 'meadow', name: 'Through the meadow', length: 62, halfWidth: 6, wanders: true, clumps: { path: 6, sides: 30 } },
+  { look: 'road', name: 'Down the road', length: 58, halfWidth: 6, wanders: true },
   { look: 'bridge', name: 'Over the bridge', length: 58, halfWidth: 3, walled: true },
-  { look: 'grass', name: 'Across the green grass', length: 58, halfWidth: 6, clumps: { path: 26, sides: 170 } },
-  { look: 'hill', name: 'Up the hill', length: 58, halfWidth: 6 },
+  { look: 'grass', name: 'Across the green grass', length: 58, halfWidth: 6, wanders: true, clumps: { path: 26, sides: 170 } },
+  { look: 'hill', name: 'Up the hill', length: 58, halfWidth: 6, wanders: true },
 ];
 
 // Draw each stretch's foes evenly from its list, so repeat a foe to favor it.

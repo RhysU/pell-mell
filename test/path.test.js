@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { angleTo, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
-import { goalOf, halfWidthAt, isOutside, keepInside, spotAround, stretchAt } from '../src/logic/path.js';
+import { goalOf, halfWidthAt, isOutside, keepInside, middleAt, spotAround, stretchAt } from '../src/logic/path.js';
 import { assertClose, BRIDGE, FORWARD, HALF_WIDTH, hold, movePuppy, quietWorld } from './helpers.js';
 
 const [LEVEL] = Object.values(LEVELS);
@@ -26,6 +26,19 @@ test('the path tapers into a narrow stretch and back out', () => {
   assert.equal(halfWidthAt(LEVEL, start + length + 1), halfWidth + 1);
   assert.equal(halfWidthAt(LEVEL, start - 20), HALF_WIDTH);
   assert.equal(halfWidthAt(LEVEL, -20), HALF_WIDTH);
+});
+
+test('the path wanders both ways and bends gently', () => {
+  const middles = Array.from({ length: goalOf(LEVEL) }, (_, y) => middleAt(LEVEL, y));
+  assert.ok(Math.min(...middles) < -3 && Math.max(...middles) > 3);
+  assert.ok(middles.slice(1).every((x, y) => Math.abs(x - middles[y]) < 1));
+});
+
+test('the path runs straight at the fence, the bridge, the goal, and Mother', () => {
+  for (const y of [-5, 0, LEVEL.stretches[0].length, ...BANKS, MIDDLE, goalOf(LEVEL), goalOf(LEVEL) + 50]) {
+    assert.equal(middleAt(LEVEL, y), 0);
+  }
+  for (const y of [-5, 5, 10, 50]) assert.equal(middleAt(LEVELS[4], y), 0);
 });
 
 test('a spot in the open lies at its angle and distance', () => {

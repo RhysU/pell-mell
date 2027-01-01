@@ -2,7 +2,7 @@ import {
   BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { FENCE_LINE, OPEN_REACH } from '../logic/config.js';
-import { dessertSpot, halfWidthAt } from '../logic/path.js';
+import { dessertSpot, goalOf, halfWidthAt, middleAt } from '../logic/path.js';
 import { createRandom, nextRandom } from '../logic/random.js';
 import { cutout, tile } from './art.js';
 import { createRibbon } from './ribbon.js';
@@ -72,38 +72,43 @@ const createTurf = (texture, width) => {
 const steps = (gap, from, to) =>
   Array.from({ length: Math.floor((to - from) / gap) + 1 }, (_, i) => from + i * gap);
 
+// Shift what grows beside the path along with it.
+const bend = (level, plant) => ({ ...plant, x: plant.x + middleAt(level, plant.y) });
+
 const flowerGeometry = (size) => layFlat(new PlaneGeometry(size, size));
 
-const createPlants = (random, texture, { count, size, margin }) => {
+// Sow one period over and over, well past the goal. Keep it off the path.
+const createPlants = (random, level, texture, { count, size, margin }) => {
   const inner = margin && PATH_HALF_WIDTH + margin;
   const pattern = Array.from({ length: count }, () => ({
     x: Math.sign(nextRandom(random) - 0.5) * (inner + nextRandom(random) * (SPREAD - inner)),
     y: nextRandom(random) * PERIOD,
     size: 0.7 + nextRandom(random) * 0.6,
   }));
-  const places = steps(PERIOD, -REACH, REACH - PERIOD)
-    .flatMap((start) => pattern.map((plant) => ({ ...plant, y: plant.y + start })));
+  const places = steps(PERIOD, -REACH, goalOf(level) + OPEN_REACH + REACH)
+    .flatMap((start) => pattern.map((plant) => ({ ...plant, y: plant.y + start })))
+    .map((plant) => bend(level, plant));
   const mesh = scatter(flowerGeometry(size), cutout(texture, FLAT), places);
   mesh.renderOrder = ORDER.plants;
   return mesh;
 };
 
-const createFlowers = (random, texture, { count, spread }, from, to) => {
+const createFlowers = (random, level, texture, { count, spread }, from, to) => {
   const places = Array.from({ length: count }, () => ({
     x: (2 * nextRandom(random) - 1) * spread,
     y: from + nextRandom(random) * (to - from),
     size: 0.7 + nextRandom(random) * 0.6,
-  }));
+  })).map((flower) => bend(level, flower));
   const mesh = scatter(flowerGeometry(0.55), cutout(texture, FLAT), places);
   mesh.renderOrder = ORDER.flowers;
   return mesh;
 };
 
-const createTrees = (random, texture, count, { start, length }) =>
+const createTrees = (random, level, texture, count, { start, length }) =>
   scatterCrossed(texture, TREE, Array.from({ length: count }, (_, i) => ({
     x: (i % 2 ? 1 : -1) * (TREE.least + nextRandom(random) * (TREE.most - TREE.least)),
     y: start + ((i + nextRandom(random)) / count) * length,
-  })));
+  })).map((tree) => bend(level, tree)));
 
 // Scatter trees sparsely over the hilltop, as far as he can roam.
 const createGrove = (random, texture, goal) => {
@@ -118,8 +123,8 @@ const createGrove = (random, texture, goal) => {
 };
 
 // Wind a bare trail up the hill, narrowing to a point near the top.
-const createTrail = (texture, { start, length }) => {
-  const middle = (y) => 1.8 * Math.sin((y - start) / 7) + 0.9 * Math.sin((y - start) / 3.1);
+const createTrail = (texture, level, { start, length }) => {
+  const middle = (y) => middleAt(level, y) + 1.8 * Math.sin((y - start) / 7) + 0.9 * Math.sin((y - start) / 3.1);
   const top = start + length - TRAIL.short;
   const reach = (y) => 3 * Math.sqrt((top - y) / (top - start));
   return createRibbon(texture, {
@@ -146,10 +151,18 @@ const createStretch = (art, level, random, stretch) => {
   const last = stretch === level.stretches.at(-1);
   const from = stretch.start;
   const end = from + stretch.length;
+  const middle = (y) => middleAt(level, y);
   const width = (y) => halfWidthAt(level, y);
   const far = () => 2 * REACH;
   const lay = (name, reach, order, to, fade, columns) => createRibbon(art[name], {
-    from, to, left: (y) => -reach(y), right: reach, order, period: PERIOD, fade: from && fade, columns,
+    from,
+    to,
+    left: (y) => middle(y) - reach(y),
+    right: (y) => middle(y) + reach(y),
+    order,
+    period: PERIOD,
+    fade: from && fade,
+    columns,
   });
   const pathEnd = last ? end : end + FADE;
   return [
@@ -158,10 +171,10 @@ const createStretch = (art, level, random, stretch) => {
     ),
     path && (water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE)),
     water && keepLevel(lay(water, far, ORDER.water, end, 0)),
-    trail && createTrail(art[trail], stretch),
+    trail && createTrail(art[trail], level, stretch),
     ...(flowers?.names ?? []).map((name) =>
-      createFlowers(random, art[name], flowers, from, last ? end + HILLTOP : end)),
-    ...(trees ? createTrees(random, art.tree, trees, stretch) : []),
+      createFlowers(random, level, art[name], flowers, from, last ? end + HILLTOP : end)),
+    ...(trees ? createTrees(random, level, art.tree, trees, stretch) : []),
     ...(trees ? createGrove(random, art.tree, end) : []),
   ].filter(Boolean);
 };
@@ -220,13 +233,11 @@ const createDessert = (texture, level) => {
 
 export const createGround = (art, level) => {
   const random = createRandom(1);
-  const endless = new Group().add(
-    createTurf(art.meadow, 4 * REACH),
-    ...PLANTS.map((plant) => createPlants(random, art[plant.name], plant)),
-  );
+  const turf = createTurf(art.meadow, 4 * REACH);
   const fence = createFence(art.fence, level.phases ? FENCE.longer : FENCE.width);
   const object = new Group().add(
-    endless,
+    turf,
+    ...PLANTS.map((plant) => createPlants(random, level, art[plant.name], plant)),
     ...level.stretches.flatMap((stretch) => createStretch(art, level, random, stretch)),
     ...createEdges(art.verge, level),
     createPosts(art.board, level),
@@ -234,9 +245,9 @@ export const createGround = (art, level) => {
     ...(level.phases ? [] : createHoles(art.hole)),
     ...(level.dessert ? [createDessert(art[level.dessert], level)] : []),
   );
-  // Jump by whole periods, so the endless ground looks still.
+  // Jump by whole periods, so the endless turf looks still.
   const follow = (y) => {
-    endless.position.z = -Math.round(y / PERIOD) * PERIOD;
+    turf.position.z = -Math.round(y / PERIOD) * PERIOD;
   };
   return { object, fence, follow };
 };
