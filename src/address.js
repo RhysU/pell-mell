@@ -5,10 +5,12 @@ import { LEVELS } from './logic/levels.js';
 const COUNTS = {
   level: { usual: 1, least: 1, most: Object.keys(LEVELS).length },
   lives: { usual: LIVES, least: 1, most: 9 },
+  music: { usual: 50, least: 0, most: 100 },
+  effects: { usual: 100, least: 0, most: 100 },
   seed: { usual: null, least: 0, most: 2 ** 32 - 1 },
   shots: { usual: 0, least: 0, most: 5000 },
 };
-const SWITCHES = ['god', 'boss', 'mute'];
+const SWITCHES = ['god', 'boss'];
 const ALWAYS_SHOWN = ['level', 'lives'];
 
 const readCount = (text, { usual, least, most }) => {

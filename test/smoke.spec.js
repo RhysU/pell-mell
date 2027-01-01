@@ -477,12 +477,23 @@ test('a win leads to the next level, with every life back', async ({ page }) => 
   await expect(page.locator('#stretch')).toHaveText('Under the fence');
 });
 
+// Take the last heart, and skip to the end of the silence.
+const winHerLove = (page) => page.evaluate(() => {
+  const { world } = window.pellMell.run;
+  const heart = { ...world.puppy, kind: 'heart', height: 1, lastHeight: 1 };
+  Object.assign(world.mother, { hearts: 2, teased: true, act: 'dangle', clock: 2, heart });
+});
+
 test('the last level offers itself again', async ({ page }) => {
-  await open(page, '?level=3&boss');
+  await open(page, '?level=4&god');
+  await expect(page.locator('#love .won')).toHaveCount(0);
   await start(page);
-  await page.evaluate(() => { for (const foe of window.pellMell.run.world.foes) foe.health = 0; });
-  await expect(message(page)).toHaveText('Tap to play again');
-  await expect(page.locator('#dessert')).toHaveAttribute('src', /pudding/);
+  await winHerLove(page);
+  await expect(page.locator('#love .won')).toHaveCount(3);
+  await expect(page.locator('#controls')).toHaveCSS('opacity', '0');
+  await expect(message(page)).toHaveText('Tap to play again', { timeout: 20000 });
+  await expect(page.locator('#dessert')).toBeHidden();
+  await expect(page.locator('#verdict')).toHaveText('');
 });
 
 test('each level alerts one sense', async ({ page }) => {
@@ -491,6 +502,23 @@ test('each level alerts one sense', async ({ page }) => {
     await expect(page.locator(`#notice .${sense}`)).toHaveCount(1);
     await expect(page.locator('#notice .sense')).toHaveCount(1);
   }
+});
+
+test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
+  await open(page, '?level=4&god');
+  await expect(page.locator('#sign')).toContainText('No dessert.');
+  await start(page);
+  await expect(page.locator('#stretch')).toHaveText('Greatly displeased');
+  await expect(page.locator('#notice .sense:not([hidden])')).toHaveClass(/sight/);
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.mother, { hearts: 1 }));
+  await expect(page.locator('#notice .sense:not([hidden])')).toHaveClass(/hearing/);
+  await page.evaluate(() => {
+    const { mother } = window.pellMell.run.world;
+    const heart = { x: 30, y: 30, lastX: 30, lastY: 30, kind: 'heart', height: 12, lastHeight: 12 };
+    Object.assign(mother, { act: 'dangle', clock: 0, heart });
+  });
+  await expect(page.locator('#stretch')).toHaveText('Come have some!');
+  await expect(page.locator('#paw')).toBeVisible();
 });
 
 test('custard and a shove show while they last', async ({ page }) => {
@@ -575,24 +603,34 @@ test('cream shows until it wears off, and its words until Poky cancels it', asyn
   await expect(page.locator('#cream')).toBeHidden();
 });
 
-test('the mute button works before he starts, and lasts into the next level', async ({ page }) => {
+test('the start screen sets each volume, and the next level keeps them', async ({ page }) => {
   await open(page, '?boss');
-  const button = page.locator('#mute');
-  await expect(button).not.toHaveClass(/muted/);
-  await button.tap();
-  await expect(button).toHaveClass(/muted/);
+  const volumes = page.locator('#volumes');
+  const [music, effects] = [page.locator('#music input'), page.locator('#effects input')];
+  await expect(music).toHaveValue('50');
+  const { width, height } = await music.boundingBox();
+  await music.tap({ position: { x: width - 2, y: height / 2 } });
+  await expect(music).toHaveValue('100');
+  await page.locator('#music button').tap();
+  await expect(music).toHaveValue('0');
+  await page.locator('#music button').tap();
+  await expect(music).toHaveValue('100');
+  await page.locator('#effects button').tap();
+  await expect(page.locator('#effects')).toHaveClass(/muted/);
   await expect(curtain(page)).toBeVisible();
   await start(page);
-  await button.tap();
-  await expect(button).not.toHaveClass(/muted/);
-  await expect(page.locator('.held')).toHaveCount(0);
-  await button.tap();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectPaused(page);
+  await expect(volumes).toBeHidden();
+  await start(page);
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
   await expect(message(page)).toHaveText('Tap to go on');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await curtain(page).tap();
-  await page.waitForURL(/level=2.*&mute$/);
-  await expect(button).toHaveClass(/muted/);
+  await page.waitForURL(/level=2.*&music=100&effects=0$/);
+  await expect(volumes).toBeVisible();
+  await expect(music).toHaveValue('100');
+  await expect(effects).toHaveValue('0');
 });
 
 test('the address shows the level and the lives, and honors them', async ({ page }) => {
@@ -652,15 +690,14 @@ test('trying again starts at the boss once he has reached it', async ({ page }) 
 });
 
 test('playing again after a win starts at the beginning', async ({ page }) => {
-  await open(page, '?level=3');
+  await open(page, '?level=4&god');
   await start(page);
-  await page.evaluate(() => { window.pellMell.run.world.puppy.y = 1e4; });
-  await page.waitForFunction(() => window.pellMell.run.world.atBoss);
-  await page.evaluate(() => { window.pellMell.run.world.foes.forEach((foe) => { foe.health = 0; }); });
-  await expect(message(page)).toHaveText('Tap to play again');
+  await winHerLove(page);
+  await expect(message(page)).toHaveText('Tap to play again', { timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await start(page);
-  expect((await world(page)).atBoss).toBe(false);
+  await expect(page.locator('#love .won')).toHaveCount(0);
+  await expect(page.locator('#controls')).toHaveCSS('opacity', '1');
 });
 
 test('taps just after the end do nothing', async ({ page }) => {

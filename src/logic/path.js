@@ -2,7 +2,7 @@ import { OPEN_REACH } from './config.js';
 import { clamp } from './geometry.js';
 import { cos, sin } from './trig.js';
 
-// The boss waits past the goal, at the top of the hill.
+// The boss waits past the goal, at the top of the hill. Mother waits beyond the first fence.
 export function goalOf({ stretches }) {
   const { start, length } = stretches.at(-1);
   return start + length;
@@ -63,7 +63,7 @@ export function clampToHilltop(level, { x, y }) {
   const goal = goalOf(level);
   return {
     x: clamp(x, -OPEN_REACH, OPEN_REACH),
-    y: clamp(y, goal - OPEN_REACH, goal + OPEN_REACH),
+    y: clamp(y, Math.max(0, goal - OPEN_REACH), goal + OPEN_REACH),
   };
 }
 

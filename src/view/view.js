@@ -2,12 +2,14 @@ import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'th
 import { WIN_TIME } from '../logic/config.js';
 import { distanceBetween, turnBetween } from '../logic/geometry.js';
 import { patchUnder } from '../logic/hindrance.js';
+import { headOf } from '../logic/mother.js';
 import { createLobs } from './lobs.js';
 import { createFoes } from './foes.js';
 import { createGrass } from './grass.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
 import { createLeaving } from './leaving.js';
+import { createMother, isTucked } from './mother.js';
 import { createPrints } from './prints.js';
 import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
@@ -31,9 +33,10 @@ const TRAIL_AHEAD_DEPTH = 4;
 const NOTICE_TIME = 0.6;
 const NOTICE_HEIGHT = 1.9;
 
-const stanceOf = ({ won, lull }, entered) => {
+// Mother's ending plays out where he stands.
+const stanceOf = ({ won, lull, mother }, entered) => {
   if (entered < ENTRANCE_TIME) return enter(entered);
-  return won ? sit(WIN_TIME - lull) : PLAY;
+  return won && !mother ? sit(WIN_TIME - lull) : PLAY;
 };
 
 const lerpAngle = (a, b, t) => a + turnBetween(a, b) * t;
@@ -53,6 +56,7 @@ export const createView = (canvas, art, level) => {
   const shots = createShots(art);
   const puffs = createPuffs(art);
   const leaving = createLeaving(art);
+  const mother = level.phases && createMother(art, level);
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();
   const hint = { angle: 0 };
@@ -73,6 +77,7 @@ export const createView = (canvas, art, level) => {
     puffs.object,
     leaving.object,
   );
+  if (mother) scene.add(mother.object);
   camera.rotation.order = 'YXZ';
 
   const aimCamera = () => {
@@ -102,6 +107,8 @@ export const createView = (canvas, art, level) => {
     shots.place(world, drift, alpha, camera);
     puffs.place(world.puffs, camera);
     leaving.place(world.leaving, camera, pose.facing);
+    mother?.place(world, pose, alpha, camera);
+    puppy.object.visible = !isTucked(world);
     renderer.render(scene, camera);
   };
 
@@ -143,7 +150,16 @@ export const createView = (canvas, art, level) => {
     return Math.atan2(right, forward * squash);
   };
 
+  // Point to the heart, or to the shadow that hides it.
+  const loveHint = ({ act, heart, ...shadow }) => {
+    const { x, y } = act === 'dangle' ? heart : headOf(shadow);
+    if (isInView(x, 0, y)) return null;
+    hint.angle = angleTo(x, y);
+    return hint;
+  };
+
   const trailHint = () => {
+    if (world.mother) return world.won ? null : loveHint(world.mother);
     if (stance !== PLAY || world.atBoss || prints.near().some(isLegible)) return null;
     hint.angle = angleTo(trailAheadX(), pose.y + TRAIL_AHEAD);
     return hint;

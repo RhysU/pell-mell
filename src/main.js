@@ -7,6 +7,7 @@ import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
 import { createSound } from './sound/sound.js';
+import { createVolume } from './sound/volume.js';
 import { addressOf, loadArt } from './view/art.js';
 import { ENTRANCE_TIME } from './view/stance.js';
 import { createView } from './view/view.js';
@@ -18,6 +19,7 @@ const canvas = element('game');
 const curtain = element('curtain');
 const message = element('message');
 const sign = element('sign');
+const volumes = element('volumes');
 const dessert = element('dessert');
 const verdict = element('verdict');
 const choices = element('choices');
@@ -26,25 +28,36 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const { shots, mute, ...asked } = readAddress(location.search);
+const { shots, music, effects, ...asked } = readAddress(location.search);
 // Draw a fresh seed, so no two visits play alike.
 const options = { ...asked, seed: asked.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
 const level = LEVELS[options.level];
 let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
-// Crawl in under the fence, unless he starts at the boss or asks for less motion.
-const isStill = options.boss || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Crawl in under the fence, unless he starts at the boss, goes home to Mother, or asks for less motion.
+const isStill = options.boss || level.phases || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let entered = isStill ? ENTRANCE_TIME : 0;
 
 // Show the level and the lives in the address, so anyone can see how to change them.
-history.replaceState(history.state, '', writeAddress({ ...asked, shots, mute }));
+history.replaceState(history.state, '', writeAddress({ ...asked, shots, music, effects }));
 
 const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(level), level);
 const hud = createHud(level, options.lives);
 const input = createInput(element('controls'), () => begin());
-const sound = createSound(level, element('mute'), mute);
+const sound = createSound(level);
+const musicVolume = createVolume(element('music'), music, {
+  set: (share) => sound.setVolume('music', share),
+  preview: sound.play,
+});
+const effectsVolume = createVolume(element('effects'), effects, {
+  set: (share) => sound.setVolume('effects', share),
+  preview: () => {
+    sound.play();
+    sound.sound('thud');
+  },
+});
 
 const hasNextLevel = options.level + 1 in LEVELS;
 const winPrompt = hasNextLevel ? 'Tap to go on' : 'Tap to play again';
@@ -65,6 +78,7 @@ const showCurtain = (text) => {
   message.textContent = text;
   verdict.textContent = '';
   sign.hidden = true;
+  volumes.hidden = true;
   dessert.hidden = true;
   choices.hidden = true;
   message.hidden = false;
@@ -75,8 +89,8 @@ const showCurtain = (text) => {
 const finish = () => {
   const { won } = run.world;
   showCurtain(won ? winPrompt : 'Tap to try again');
-  dessert.hidden = !won;
-  if (won) verdict.textContent = level.triumph;
+  dessert.hidden = !won || !level.dessert;
+  if (won) verdict.textContent = level.triumph ?? '';
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';
@@ -114,6 +128,7 @@ const resize = () => {
 };
 
 const pause = () => {
+  sound.pause();
   if (curtain.hidden) showCurtain('Tap to resume');
 };
 
@@ -154,9 +169,10 @@ const startReplay = () => {
   play();
 };
 
-// Load the next level afresh, sign and all. Keep it muted if he did.
+// Load the next level afresh, sign and all. Keep the volumes.
 const goOn = () => {
-  location.replace(writeAddress({ ...asked, shots, mute: sound.muted, level: asked.level + 1, boss: false }));
+  const volumesNow = { music: musicVolume.level, effects: effectsVolume.level };
+  location.replace(writeAddress({ ...asked, shots, ...volumesNow, level: asked.level + 1, boss: false }));
 };
 
 // Try again at the boss once he has reached it.
@@ -185,6 +201,8 @@ const tap = ({ target }) => {
 
 // Ignore a click, since lifting a thumb held through a pause makes one here.
 curtain.addEventListener('pointerup', tap);
+// Set the volumes without starting.
+for (const name of ['pointerup', 'keydown']) volumes.addEventListener(name, (event) => event.stopPropagation());
 addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);
@@ -198,9 +216,10 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
-dessert.src = addressOf(level.dessert);
+if (level.dessert) dessert.src = addressOf(level.dessert);
 sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
+volumes.hidden = false;
 message.hidden = true;
 document.body.classList.add('waiting');
 window.pellMell = {

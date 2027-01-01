@@ -14,6 +14,7 @@ import { angleTo, clamp, distanceBetween, turnBetween } from '../src/logic/geome
 import { paceOf } from '../src/logic/hindrance.js';
 import { halfWidthAt, keepInside } from '../src/logic/path.js';
 import { isHarmful } from '../src/logic/lobs.js';
+import { headOf } from '../src/logic/mother.js';
 import { lettersOf } from '../src/logic/puppy.js';
 import { nearestOn } from '../src/logic/webs.js';
 import { IDLE } from './helpers.js';
@@ -24,8 +25,13 @@ const AIM_AT = 0.3;
 const TURNS = [-1, -0.5, 0, 0.5, 1];
 const FORWARDS = [0, WALK_SHARE, 1];
 const SIGHT = 8;
+const HEART_PULL = 8;
 const SHOOTING_RANGE = 15;
+// Fell foes this near before turning back to Mother's shadow.
+const THREAT_RANGE = 6;
 const WEB_RANGE = 5;
+// Spend Pokiness this close to the heart.
+const HEART_RANGE = 7;
 const CROWDED = { range: 3, shots: 3 };
 
 // Head for the goal and ignore foes.
@@ -69,16 +75,17 @@ function createPlanner(name, { aim, spends }) {
 function safestChoice(world, aim) {
   const { puppy } = world;
   if (puppy.blanketed) return { ...IDLE, turn: puppy.spun < 0 ? -1 : 1 };
-  const target = nearestTo(puppy, targetsOf(world));
+  const heart = aim > 0 && world.mother?.act === 'dangle' ? world.mother.heart : null;
+  const target = heart ?? nearestTo(puppy, targetsOf(world));
   const bearing = aim && target ? angleTo(puppy, target) : 0;
   const turns = [...TURNS, turnToward(puppy, bearing)];
   const choices = FORWARDS.flatMap((forward) => turns.map((turn) => ({ ...IDLE, turn, forward })));
   const dangers = dangersNear(world);
-  const costs = choices.map((choice) => costOf(world, choice, { dangers, bearing, aim }));
+  const costs = choices.map((choice) => costOf(world, choice, { dangers, bearing, aim, heart }));
   return choices[costs.indexOf(Math.min(...costs))];
 }
 
-function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing, aim }) {
+function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing, aim, heart }) {
   const spot = { x: puppy.x, y: puppy.y, facing: puppy.facing };
   let cost = 0;
   let before = 0;
@@ -93,6 +100,7 @@ function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing,
   }
   const facing = puppy.facing + turn * TURN_SPEED * AIM_AT;
   cost += Math.abs(turnBetween(facing, bearing)) * (aim || 1);
+  if (heart) cost += distanceBetween(spot, heart) * HEART_PULL;
   return atBoss ? cost : cost - (spot.y - puppy.y) + strayFrom(level, spot);
 }
 
@@ -126,23 +134,27 @@ function dangersNear(world) {
 }
 
 // Fell the spider whose strand bars the way before any other foe.
-function targetsOf({ puppy, foes }) {
+function targetsOf({ puppy, foes, mother }) {
   const isBarring = ({ web }) => {
     if (!web) return false;
     const spot = nearestOn(web, puppy);
     return spot.y > puppy.y && distanceBetween(spot, puppy) < WEB_RANGE;
   };
   const barring = foes.filter(isBarring);
-  return barring.length > 0 ? barring : foes.filter((foe) => isWorthAiming(foe, puppy));
+  if (barring.length > 0) return barring;
+  if (!mother) return foes.filter((foe) => isWorthAiming(foe, puppy));
+  const close = foes.filter((foe) => distanceBetween(foe, puppy) < THREAT_RANGE);
+  return close.length > 0 ? close : [headOf(mother)];
 }
 
 function isWorthAiming(foe, puppy) {
   return !foe.hidden && distanceBetween(foe, puppy) < SHOOTING_RANGE;
 }
 
-function isCrowded({ puppy, shots, slow }) {
+function isCrowded({ puppy, shots, slow, mother }) {
   if (slow || lettersOf(puppy) === 0) return false;
   if (puppy.cream > 0) return true;
+  if (mother?.act === 'dangle' && distanceBetween(mother.heart, puppy) < HEART_RANGE) return true;
   return shots.filter((shot) => distanceBetween(shot, puppy) < CROWDED.range).length >= CROWDED.shots;
 }
 

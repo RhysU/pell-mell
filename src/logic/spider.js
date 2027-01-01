@@ -35,20 +35,30 @@ export function createSpider(world, heading) {
   const veer = SCURRY_VEER.least + nextRandom(random) * (SCURRY_VEER.most - SCURRY_VEER.least);
   const spot = landingSpot(world, heading + side * veer, { time: SCURRY_TIME, near: SCURRY_NEAR, far: SCURRY_FAR });
   const entrance = entranceTo(world, spot);
-  const spider = {
+  const spider = { ...spiderAt(entrance, spot), phase: 'scurry' };
+  startLeap(spider, spot);
+  return spider;
+}
+
+// Land one in place, with its strand already strung.
+export function landSpider(world, spot) {
+  return { ...spiderAt(spot, world.puppy), web: spinWeb(world, spot) };
+}
+
+function spiderAt(spot, ahead) {
+  return {
     kind: 'spider',
-    ...placeAt(entrance),
-    facing: angleTo(entrance, spot),
+    ...placeAt(spot),
+    facing: angleTo(spot, ahead),
     health: SPIDER_HEALTH,
     age: 0,
     hurt: 0,
-    phase: 'scurry',
+    phase: 'lurk',
+    clock: 0,
     height: 0,
     lastHeight: 0,
     web: null,
   };
-  startLeap(spider, spot);
-  return spider;
 }
 
 // Run straight across the path, or along it between walls, to keep clear of fence and water.

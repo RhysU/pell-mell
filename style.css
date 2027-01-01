@@ -282,6 +282,41 @@ body {
   right: 16px;
 }
 
+#love {
+  position: absolute;
+  top: calc(40px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px;
+  border: 3px solid var(--umber);
+  border-radius: 18px;
+  background: rgb(241 239 230 / 80%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+#love svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #7d1f2d;
+  stroke-width: 2;
+  transition: transform 0.4s;
+}
+
+#love .won {
+  fill: #d8576a;
+  transform: scale(1.15);
+}
+
+/* End in silence, with only the meter left. */
+.silent #journey,
+.silent #controls {
+  opacity: 0;
+}
+
 #banner {
   position: absolute;
   inset: 40% 0 auto;
@@ -312,7 +347,6 @@ body {
   display: flex;
   gap: 2px;
   height: 38px;
-  margin-right: 52px;
   pointer-events: none;
 }
 
@@ -324,38 +358,6 @@ body {
 
 #lives .lost {
   opacity: 0.3;
-}
-
-/* Sit above the curtain, so it works before he starts. */
-#mute {
-  position: absolute;
-  z-index: 3;
-  top: -10px;
-  right: 8px;
-  width: 48px;
-  height: 46px;
-  padding: 8px 2px 8px 16px;
-  border: none;
-  background: none;
-}
-
-#mute svg {
-  width: 30px;
-  fill: none;
-  stroke: var(--cream);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 2px var(--umber));
-}
-
-#mute .horn {
-  fill: var(--cream);
-  stroke: none;
-}
-
-#mute:not(.muted) .cross,
-#mute.muted .waves {
-  display: none;
 }
 
 #damage {
@@ -561,6 +563,84 @@ body {
 
 #verdict {
   font-size: 20px;
+}
+
+/* Keep clear of the sign, the puppy, and the controls. */
+#volumes {
+  position: absolute;
+  top: calc(42px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px 0 4px;
+  border: 3px solid var(--umber);
+  border-radius: 26px 22px 27px 21px / 22px 27px 21px 26px;
+  background: var(--cream);
+  pointer-events: auto;
+}
+
+#volumes div {
+  display: flex;
+  align-items: center;
+}
+
+#curtain #volumes button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border: none;
+  background: none;
+}
+
+#volumes svg {
+  width: 28px;
+  fill: none;
+  stroke: var(--umber);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#volumes ellipse,
+#volumes .horn {
+  fill: var(--umber);
+  stroke: none;
+}
+
+#volumes .cross {
+  stroke: var(--berry);
+  stroke-width: 3.5;
+}
+
+#volumes div:not(.muted) .cross {
+  display: none;
+}
+
+#volumes input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: none;
+  appearance: none;
+}
+
+#volumes input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--napkin) var(--share), rgb(63 44 39 / 25%) var(--share));
+}
+
+#volumes input::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--umber);
+  appearance: none;
 }
 
 #choices {
