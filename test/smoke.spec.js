@@ -618,6 +618,20 @@ test('the title card names the level until he starts', async ({ page }) => {
   await expect(page.locator('#title')).toBeHidden();
 });
 
+test('the title screen links to the repository without starting', async ({ page }) => {
+  const address = 'https://github.com/RhysU/pell-mell';
+  await page.route(address, (route) => route.fulfill({ contentType: 'text/html', body: 'Repository' }));
+  await open(page);
+  const source = page.locator('#source');
+  await source.dispatchEvent('pointerdown');
+  await expect(curtain(page)).toBeVisible();
+  await source.tap();
+  await page.waitForURL(address);
+  await open(page);
+  await start(page);
+  await expect(source).toBeHidden();
+});
+
 test('the controls keep their place as the gesture bar goes', { tag: '@chromium' }, async ({ page }) => {
   const session = await page.context().newCDPSession(page);
   const setInset = (bottom) => session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });

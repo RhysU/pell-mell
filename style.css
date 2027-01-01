@@ -543,6 +543,16 @@ body {
   opacity: 0.5;
 }
 
+#source {
+  display: none;
+  float: right;
+  color: inherit;
+}
+
+.waiting #source {
+  display: block;
+}
+
 #curtain {
   position: absolute;
   z-index: 2;
