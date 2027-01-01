@@ -1,6 +1,8 @@
 # pell-mell
 Vibe-coded game based upon The Poky Little Puppy
 
+Play it on a phone at https://rhysu.github.io/pell-mell/.
+
 ## Test
 
 Run the tests:
