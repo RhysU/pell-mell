@@ -1,7 +1,9 @@
 import { Group, Mesh, Plane, PlaneGeometry, Vector3 } from 'three';
+import { TICK, TURN_SPEED } from '../logic/config.js';
+import { turnBetween } from '../logic/geometry.js';
 import { cutout } from './art.js';
 import { createGait } from './gait.js';
-import { createShadow, layFlat, oval } from './shapes.js';
+import { createShadow, layFlat, oval, swell } from './shapes.js';
 import { createTumble } from './tumble.js';
 
 const TILT = 0.9;
@@ -13,11 +15,13 @@ const MIRE = { width: 1.9, height: 1, lift: 0.4, behind: 0.75 };
 const BLINKS_PER_SECOND = 8;
 const FACES = { front: [1.1, 1.37], sit: [1.32, 1.39] };
 const FACE_LIFT = 0.56;
+const FACE_DEPTH = 0.3;
 const DEEP = 9;
 const WADDLE = { rate: 5, lean: 0.07 };
 
-const createFace = (texture, size) => {
-  const mesh = new Mesh(new PlaneGeometry(...size), cutout(texture));
+const createFace = (texture, [width, height]) => {
+  const half = [width / 2, height / 2];
+  const mesh = new Mesh(swell(width, height, { middle: half, half, deep: FACE_DEPTH }), cutout(texture));
   mesh.rotation.x = TILT - Math.PI / 2;
   mesh.renderOrder = 7;
   return mesh;
@@ -68,10 +72,11 @@ export const createPuppy = (art) => {
   };
 
   const place = ({ x, y, facing }, puppy, mired, stance) => {
-    const { grace, speed, health, blanketed, shoved, cream: creamed } = puppy;
+    const { grace, speed, health, blanketed, shoved, lastFacing, cream: creamed } = puppy;
     const stride = Math.hypot(x - group.position.x, y + group.position.z);
+    const steer = turnBetween(lastFacing, puppy.facing) / (TURN_SPEED * TICK);
     walked += stride;
-    gait.place(stride, speed > 0 || stance.isWalking);
+    gait.place(stride, speed > 0 || stance.isWalking, steer);
     gait.object.visible = !blanketed;
     draped.visible = blanketed;
     body.visible = (grace * BLINKS_PER_SECOND) % 1 < 0.5;

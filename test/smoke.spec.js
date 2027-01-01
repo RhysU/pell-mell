@@ -324,6 +324,18 @@ test('?shots=300 draws 300 shots', async ({ page }) => {
   expect(await page.evaluate(() => [...window.instanceCounts])).toContain(300);
 });
 
+test.describe('on a sharp screen', () => {
+  test.use({ deviceScaleFactor: 3 });
+
+  test('the scene draws at twice its size', async ({ page }) => {
+    await open(page);
+    await start(page);
+    const { width, height } = page.viewportSize();
+    const size = await page.locator('#game').evaluate((canvas) => [canvas.width, canvas.height]);
+    expect(size).toEqual([2 * width, 2 * height]);
+  });
+});
+
 test('the hint points at the trail once it leaves view', async ({ page }) => {
   await open(page);
   const hintAt = (x, facing) => page.evaluate(([x, facing]) => {
@@ -501,6 +513,28 @@ test('the title card names the level until he starts', async ({ page }) => {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expectPaused(page);
   await expect(page.locator('#title')).toBeHidden();
+});
+
+test('the controls keep their place as the gesture bar goes', async ({ page }) => {
+  const session = await page.context().newCDPSession(page);
+  const setInset = (bottom) => session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
+  const top = async () => (await page.locator('#pad').boundingBox()).y;
+  await setInset(24);
+  await open(page);
+  const waiting = await top();
+  await setInset(0);
+  await start(page);
+  expect(await top()).toBe(waiting);
+});
+
+test('the controls stay phone-sized and centered on a larger screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await open(page);
+  for (const id of ['#pad', '#volumes']) {
+    const { x, width } = await page.locator(id).boundingBox();
+    expect(width).toBe(430);
+    expect(x + width / 2).toBe(590);
+  }
 });
 
 test('the bar names the stretch and fills', async ({ page }) => {

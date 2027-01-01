@@ -1,8 +1,9 @@
 import {
-  BufferGeometry, CircleGeometry, CustomBlending, Float32BufferAttribute, Mesh, MeshBasicMaterial,
+  BufferGeometry, CircleGeometry, CustomBlending, Float32BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 
 export const SHADOW_HEIGHT = 0.02;
+const SWELL_STEPS = 12;
 
 // Blend among opaque shapes in render order, since three draws transparent ones last.
 export const blendInOrder = { blending: CustomBlending };
@@ -29,3 +30,17 @@ export const createShadow = (geometry, material = shadowMaterial) => {
 };
 
 export const lerp = (a, b, t) => a + (b - a) * t;
+
+// Swell a plane toward its viewer as half an ellipsoid. Measure its middle from the top left.
+export const swell = (width, height, { middle: [x, y], half: [across, along], deep }) => {
+  const geometry = new PlaneGeometry(width, height, SWELL_STEPS, SWELL_STEPS);
+  const { position } = geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const reach = Math.hypot(
+      (position.getX(i) + width / 2 - x) / across,
+      (height / 2 - position.getY(i) - y) / along,
+    );
+    position.setZ(i, deep * Math.sqrt(Math.max(0, 1 - reach ** 2)));
+  }
+  return geometry;
+};

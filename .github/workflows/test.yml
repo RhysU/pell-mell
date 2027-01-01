@@ -39,6 +39,14 @@ jobs:
       matrix:
         browser: [chromium, firefox]
         shard: [1, 2, 3]
+        include:
+          - browser: chromium
+            install: --only-shell
+            workers: 2
+          # Firefox windows steal focus from each other, and that pauses the game.
+          - browser: firefox
+            install: --with-deps
+            workers: 1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -46,8 +54,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: xvfb-run -a npm run smoke -- --project=${{ matrix.browser }} --workers=1 --shard=${{ matrix.shard }}/3
+      - run: npx playwright install ${{ matrix.install }} ${{ matrix.browser }}
+      - run: xvfb-run -a npm run smoke -- --project=${{ matrix.browser }} --workers=${{ matrix.workers }} --shard=${{ matrix.shard }}/3
 
   publish:
     if: github.event_name == 'push'
