@@ -16,7 +16,9 @@ Check the frame rate on the phone at https://rhysu.github.io/pell-mell/?shots=30
 
 Add `?god` to take hits without harm.
 Add `?boss` to start at the boss.
-Add `?level=1` to pick a level. Only level 1 exists so far.
+Change `level=1` in the address to pick a level. Only level 1 exists so far.
+Change `lives=3` to play with 1 to 9 lives. It counts down as he falls.
+A bad value falls back to its default.
 
 Press Copy run at the end of a run and save the text in `test/runs/` to keep it as a test.
 Run `npm run record` after a deliberate change to the rules.

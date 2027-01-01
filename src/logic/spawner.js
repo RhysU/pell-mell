@@ -8,7 +8,7 @@ import {
 } from './config.js';
 import { clamp } from './geometry.js';
 import { createGrasshopper } from './grasshopper.js';
-import { halfWidthAt, stretchAt } from './path.js';
+import { halfWidthAt, keepInside, stretchAt } from './path.js';
 import { nextRandom } from './random.js';
 import { createSnake } from './snake.js';
 
@@ -42,5 +42,6 @@ function hasteOf({ idle }) {
 
 function spotAlong({ level, random, puppy }, along) {
   const y = puppy.y + along;
-  return { x: (nextRandom(random) * 2 - 1) * halfWidthAt(level, y), y };
+  const x = puppy.x + (nextRandom(random) * 2 - 1) * halfWidthAt(level, y);
+  return keepInside(level, { x, y });
 }

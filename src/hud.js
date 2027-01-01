@@ -1,4 +1,4 @@
-import { LIVES, MAX_HEALTH, MAX_POKINESS, SIBLING_HEALTH } from './logic/config.js';
+import { CREAM_TIME, MAX_HEALTH, MAX_POKINESS, SIBLING_HEALTH } from './logic/config.js';
 import { goalOf, stretchAt } from './logic/path.js';
 import { lettersOf } from './logic/puppy.js';
 
@@ -41,7 +41,7 @@ const bannerOf = ({ lull, won, lives }) => {
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
-export const createHud = () => {
+export const createHud = (lives) => {
   const controls = element('controls');
   const health = element('health');
   const lost = element('lost');
@@ -54,13 +54,15 @@ export const createHud = () => {
   const banner = element('banner');
   const blanket = element('blanket');
   const spunRing = element('spun');
+  const cream = element('cream');
+  const creamRing = element('rushed');
   const kerchiefs = element('lives');
   const kerchief = kerchiefs.firstElementChild;
   const headEye = document.querySelector('.eye');
   const edgeEyes = Array.from({ length: EDGE_EYES }, () => headEye.cloneNode(true));
   headEye.id = 'notice';
   headEye.after(...edgeEyes);
-  while (kerchiefs.childElementCount < LIVES) kerchiefs.append(kerchief.cloneNode(true));
+  while (kerchiefs.childElementCount < lives) kerchiefs.append(kerchief.cloneNode(true));
 
   const showJourney = (world) => {
     const { name, share } = journeyOf(world);
@@ -78,6 +80,13 @@ export const createHud = () => {
     document.body.classList.toggle('blinded', blinded);
     blanket.classList.toggle('left', spun < 0);
     spunRing.style.strokeDashoffset = 1 - Math.abs(spun) / (2 * Math.PI);
+  };
+
+  // Empty the ring as the cream wears off.
+  const showCream = ({ lull, puppy }) => {
+    const rushed = puppy.cream > 0 && lull <= 0;
+    cream.toggleAttribute('hidden', !rushed);
+    creamRing.style.strokeDashoffset = 1 - puppy.cream / CREAM_TIME;
   };
 
   const placePaw = (trail, top, bottom) => {
@@ -110,6 +119,7 @@ export const createHud = () => {
     pokiness.parentElement.classList.toggle('full', puppy.pokiness >= MAX_POKINESS);
     showJourney(world);
     showBlanket(world);
+    showCream(world);
     banner.textContent = bannerOf(world);
     [...kerchiefs.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);

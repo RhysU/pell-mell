@@ -19,7 +19,7 @@ Have the lawyer read the game before Release.
    - Pass when Rhys calls the feel settled and a replay repeats exactly.
 3. **Level 1.** Drive the level from data. Add the opening sign, six stretches, the sibling boss, lives, the boss checkpoint, and restarts.
    Show progress in a bar at the top that names each stretch and becomes the boss's health bar.
-   Pick a level with `?level=`. Mother is level 4.
+   Pick a level with `level=` in the address. Mother is level 4.
    Start at a level's boss with `?boss`.
    Add the bots.
    - Pass when the level runs just under two minutes and the competent bot finishes it.

@@ -19,13 +19,20 @@
 <body>
   <canvas id="game"></canvas>
   <div id="tint"></div>
-  <div id="blanket" hidden>
+  <div id="blanket" class="hindrance" hidden>
     <svg viewBox="-60 -60 120 120">
       <circle class="track" r="50"/>
       <circle id="spun" r="50" pathLength="1" transform="rotate(-90)"/>
       <g id="whirl"><path d="M50 -14L62 6H38z"/><path d="M-50 14L-62 -6H-38z"/></g>
     </svg>
-    <p>Spin to throw it off!</p>
+    <p>Spin to throw off the blanket!</p>
+  </div>
+  <div id="cream" class="hindrance" hidden>
+    <svg viewBox="-60 -60 120 120">
+      <circle class="track" r="50"/>
+      <circle id="rushed" r="50" pathLength="1" transform="rotate(-90)"/>
+    </svg>
+    <p>Whipped cream! Too fast!</p>
   </div>
   <svg id="paw" viewBox="-12 -12 24 24" hidden>
     <ellipse cy="4" rx="6" ry="5"/>

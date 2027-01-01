@@ -16,6 +16,10 @@ export function angleTo(from, to) {
   return atan2(to.x - from.x, to.y - from.y);
 }
 
+export function isBehind({ x, y, facing }, spot) {
+  return cos(angleTo({ x, y }, spot) - facing) < 0;
+}
+
 // Return the shortest turn from one angle to another.
 export function turnBetween(from, to) {
   return atan2(sin(to - from), cos(to - from));

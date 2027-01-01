@@ -1,8 +1,8 @@
 const PATH = [
-  { look: 'fence', name: 'Under the fence', length: 6, halfWidth: 6 },
+  { look: 'fence', name: 'Under the fence', length: 6, halfWidth: 6, walled: true },
   { look: 'meadow', name: 'Through the meadow', length: 62, halfWidth: 6 },
   { look: 'road', name: 'Down the road', length: 58, halfWidth: 6 },
-  { look: 'bridge', name: 'Over the bridge', length: 58, halfWidth: 3 },
+  { look: 'bridge', name: 'Over the bridge', length: 58, halfWidth: 3, walled: true },
   { look: 'grass', name: 'Across the green grass', length: 58, halfWidth: 6 },
   { look: 'hill', name: 'Up the hill', length: 58, halfWidth: 6 },
 ];
@@ -12,6 +12,7 @@ const LEVEL_ONE = {
   dessert: 'shortcake',
   boss: 'sibling',
   taunt: 'What in the world are you doing?',
+  triumph: 'As happy as a lark',
   crowd: ['snakeAhead', 'snakeBehind', 'grasshopper'],
   stretches: layPath({
     fence: { spawnGap: 4, maxFoes: 2, foes: ['snakeAhead'] },

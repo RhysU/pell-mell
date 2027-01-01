@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   FIRST_SPAWN_TIME, KILL_CHARGE, MAX_HASTE, PATIENCE, SNAKE_ROUSE_RANGE, TICK,
 } from '../src/logic/config.js';
-import { halfWidthAt } from '../src/logic/path.js';
+import { isOutside } from '../src/logic/path.js';
 import { createSnake } from '../src/logic/snake.js';
 import { stepSpawner } from '../src/logic/spawner.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -20,7 +20,7 @@ function meetAt(look, count = 60, idle = 0) {
     stepSpawner(world, 0);
     return world.foes[0];
   });
-  for (const { x, y } of met) assert.ok(Math.abs(x) <= halfWidthAt(world.level, y));
+  assert.ok(!met.some((foe) => isOutside(world.level, foe)));
   return { met, y: world.puppy.y };
 }
 

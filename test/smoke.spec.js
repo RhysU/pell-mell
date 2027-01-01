@@ -395,6 +395,7 @@ test('?boss starts at the boss, and felling him wins the dessert', async ({ page
   await expect(page.locator('#journey')).toHaveClass('boss');
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
   await expect(message(page)).toHaveText('Tap to play again');
+  await expect(page.locator('#verdict')).toHaveText('As happy as a lark');
   await expect(page.locator('#dessert')).toBeVisible();
 });
 
@@ -409,6 +410,55 @@ test('a blanket covers the view until he spins free', async ({ page }) => {
   await fingers.slide(1, 100, 0);
   await expect(page.locator('#blanket')).toBeHidden();
   await fingers.lift();
+});
+
+test('cream shows until it wears off, and its words until Poky cancels it', async ({ page }) => {
+  const words = page.locator('#cream p');
+  const set = (state, mine = {}) => page.evaluate(([state, mine]) => {
+    const { world } = window.pellMell.run;
+    Object.assign(world, state);
+    Object.assign(world.puppy, mine);
+  }, [state, mine]);
+  await open(page, '?god');
+  await start(page);
+  await set({}, { cream: 1e6 });
+  await expect(words).toContainText('Whipped cream');
+  await set({ slow: true }, { pokiness: 100, drainTo: 0 });
+  await expect(words).toBeHidden();
+  await expect(page.locator('#cream')).toBeVisible();
+  await set({}, { cream: 0 });
+  await expect(page.locator('#cream')).toBeHidden();
+});
+
+test('the address shows the level and the lives, and honors them', async ({ page }) => {
+  const search = () => new URL(page.url()).search;
+  await open(page);
+  expect(search()).toBe('?level=1&lives=3');
+  await open(page, '?god&lives=5');
+  expect(search()).toBe('?level=1&lives=5&god');
+  expect((await world(page)).lives).toBe(5);
+  await expect(page.locator('#lives svg')).toHaveCount(5);
+  await open(page, '?level=9&lives=-2&seed=x&shots=lots&god=maybe');
+  expect(search()).toBe('?level=1&lives=3');
+});
+
+test('the address counts down the lives, and a new game refills them', async ({ page }) => {
+  const livesShown = () => new URL(page.url()).searchParams.get('lives');
+  const fall = () => page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { health: 0 }));
+  await open(page, '?lives=2');
+  await start(page);
+  await fall();
+  await expect.poll(livesShown).toBe('1');
+  await page.goBack();
+  await expect.poll(livesShown).toBe('1');
+  await start(page);
+  await page.waitForFunction(() => window.pellMell.run.world.lull === 0);
+  await fall();
+  await expectEnded(page);
+  expect(livesShown()).toBe('0');
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await start(page);
+  await expect.poll(livesShown).toBe('2');
 });
 
 test('the end offers choices, then a tap starts the next seed', async ({ page }) => {

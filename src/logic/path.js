@@ -1,4 +1,4 @@
-import { HILLTOP_REACH } from './config.js';
+import { OPEN_REACH } from './config.js';
 import { clamp } from './geometry.js';
 import { cos, sin } from './trig.js';
 
@@ -12,7 +12,8 @@ export function stretchAt({ stretches }, y) {
   return stretches.findLast(({ start }) => start <= y) ?? stretches[0];
 }
 
-// Taper into a narrow stretch, a step in for each step along. Keep the first width behind the start.
+// Measure the path as drawn. Keep the first width behind the start.
+// Taper into a narrow stretch, a step in for each step along.
 export function halfWidthAt({ stretches }, spotY) {
   const y = Math.max(0, spotY);
   let narrowest = Infinity;
@@ -22,23 +23,49 @@ export function halfWidthAt({ stretches }, spotY) {
   return narrowest;
 }
 
-export function clampToPath(level, { x, y }) {
-  const halfWidth = halfWidthAt(level, y);
-  return clamp(x, -halfWidth, halfWidth);
+// Only the fence and the bridge have walls. All else is open.
+function wallsAt({ stretches }, y) {
+  return stretches.find(({ walled, start, length }) => walled && (y > start || start === 0) && y < start + length);
+}
+
+export function isOutside(level, { x, y }) {
+  return Math.abs(x) > (wallsAt(level, y)?.halfWidth ?? Infinity);
+}
+
+export function isAtWall(level, { x, y }) {
+  return Math.abs(x) === wallsAt(level, y)?.halfWidth;
+}
+
+// Stop a mover at the nearest wall or bank. Slide him along a bank toward the bridge.
+export function keepInside(level, { x, y }) {
+  if (!isOutside(level, { x, y })) return { x, y };
+  const { start, length, halfWidth } = wallsAt(level, y);
+  const side = Math.sign(x);
+  const back = start === 0 ? Infinity : y - start;
+  const ahead = start + length - y;
+  const along = Math.min(back, ahead);
+  if (Math.abs(x) - halfWidth <= along) return { x: side * halfWidth, y };
+  return { x: x - side * along, y: back < ahead ? start : start + length };
+}
+
+export function clampToRoute(level, { x, y }) {
+  return keepInside(level, { x: clamp(x, -OPEN_REACH, OPEN_REACH), y: clamp(y, 0, goalOf(level)) });
 }
 
 export function clampToHilltop(level, { x, y }) {
   const goal = goalOf(level);
   return {
-    x: clamp(x, -HILLTOP_REACH, HILLTOP_REACH),
-    y: clamp(y, goal - HILLTOP_REACH, goal + HILLTOP_REACH),
+    x: clamp(x, -OPEN_REACH, OPEN_REACH),
+    y: clamp(y, goal - OPEN_REACH, goal + OPEN_REACH),
   };
 }
 
-// Find a spot at this distance on the path, sliding along a wall if need be.
+// Find a spot at this distance. Slide it along a wall, or turn it back from the water.
 export function spotAround(level, { x, y }, angle, distance) {
-  const spotX = clampToPath(level, { x: x + sin(angle) * distance, y });
+  const reach = wallsAt(level, y)?.halfWidth ?? Infinity;
+  const spotX = clamp(x + sin(angle) * distance, -reach, reach);
   const along = Math.sqrt(Math.max(0, distance * distance - (spotX - x) * (spotX - x)));
-  const spotY = y + (cos(angle) < 0 ? -along : along);
-  return { x: clampToPath(level, { x: spotX, y: spotY }), y: spotY };
+  const stride = cos(angle) < 0 ? -along : along;
+  const spot = { x: spotX, y: y + stride };
+  return isOutside(level, spot) ? { x: spotX, y: y - stride } : spot;
 }

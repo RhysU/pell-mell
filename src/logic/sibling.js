@@ -46,8 +46,8 @@ export const sibling = {
   bump: () => {},
 };
 
-export function createSibling({ level }) {
-  const spot = { x: 0, y: goalOf(level) + BOSS_DISTANCE };
+export function createSibling({ level, puppy }) {
+  const spot = { x: puppy.x, y: goalOf(level) + BOSS_DISTANCE };
   return {
     kind: 'sibling',
     ...placeAt(spot),
@@ -119,7 +119,7 @@ function startPounce(sibling, spot) {
 
 function pounce(world, sibling) {
   if (!followArc(sibling, POUNCE_TIME, POUNCE_HEIGHT)) return;
-  fireRing(world, sibling, CRUMB_COUNT, CRUMB_SPEED);
+  fireRing(world, sibling, CRUMB_COUNT, { speed: CRUMB_SPEED });
   startProwl(world, sibling);
 }
 
@@ -138,9 +138,9 @@ function throwBerry(world, sibling, thrown) {
 
 function sprayCream(world, sibling, thrown) {
   const sweep = (thrown / (CREAM_COUNT - 1) - 0.5) * CREAM_FAN;
-  fireShot(world, sibling, sibling.facing + sweep, CREAM_SPEED, { kind: 'cream' });
+  fireShot(world, sibling, sibling.facing + sweep, { speed: CREAM_SPEED, kind: 'cream' });
 }
 
 function throwBlanket(world, sibling) {
-  fireShot(world, sibling, angleTo(sibling, world.puppy), BLANKET_SPEED, { kind: 'blanket' });
+  fireShot(world, sibling, angleTo(sibling, world.puppy), { speed: BLANKET_SPEED, kind: 'blanket' });
 }

@@ -28,13 +28,13 @@ import {
   SNAKE_WEAVE_RATE,
   TICK,
 } from '../src/logic/config.js';
-import { angleTo, clamp, launch, turnBetween } from '../src/logic/geometry.js';
+import { angleTo, launch, turnBetween } from '../src/logic/geometry.js';
 import { createGrasshopper } from '../src/logic/grasshopper.js';
 import { fireShot } from '../src/logic/shots.js';
 import { createSnake } from '../src/logic/snake.js';
 import { hypot } from '../src/logic/trig.js';
 import { stepWorld } from '../src/logic/world.js';
-import { assertClose, HALF_WIDTH, hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
+import { assertClose, BRIDGE, hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld } from './helpers.js';
 
 function worldWithSnake(spot) {
   const world = quietWorld();
@@ -100,11 +100,22 @@ test('a snake fires along its weaving body at a steady rate', () => {
   assert.ok(new Set(fired.values()).size > 1);
 });
 
+function assertOutruns({ shots, puppy }) {
+  for (const { vx, vy, life, y } of shots) assert.ok((hypot(vx, vy) - RUN_SPEED) * life > puppy.y - y);
+}
+
 test('he cannot outrun shots from a snake behind', () => {
   const { world } = worldWithSnake({ x: 0, y: 50 - SNAKE_BEHIND_DISTANCE });
   while (world.shots.length === 0) stepWorld(world, IDLE);
-  const [{ vx, vy, life, y }] = world.shots;
-  assert.ok((hypot(vx, vy) - RUN_SPEED) * life > world.puppy.y - y);
+  assertOutruns(world);
+});
+
+test('he cannot outrun a ring from a grasshopper behind', () => {
+  const { world, grasshopper } = worldWithGrasshopper();
+  Object.assign(grasshopper, { landX: 0, landY: 50 - LAND_FAR });
+  while (world.shots.length === 0) stepWorld(world, IDLE);
+  assert.equal(world.shots.length, BURST_COUNT);
+  assertOutruns(world);
 });
 
 test('a snake weaves both ways about its course', () => {
@@ -212,12 +223,11 @@ test('a grasshopper rests, then leaps again', () => {
   assert.ok(world.shots.length <= BURST_COUNT);
 });
 
-test('grasshoppers land near the puppy, in the corridor, some behind', () => {
+test('grasshoppers land near the puppy, some behind', () => {
   const spots = Array.from({ length: 300 }, (_, seed) => worldWithGrasshopper(seed).grasshopper);
   for (const { landX, landY } of spots) {
     const distance = Math.hypot(landX, landY - 50);
     assert.ok(distance > LAND_NEAR - 1e-9 && distance < LAND_FAR + 1e-9);
-    assert.ok(Math.abs(landX) <= HALF_WIDTH);
   }
   const behind = spots.filter(({ landY }) => landY < 50).length / spots.length;
   assert.ok(Math.abs(behind - LAND_BEHIND_CHANCE) < 0.15);
@@ -247,16 +257,18 @@ test('barks pass under a grasshopper until it nears the ground', () => {
 });
 
 test('a snake turns back only at the wall and only when headed out', () => {
+  const { start, length, halfWidth } = BRIDGE;
+  const y = start + length / 2;
   const courseAfter = (x, course) => {
-    const { world, snake } = worldWithSnake({ x, y: 51 });
-    movePuppy(world, { x, y: 50 });
+    const { world, snake } = worldWithSnake({ x, y: y + 1 });
+    movePuppy(world, { x, y });
     snake.course = course;
     stepWorld(world, IDLE);
     return snake.course;
   };
-  assert.equal(courseAfter(HALF_WIDTH, 1), -1);
-  assert.equal(courseAfter(-HALF_WIDTH, -1), 1);
-  assert.equal(courseAfter(HALF_WIDTH, -1), -1);
+  assert.equal(courseAfter(halfWidth, 1), -1);
+  assert.equal(courseAfter(-halfWidth, -1), 1);
+  assert.equal(courseAfter(halfWidth, -1), -1);
   assert.equal(courseAfter(0, 1), 1);
 });
 
@@ -265,7 +277,7 @@ test('a grasshopper leads a running puppy', () => {
     const world = quietWorld();
     Object.assign(world.puppy, { facing, speed: RUN_SPEED });
     const stride = RUN_SPEED * LEAP_TIME;
-    const ahead = { x: clamp(Math.sin(facing) * stride, -HALF_WIDTH, HALF_WIDTH), y: Math.cos(facing) * stride };
+    const ahead = { x: Math.sin(facing) * stride, y: Math.cos(facing) * stride };
     const { landX, landY } = createGrasshopper(world);
     const distance = Math.hypot(landX - ahead.x, landY - ahead.y);
     assert.ok(distance > LAND_NEAR - 1e-9 && distance < LAND_FAR + 1e-9);
@@ -274,7 +286,7 @@ test('a grasshopper leads a running puppy', () => {
 
 test('a shot dies of age, more slowly under Poky', () => {
   const world = quietWorld();
-  fireShot(world, { x: 0, y: 30 }, 0, 0);
+  fireShot(world, { x: 0, y: 30 }, 0, { speed: 0 });
   hold(world, IDLE, FOE_SHOT_LIFE - 0.1);
   assert.equal(world.shots.length, 1);
   world.puppy.pokiness = MAX_POKINESS;

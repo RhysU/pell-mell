@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { angleTo, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
-import { goalOf, halfWidthAt, spotAround, stretchAt } from '../src/logic/path.js';
-import { assertClose, HALF_WIDTH } from './helpers.js';
+import { goalOf, halfWidthAt, isOutside, keepInside, spotAround, stretchAt } from '../src/logic/path.js';
+import { assertClose, BRIDGE, FORWARD, HALF_WIDTH, hold, movePuppy, quietWorld } from './helpers.js';
 
 const [LEVEL] = Object.values(LEVELS);
 const ANGLES = Array.from({ length: 24 }, (_, index) => (index * Math.PI) / 12 - 3);
-const NARROW = LEVEL.stretches.find(({ halfWidth }) => halfWidth < HALF_WIDTH);
+const MIDDLE = BRIDGE.start + BRIDGE.length / 2;
+const BANKS = [BRIDGE.start, BRIDGE.start + BRIDGE.length];
 
 test('stretches follow one another to the goal', () => {
   const looks = LEVEL.stretches.map(({ start, length }) => stretchAt(LEVEL, start + length / 2).look);
@@ -18,7 +19,7 @@ test('stretches follow one another to the goal', () => {
 });
 
 test('the path tapers into a narrow stretch and back out', () => {
-  const { start, length, halfWidth } = NARROW;
+  const { start, length, halfWidth } = BRIDGE;
   assert.equal(halfWidthAt(LEVEL, start), halfWidth);
   assert.equal(halfWidthAt(LEVEL, start + length), halfWidth);
   assert.equal(halfWidthAt(LEVEL, start - 1), halfWidth + 1);
@@ -38,17 +39,37 @@ test('a spot in the open lies at its angle and distance', () => {
 
 test('a spot past a wall slides along it, keeping its distance and side', () => {
   for (const angle of ANGLES) {
-    const center = { x: 4, y: 50 };
+    const center = { x: 2, y: MIDDLE };
     const spot = spotAround(LEVEL, center, angle, 14);
     assertClose(distanceBetween(center, spot), 14);
-    assert.ok(Math.abs(spot.x) <= HALF_WIDTH);
-    assert.equal(spot.y > 50, Math.cos(angle) > 0);
+    assert.ok(Math.abs(spot.x) <= BRIDGE.halfWidth);
+    assert.equal(spot.y > MIDDLE, Math.cos(angle) > 0);
   }
 });
 
-test('a spot stays on the path where it narrows', () => {
-  for (const angle of ANGLES) {
-    const spot = spotAround(LEVEL, { x: 5, y: NARROW.start - 8 }, angle, 14);
-    assert.ok(Math.abs(spot.x) <= halfWidthAt(LEVEL, spot.y));
+test('a spot near the bank keeps its distance and stays dry', () => {
+  for (const y of BANKS) {
+    for (const angle of ANGLES) {
+      const center = { x: 20, y };
+      const spot = spotAround(LEVEL, center, angle, 14);
+      assertClose(distanceBetween(center, spot), 14);
+      assert.ok(!isOutside(LEVEL, spot));
+    }
   }
+});
+
+test('only the fence and the bridge have walls', () => {
+  const walled = LEVEL.stretches.filter(({ start, length }) => isOutside(LEVEL, { x: 50, y: start + length / 2 }));
+  assert.deepEqual(walled.map(({ look }) => look), ['fence', 'bridge']);
+});
+
+test('a bank stops him and slides him to the bridge', () => {
+  const [near, far] = BANKS;
+  assert.deepEqual(keepInside(LEVEL, { x: 20, y: near + 1 }), { x: 19, y: near });
+  assert.deepEqual(keepInside(LEVEL, { x: -20, y: far - 1 }), { x: -19, y: far });
+  assert.deepEqual(keepInside(LEVEL, { x: 4, y: MIDDLE }), { x: BRIDGE.halfWidth, y: MIDDLE });
+  const world = quietWorld();
+  movePuppy(world, { x: 20, y: near - 1 });
+  hold(world, FORWARD, 10);
+  assert.ok(world.puppy.y > near);
 });

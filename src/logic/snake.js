@@ -1,6 +1,5 @@
 import {
-  SNAKE_CHASE_LIFE,
-  SNAKE_CHASE_SPEED,
+  CHASE_SHOT,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
   SNAKE_RADIUS,
@@ -16,12 +15,14 @@ import {
   angleTo,
   approach,
   distanceBetween,
+  isBehind,
   placeAt,
+  spotToward,
   turnBetween,
 } from './geometry.js';
-import { clampToPath, halfWidthAt } from './path.js';
+import { isAtWall, keepInside } from './path.js';
 import { fireShot } from './shots.js';
-import { cos, sin } from './trig.js';
+import { sin } from './trig.js';
 
 export const snake = {
   radius: SNAKE_RADIUS,
@@ -60,9 +61,8 @@ function step(world, snake, elapsed) {
 
 // Fire faster from behind, so he cannot outrun the shots.
 function fire(world, snake) {
-  const behind = snake.y < world.puppy.y;
-  if (behind) fireShot(world, snake, snake.facing, SNAKE_CHASE_SPEED, { life: SNAKE_CHASE_LIFE });
-  else fireShot(world, snake, snake.facing, SNAKE_SHOT_SPEED);
+  const flight = isBehind(world.puppy, snake) ? CHASE_SHOT : { speed: SNAKE_SHOT_SPEED };
+  fireShot(world, snake, snake.facing, flight);
 }
 
 // Lie in the grass until he comes near, then strike as new.
@@ -84,12 +84,6 @@ function steer(snake, puppy, elapsed) {
 
 function slither({ level }, snake, elapsed) {
   snake.facing = snake.course + sin(snake.age * SNAKE_WEAVE_RATE) * SNAKE_WEAVE_ANGLE;
-  snake.x = snake.x + sin(snake.facing) * SNAKE_SPEED * elapsed;
-  snake.y += cos(snake.facing) * SNAKE_SPEED * elapsed;
-  snake.x = clampToPath(level, snake);
-  if (isAtWall(level, snake)) snake.course = -snake.course;
-}
-
-function isAtWall(level, { x, y, course }) {
-  return Math.abs(x) === halfWidthAt(level, y) && x * sin(course) > 0;
+  Object.assign(snake, keepInside(level, spotToward(snake, snake.facing, SNAKE_SPEED * elapsed)));
+  if (isAtWall(level, snake) && snake.x * sin(snake.course) > 0) snake.course = -snake.course;
 }

@@ -1,3 +1,4 @@
+import { readAddress, writeAddress } from './address.js';
 import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
@@ -22,20 +23,21 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const query = new URLSearchParams(location.search);
-const level = Number(query.get('level') ?? 1);
-if (!LEVELS[level]) message.textContent = `There is no level ${level} yet`;
-let run = createRun({
-  level,
-  boss: query.has('boss'),
-  seed: Number(query.get('seed') ?? 1),
-  god: query.has('god'),
-});
+const { shots, ...options } = readAddress(location.search);
+let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
-const drift = createDrift(Number(query.get('shots') ?? 0), run.world.puppy);
-const view = createView(canvas, await loadArt(), LEVELS[level]);
-const hud = createHud();
+
+// Show the level and the lives left in the address, so anyone can see how to change them.
+const showAddress = () => {
+  const address = writeAddress({ ...options, shots, lives: run.world.lives });
+  if (address !== location.search) history.replaceState(history.state, '', address);
+};
+showAddress();
+
+const drift = createDrift(shots, run.world.puppy);
+const view = createView(canvas, await loadArt(), LEVELS[options.level]);
+const hud = createHud(options.lives);
 const input = createInput(element('controls'));
 
 const isReplay = () => run !== recording;
@@ -62,7 +64,7 @@ const finish = () => {
   const { won } = run.world;
   showCurtain(won ? 'Tap to play again' : 'Tap to try again');
   dessert.hidden = !won;
-  if (won) verdict.textContent = 'You won the strawberry shortcake.';
+  if (won) verdict.textContent = LEVELS[options.level].triumph;
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';
@@ -78,6 +80,7 @@ const step = () => {
   if (isDone()) finish();
 };
 const draw = (alpha) => {
+  showAddress();
   view.draw(run.world, alpha, drift.shots);
   hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
@@ -136,6 +139,7 @@ addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);
 addEventListener('popstate', pause);
+addEventListener('popstate', showAddress);
 addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
