@@ -32,7 +32,8 @@ export const createPrints = (level) => {
 
   const lay = (print, i) => {
     spot.position.set(print.x, 0, -print.y);
-    spot.rotation.y = -print.facing;
+    // The four have gone in to Mother ahead of him.
+    spot.rotation.y = (level.phases ? Math.PI : 0) - print.facing;
     spot.updateMatrix();
     mesh.setMatrixAt(i, spot.matrix);
   };

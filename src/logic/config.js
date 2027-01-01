@@ -230,3 +230,34 @@ export const POISE_TIME = 2;
 export const SNAP_COUNT = 5;
 export const SNAP_FAN = 0.4;
 export const SNAP_SPEED = 4.5;
+
+// Mother stands beyond the fence, and only her shadow crosses it.
+export const FENCE_LINE = -3.6;
+export const SHADOW_RADIUS = 2.4;
+export const SHADOW_GROWTH = 5;
+export const LOOM_SPEED = 4;
+export const LOOM_RATE = 0.8;
+export const LOOM_SWING = 4;
+export const FIRST_FLING_TIME = 1;
+export const FLING_NEAR = 5;
+export const FLING_FAR = 9;
+export const DROP_HEIGHT = 12;
+export const DROP_SCATTER = { blanket: 0, empty: 5 };
+export const EMPTY_COUNT = 7;
+
+export const HEART_RADIUS = 0.6;
+export const STRING_HEIGHT = 12;
+export const DANGLE_HEIGHT = 0.9;
+export const LOWER_TIME = 0.7;
+export const DANGLE_TIME = 9;
+export const YANK_TIME = 0.6;
+export const TEASE_RANGE = 3;
+export const BEAT_GAP = 1.3;
+export const BEAT_SPEED = 3;
+
+// End in silence. Count from the last heart.
+export const RETREAT_TIME = 1;
+export const RETREAT_SPEED = 3;
+export const FAREWELL_TIME = 5;
+export const TUCK_TIME = 6.5;
+export const ENDING_TIME = 9.5;

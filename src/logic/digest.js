@@ -8,11 +8,12 @@ export function digest(world) {
 }
 
 // Name each field, so that adding one spoils no recording.
-function essence({ random, lives, puppy, foes, shots, lobs, patches }) {
+function essence({ random, lives, puppy, foes, shots, lobs, patches, mother }) {
   const { x, y, facing, health, pokiness, cream, spun } = puppy;
   return [
     random.state, lives, x, y, facing, health, pokiness, cream, spun,
     foes.map(({ health }) => health), ...[foes, shots, lobs, patches].map((all) => all.map(placeOf)),
+    ...(mother ? [[mother.hearts, mother.health, mother.x, mother.reach]] : []),
   ];
 }
 

@@ -1,5 +1,6 @@
-import { CREAM_TIME, MAX_HEALTH, MAX_POKINESS, PATCHES, SHOVE_TIME } from './logic/config.js';
+import { CREAM_TIME, DANGLE_TIME, MAX_HEALTH, MAX_POKINESS, PATCHES, SHOVE_TIME } from './logic/config.js';
 import { patchUnder } from './logic/hindrance.js';
+import { phaseOf } from './logic/mother.js';
 import { goalOf, stretchAt } from './logic/path.js';
 import { lettersOf } from './logic/puppy.js';
 
@@ -31,10 +32,23 @@ const fillTo = ({ style }, share) => {
   style.transform = `scaleX(${share})`;
 };
 
+// Show what is left of her shadow, then of the time to catch the heart.
+const ordealOf = ({ act, health, fullHealth, clock }) => {
+  if (act === 'guard') return { name: 'Bark at her shadow!', share: health / fullHealth };
+  if (act === 'dangle') return { name: 'Catch her love!', share: 1 - clock / DANGLE_TIME };
+  return { name: 'She snatched it away!', share: 0 };
+};
+
 // Fill the bar with his progress until the boss, then split it by sibling.
-const sharesOf = ({ level, progress, atBoss, foes }) => {
+const sharesOf = ({ level, progress, atBoss, foes, mother }) => {
+  if (mother) return [ordealOf(mother).share];
   if (!atBoss) return [progress / goalOf(level)];
   return level.siblings.map((name) => (foes.find((foe) => foe.name === name)?.health ?? 0) / level.bossHealth);
+};
+
+const nameOf = ({ level, progress, atBoss, mother }) => {
+  if (mother) return ordealOf(mother).name;
+  return atBoss ? level.taunt : stretchAt(level, progress).name;
 };
 
 const createTrack = (name) => {
@@ -62,7 +76,7 @@ const bannerOf = ({ lull, won, lives }) => {
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
-export const createHud = ({ sense, dessert, siblings }, lives) => {
+export const createHud = ({ sense, dessert, phases, siblings = ['mother'] }, lives) => {
   const controls = element('controls');
   const health = element('health');
   const lost = element('lost');
@@ -76,7 +90,13 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
   const heads = element('lives');
   const head = heads.firstElementChild;
   const headAlert = document.querySelector('.alert');
-  for (const other of headAlert.querySelectorAll(`.sense:not(.${sense})`)) other.remove();
+  const love = element('love');
+  const hearts = [...love.querySelectorAll('svg')];
+  const senses = phases?.map((phase) => phase.sense) ?? [sense];
+  for (const icon of headAlert.querySelectorAll('.sense')) {
+    if (!senses.some((name) => icon.classList.contains(name))) icon.remove();
+  }
+  love.hidden = !phases;
   element('mire').querySelector('p').textContent = MIRES[dessert];
   const edgeAlerts = Array.from({ length: EDGE_ALERTS }, () => headAlert.cloneNode(true));
   headAlert.id = 'notice';
@@ -85,7 +105,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
   while (heads.childElementCount < lives) heads.append(head.cloneNode(true));
 
   const showJourney = (world) => {
-    const name = world.atBoss ? world.level.taunt : stretchAt(world.level, world.progress).name;
+    const name = nameOf(world);
     const shares = sharesOf(world);
     tracks.forEach((track, index) => {
       track.toggleAttribute('hidden', index >= shares.length);
@@ -108,6 +128,16 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
     document.body.classList.toggle('blinded', !element('blanket').hidden);
   };
 
+  // Each phase with Mother recalls a level, and its sense.
+  const showLove = (world) => {
+    const { sense: current } = phaseOf(world);
+    hearts.forEach((heart, index) => heart.classList.toggle('won', index < world.mother.hearts));
+    for (const icon of document.querySelectorAll('.sense')) {
+      icon.toggleAttribute('hidden', !icon.classList.contains(current));
+    }
+    document.body.classList.toggle('silent', world.won);
+  };
+
   const placePaw = (trail, top, bottom) => {
     paw.toggleAttribute('hidden', !trail);
     if (trail) moveTo(paw, edgePoint(trail.angle, top, bottom), trail.angle);
@@ -128,7 +158,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
   };
 
   const draw = (world, { trail, threats, notice }) => {
-    const top = journey.getBoundingClientRect().bottom;
+    const top = (world.mother ? love : journey).getBoundingClientRect().bottom;
     const bottom = controls.getBoundingClientRect().top;
     const { puppy } = world;
     fillTo(health, puppy.health / MAX_HEALTH);
@@ -138,6 +168,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
     pokiness.parentElement.classList.toggle('full', puppy.pokiness >= MAX_POKINESS);
     showJourney(world);
     showCues(world);
+    if (world.mother) showLove(world);
     banner.textContent = bannerOf(world);
     [...heads.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);

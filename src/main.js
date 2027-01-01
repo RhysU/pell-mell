@@ -65,8 +65,8 @@ const showCurtain = (text) => {
 const finish = () => {
   const { won } = run.world;
   showCurtain(won ? winPrompt : 'Tap to try again');
-  dessert.hidden = !won;
-  if (won) verdict.textContent = level.triumph;
+  dessert.hidden = !won || !level.dessert;
+  if (won) verdict.textContent = level.triumph ?? '';
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';
@@ -158,7 +158,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
-dessert.src = addressOf(level.dessert);
+if (level.dessert) dessert.src = addressOf(level.dessert);
 sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
 message.textContent = 'Tap to start';

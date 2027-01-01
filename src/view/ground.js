@@ -1,7 +1,7 @@
 import {
   BoxGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
 } from 'three';
-import { OPEN_REACH } from '../logic/config.js';
+import { FENCE_LINE, OPEN_REACH } from '../logic/config.js';
 import { goalOf, halfWidthAt } from '../logic/path.js';
 import { createRandom, nextRandom } from '../logic/random.js';
 import { cutout, tile } from './art.js';
@@ -28,10 +28,11 @@ const LOOKS = {
   bridge: { path: 'planks', water: 'water' },
   grass: { path: 'lush', sides: 'lush', clumps: 60 },
   hill: { path: 'gold', sides: 'gold' },
+  yard: {},
 };
 const ORDER = { turf: 0, sides: 1, path: 2, plants: 3, water: 3.2, planks: 3.4, edges: 4, props: 6 };
 const CLUMP_SIZE = 1.7;
-const FENCE = { y: -3.6, width: 72, height: 1.7, aspect: 4 };
+const FENCE = { y: FENCE_LINE, width: 72, longer: 240, height: 1.7, aspect: 4 };
 const HOLE = { y: -2.9, width: 2.6, height: 1.3 };
 const DESSERT = { beyond: 20, size: 5 };
 
@@ -123,7 +124,7 @@ const createStretch = (art, level, random, stretch) => {
   const pathEnd = last ? end : end + FADE;
   return [
     sides && lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE),
-    water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE),
+    path && (water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE)),
     water && lay(water, far, ORDER.water, end, 0),
     flowers && createFlowers(random, art.daisy, flowers, stretch),
     flowers && createFlowers(random, art.marigold, flowers, stretch),
@@ -159,9 +160,9 @@ const createPosts = (map, level) => {
   return mesh;
 };
 
-const createFence = (texture) => {
-  const map = tile(texture, FENCE.width / (FENCE.height * FENCE.aspect), 1);
-  const mesh = new Mesh(new PlaneGeometry(FENCE.width, FENCE.height), cutout(map, { side: DoubleSide }));
+const createFence = (texture, width) => {
+  const map = tile(texture, width / (FENCE.height * FENCE.aspect), 1);
+  const mesh = new Mesh(new PlaneGeometry(width, FENCE.height), cutout(map, { side: DoubleSide }));
   mesh.position.set(0, FENCE.height / 2, -FENCE.y);
   mesh.renderOrder = ORDER.props;
   return mesh;
@@ -191,9 +192,9 @@ export const createGround = (art, level) => {
     ...level.stretches.flatMap((stretch) => createStretch(art, level, random, stretch)),
     ...createEdges(art.verge, level),
     createPosts(art.board, level),
-    createFence(art.fence),
+    createFence(art.fence, level.phases ? FENCE.longer : FENCE.width),
     createHole(art.hole),
-    createDessert(art[level.dessert], level),
+    ...(level.dessert ? [createDessert(art[level.dessert], level)] : []),
   );
   // Jump by whole periods, so the endless ground looks still.
   const follow = (y) => {

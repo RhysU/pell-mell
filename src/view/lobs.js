@@ -1,5 +1,6 @@
 import { Group, Mesh, PlaneGeometry } from 'three';
 import { PATCHES, SPLAT_RADIUS } from '../logic/config.js';
+import { fallShare } from '../logic/lobs.js';
 import { cutout } from './art.js';
 import { createLanding } from './landing.js';
 import { createPool } from './pool.js';
@@ -8,7 +9,20 @@ import { createShadow, layFlat, lerp, oval } from './shapes.js';
 const SIZE = 1.1;
 const LIFT = 0.5;
 const DRYING_TIME = 1;
-const KINDS = ['strawberry', 'dollop', 'bowl'];
+const SQUARE = [1, 1];
+const LOOKS = {
+  strawberry: { image: 'strawberry', size: SQUARE },
+  dollop: { image: 'dollop', size: SQUARE },
+  bowl: { image: 'bowl', size: SQUARE },
+  empty: { image: 'empty', size: [1.3, 1.1] },
+  blanket: { image: 'quilt', size: [1.6, 1.6] },
+  snake: { image: 'snake-coil', size: [1.5, 1.3] },
+  grasshopper: { image: 'hopper-leap', size: [1.5, 1.5] },
+  toad: { image: 'toad-hop', size: [1.5, 1.25] },
+  spider: { image: 'spider', size: [2, 2] },
+  caterpillar: { image: 'caterpillar-hump', size: [2, 1] },
+  lizard: { image: 'lizard', size: [0.9, 1.75] },
+};
 const PATCH_IMAGES = { slick: 'splat', mire: 'puddle' };
 
 const skinsOf = (names, toMaterial) => Object.fromEntries(names.map((name) => [name, toMaterial(name)]));
@@ -16,7 +30,7 @@ const skinsOf = (names, toMaterial) => Object.fromEntries(names.map((name) => [n
 export const createLobs = (art) => {
   const geometry = new PlaneGeometry(SIZE, SIZE);
   const shadowGeometry = layFlat(oval(0, 0, 0.8, 0.8));
-  const skins = skinsOf(KINDS, (kind) => cutout(art[kind]));
+  const skins = skinsOf(Object.keys(LOOKS), (kind) => cutout(art[LOOKS[kind].image]));
   const lobs = createPool(() => {
     const body = new Mesh(geometry);
     const shadow = createShadow(shadowGeometry);
@@ -39,8 +53,9 @@ export const createLobs = (art) => {
     body.material = skins[thrown.kind];
     body.position.set(x, LIFT + lerp(thrown.lastHeight, thrown.height, alpha), -y);
     body.quaternion.copy(camera.quaternion);
+    body.scale.set(...LOOKS[thrown.kind].size, 1);
     shadow.position.set(x, shadow.position.y, -y);
-    landing.place(thrown, x, y);
+    landing.place(thrown, x, y, fallShare(thrown));
   };
 
   const posePatch = ({ object }, { kind, x, y, age }) => {

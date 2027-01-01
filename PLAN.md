@@ -36,6 +36,13 @@ Have the lawyer read the game before Release.
 
 Draw the art for each milestone as it is built. Keep the sprites in `art/`.
 
+## To Do
+
+- Tell the player why the game runs backwards.
+  The story ends at its harshest. Each level wins back a dessert as Mother's signs soften.
+  Mother waits before it all began, as the cause.
+- Add a title screen, perhaps with a bot at play behind it.
+
 ## Reproducible Logic
 
 Build these from Walk, since automated play testing depends on them:
