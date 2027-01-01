@@ -146,9 +146,9 @@ Change the pattern at each stretch of the path:
 | Green grass | Snakes hidden in tall clumps, with grasshoppers behind |
 | Hill | Both together, with the thickest fire |
 
-The boss is one sibling, armed with strawberry shortcake:
+The boss is one sibling, a fifth larger than the puppy and armed with strawberry shortcake:
 
-- Lob strawberries that burst into seeds and leave slick patches.
+- Lob strawberries that burst into seeds and leave wide slicks.
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream, Poky in reverse. It briefly speeds up everything except the puppy.
   Poky cancels it exactly while both last. Each runs its own time.
