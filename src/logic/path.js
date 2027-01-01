@@ -1,4 +1,4 @@
-import { OPEN_REACH } from './config.js';
+import { DESSERT_BEYOND, OPEN_REACH } from './config.js';
 import { clamp } from './geometry.js';
 import { cos, sin } from './trig.js';
 
@@ -6,6 +6,11 @@ import { cos, sin } from './trig.js';
 export function goalOf({ stretches }) {
   const { start, length } = stretches.at(-1);
   return start + length;
+}
+
+// The dessert stands past the goal, where the boss fights.
+export function dessertSpot(level) {
+  return { x: 0, y: goalOf(level) + DESSERT_BEYOND };
 }
 
 export function stretchAt({ stretches }, y) {

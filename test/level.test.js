@@ -14,10 +14,12 @@ import {
   PATCHES,
   PROWL_TIME,
   RUN_SPEED,
+  SANCTUARY_RADIUS,
   SEED_COUNT,
   SHOVE_TIME,
   SIBLING_RADIUS,
   SLOW_SCALE,
+  SPLAT_RADIUS,
   TICK,
   TURN_SPEED,
   WALK_SPEED,
@@ -28,7 +30,7 @@ import { shovePuppy } from '../src/logic/hindrance.js';
 import { lob } from '../src/logic/lobs.js';
 import { distanceBetween, placeAt, spotToward } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
-import { goalOf } from '../src/logic/path.js';
+import { dessertSpot, goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
 import { sibling as PROWLER } from '../src/logic/sibling.js';
 import { createSnake } from '../src/logic/snake.js';
@@ -299,6 +301,29 @@ test('the boss spreads his strawberries, and no two slicks touch', () => {
   for (const slick of slicks) {
     for (const other of slicks) assert.ok(slick === other || distanceBetween(slick, other) > 2 * PATCHES.slick.radius);
   }
+});
+
+test('no lob lands or spreads on the dessert, wherever he stands by it', () => {
+  const radii = { strawberry: PATCHES.slick.radius, dollop: PATCHES.mire.radius, bowl: SPLAT_RADIUS };
+  for (const [kind, radius] of Object.entries(radii)) {
+    for (const aside of [0, 1, -4, 20]) {
+      const world = quietWorld();
+      const dessert = dessertSpot(world.level);
+      lob(world, kind, { x: 0, y: 0 }, { x: aside, y: dessert.y });
+      const { landX, landY } = world.lobs[0];
+      const gap = distanceBetween({ x: landX, y: landY }, dessert);
+      assertClose(gap, Math.max(Math.abs(aside), SANCTUARY_RADIUS + radius));
+    }
+  }
+});
+
+test('shots still hurt him beside the dessert', () => {
+  const { world } = bossWorld();
+  const dessert = dessertSpot(world.level);
+  movePuppy(world, dessert);
+  addShot(world, { x: 0, y: dessert.y - 2 }, 0, 4);
+  hold(world, IDLE, 1);
+  assert.equal(world.puppy.health, MAX_HEALTH - HIT_DAMAGE);
 });
 
 function skidFrom(hindrance = {}) {

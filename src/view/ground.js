@@ -2,7 +2,7 @@ import {
   BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { FENCE_LINE, OPEN_REACH } from '../logic/config.js';
-import { goalOf, halfWidthAt } from '../logic/path.js';
+import { dessertSpot, halfWidthAt } from '../logic/path.js';
 import { createRandom, nextRandom } from '../logic/random.js';
 import { cutout, tile } from './art.js';
 import { createRibbon } from './ribbon.js';
@@ -50,7 +50,7 @@ const HILLTOP = 40;
 const GROVE = { gap: 25, clear: 18, ahead: 10 };
 const FENCE = { y: FENCE_LINE, width: 72, longer: 240, height: 1.7, aspect: 4 };
 const HOLE = { reach: 0.7, width: 2.6, height: 1.3 };
-const DESSERT = { beyond: 20, size: 5 };
+const DESSERT_SIZE = 5;
 
 // Skip depth on the ground, so coplanar layers never flicker.
 const FLAT = { depthTest: false, depthWrite: false };
@@ -202,8 +202,9 @@ const createHoles = (texture) => [-1, 1].map((side) => {
 });
 
 const createDessert = (texture, level) => {
-  const mesh = new Mesh(new PlaneGeometry(DESSERT.size, DESSERT.size), cutout(texture, { side: DoubleSide }));
-  mesh.position.set(0, DESSERT.size / 2, -(goalOf(level) + DESSERT.beyond));
+  const mesh = new Mesh(new PlaneGeometry(DESSERT_SIZE, DESSERT_SIZE), cutout(texture, { side: DoubleSide }));
+  const { x, y } = dessertSpot(level);
+  mesh.position.set(x, DESSERT_SIZE / 2, -y);
   mesh.renderOrder = ORDER.props;
   return mesh;
 };
