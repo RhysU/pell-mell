@@ -28,10 +28,6 @@ const rate = element('rate');
 const query = new URLSearchParams(location.search);
 const level = Number(query.get('level') ?? 1);
 const lives = clamp(Math.trunc(query.get('lives')) || LIVES, 1, MAX_LIVES);
-// Show both in the address, so anyone can see how to change them.
-query.set('level', level);
-query.set('lives', lives);
-history.replaceState(null, '', `?${query}`.replaceAll(/=(?=&|$)/g, ''));
 if (!LEVELS[level]) message.textContent = `There is no level ${level} yet`;
 let run = createRun({
   level,
@@ -46,6 +42,14 @@ const drift = createDrift(Number(query.get('shots') ?? 0), run.world.puppy);
 const view = createView(canvas, await loadArt(), LEVELS[level]);
 const hud = createHud(lives);
 const input = createInput(element('controls'));
+
+// Show the level and the lives left in the address, so anyone can see how to change them.
+const showAddress = () => {
+  query.set('level', level);
+  query.set('lives', run.world.lives);
+  const address = `?${query}`.replaceAll(/=(?=&|$)/g, '');
+  if (address !== location.search) history.replaceState(history.state, '', address);
+};
 
 const isReplay = () => run !== recording;
 
@@ -87,6 +91,7 @@ const step = () => {
   if (isDone()) finish();
 };
 const draw = (alpha) => {
+  showAddress();
   view.draw(run.world, alpha, drift.shots);
   hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
@@ -145,6 +150,7 @@ addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);
 addEventListener('popstate', pause);
+addEventListener('popstate', showAddress);
 addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();

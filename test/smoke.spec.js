@@ -434,6 +434,25 @@ test('the address shows the level and the lives, and honors them', async ({ page
   await expect(page.locator('#lives svg')).toHaveCount(5);
 });
 
+test('the address counts down the lives, and a new game refills them', async ({ page }) => {
+  const livesShown = () => new URL(page.url()).searchParams.get('lives');
+  const fall = () => page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { health: 0 }));
+  await open(page, '?lives=2');
+  await start(page);
+  await fall();
+  await expect.poll(livesShown).toBe('1');
+  await page.goBack();
+  await expect.poll(livesShown).toBe('1');
+  await start(page);
+  await page.waitForFunction(() => window.pellMell.run.world.lull === 0);
+  await fall();
+  await expectEnded(page);
+  expect(livesShown()).toBe('0');
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await start(page);
+  await expect.poll(livesShown).toBe('2');
+});
+
 test('the end offers choices, then a tap starts the next seed', async ({ page }) => {
   await playToEnd(page);
   const { options } = await recordingOf(page);
