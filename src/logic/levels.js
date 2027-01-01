@@ -12,6 +12,7 @@ const LEVEL_ONE = {
   dessert: 'shortcake',
   boss: 'sibling',
   taunt: 'What in the world are you doing?',
+  triumph: 'As happy as a lark',
   crowd: ['snakeAhead', 'snakeBehind', 'grasshopper'],
   stretches: layPath({
     fence: { spawnGap: 4, maxFoes: 2, foes: ['snakeAhead'] },

@@ -395,6 +395,7 @@ test('?boss starts at the boss, and felling him wins the dessert', async ({ page
   await expect(page.locator('#journey')).toHaveClass('boss');
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
   await expect(message(page)).toHaveText('Tap to play again');
+  await expect(page.locator('#verdict')).toHaveText('As happy as a lark');
   await expect(page.locator('#dessert')).toBeVisible();
 });
 

@@ -64,7 +64,7 @@ const finish = () => {
   const { won } = run.world;
   showCurtain(won ? 'Tap to play again' : 'Tap to try again');
   dessert.hidden = !won;
-  if (won) verdict.textContent = 'You won the strawberry shortcake.';
+  if (won) verdict.textContent = LEVELS[options.level].triumph;
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';

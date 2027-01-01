@@ -31,6 +31,7 @@ Give each level about 75 seconds of play and a 30-second boss fight.
 Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
+Greet a win on Level 1 in the book's words: "As happy as a lark".
 
 | Level | Dessert | Enemies | End boss | Alert |
 | --- | --- | --- | --- | --- |
