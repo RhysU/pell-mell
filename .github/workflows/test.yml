@@ -37,7 +37,13 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
+        browser: [chromium, firefox]
         shard: [1, 2, 3]
+        include:
+          - browser: chromium
+            install: --only-shell
+          - browser: firefox
+            install: --with-deps
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -45,8 +51,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --only-shell chromium
-      - run: npm run smoke -- --workers=2 --shard=${{ matrix.shard }}/3
+      - run: npx playwright install ${{ matrix.install }} ${{ matrix.browser }}
+      - run: xvfb-run -a npm run smoke -- --project=${{ matrix.browser }} --workers=2 --shard=${{ matrix.shard }}/3
 
   publish:
     if: github.event_name == 'push'
