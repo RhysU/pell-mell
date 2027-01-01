@@ -11,7 +11,6 @@ import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
 import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
-import { createWebs } from './webs.js';
 
 const MAX_PIXEL_RATIO = 2;
 const HAZE = 0xc3cf95;
@@ -37,7 +36,6 @@ export const createView = (canvas, art, level) => {
   const puppy = createPuppy(art);
   const foes = createFoes(art);
   const lobs = createLobs(art);
-  const webs = createWebs(art);
   const shots = createShots(art);
   const puffs = createPuffs(art);
   const leaving = createLeaving(art);
@@ -55,7 +53,6 @@ export const createView = (canvas, art, level) => {
     puppy.object,
     foes.object,
     lobs.object,
-    webs.object,
     shots.object,
     puffs.object,
     leaving.object,
@@ -85,7 +82,6 @@ export const createView = (canvas, art, level) => {
     puppy.place(pose, world.puppy, patchUnder(world, 'mire'));
     foes.place(world.foes, alpha, pose.facing);
     lobs.place(world, alpha, camera);
-    webs.place(world.webs, pose.facing);
     shots.place(world, drift, alpha, camera);
     puffs.place(world.puffs, camera);
     leaving.place(world.leaving, camera, pose.facing);

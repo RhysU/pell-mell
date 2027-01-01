@@ -1,6 +1,5 @@
 import {
   CHASE_SHOT,
-  CLIMB_TIME,
   DROP_FAR,
   DROP_HEIGHT,
   DROP_NEAR,
@@ -12,16 +11,14 @@ import {
   SPIT_COUNT,
   SPIT_FAN,
   SPIT_GAP,
+  SPIT_RANGE,
   SPIT_SPEED,
-  SPITS,
 } from './config.js';
-import { angleTo, isBehind, placeAt } from './geometry.js';
+import { angleTo, distanceBetween, isBehind, placeAt } from './geometry.js';
 import { landingSpot } from './leap.js';
 import { nextRandom } from './random.js';
 import { fireShot } from './shots.js';
 import { spinWeb } from './webs.js';
-
-const PHASES = { drop, hang, climb };
 
 export const spider = {
   radius: SPIDER_RADIUS,
@@ -30,52 +27,46 @@ export const spider = {
   bump: () => {},
 };
 
-// Drop along the path, ahead at 0 or behind at pi.
+// Drop along the path, ahead at 0 or behind at pi. Veer aside, so he must turn to bark at it.
 export function createSpider(world, heading) {
-  const spider = { kind: 'spider', heading, health: SPIDER_HEALTH, age: 0, hurt: 0 };
-  startDrop(world, spider);
-  return spider;
-}
-
-function step(world, spider, elapsed) {
-  spider.clock += elapsed;
-  spider.lastHeight = spider.height;
-  PHASES[spider.phase](world, spider);
-}
-
-function startDrop(world, spider) {
   const { random } = world;
-  const angle = spider.heading + (nextRandom(random) * 2 - 1) * DROP_VEER;
-  const spot = landingSpot(world, angle, { time: DROP_TIME, near: DROP_NEAR, far: DROP_FAR });
-  Object.assign(spider, placeAt(spot), {
+  const side = nextRandom(random) < 0.5 ? -1 : 1;
+  const veer = DROP_VEER.least + nextRandom(random) * (DROP_VEER.most - DROP_VEER.least);
+  const spot = landingSpot(world, heading + side * veer, { time: DROP_TIME, near: DROP_NEAR, far: DROP_FAR });
+  return {
+    kind: 'spider',
+    ...placeAt(spot),
+    health: SPIDER_HEALTH,
+    age: 0,
+    hurt: 0,
     phase: 'drop',
     clock: 0,
     landX: spot.x,
     landY: spot.y,
     height: DROP_HEIGHT,
     lastHeight: DROP_HEIGHT,
-  });
+    web: null,
+  };
 }
 
+function step(world, spider, elapsed) {
+  spider.clock += elapsed;
+  spider.lastHeight = spider.height;
+  if (spider.phase === 'drop') drop(world, spider);
+  else hang(world, spider);
+}
+
+// Its strand lasts as long as it does.
 function drop(world, spider) {
   const left = Math.max(0, 1 - spider.clock / DROP_TIME);
   spider.height = DROP_HEIGHT * left;
-  if (left > 0) return;
-  Object.assign(spider, { phase: 'hang', clock: 0, spits: 0 });
-  spinWeb(world, spider);
+  if (left === 0) Object.assign(spider, { phase: 'hang', clock: 0, web: spinWeb(world, spider) });
 }
 
 function hang(world, spider) {
   if (spider.clock < SPIT_GAP) return;
   spider.clock -= SPIT_GAP;
-  spit(world, spider);
-  spider.spits += 1;
-  if (spider.spits === SPITS) Object.assign(spider, { phase: 'climb', clock: 0 });
-}
-
-function climb(world, spider) {
-  spider.height = (DROP_HEIGHT * spider.clock) / CLIMB_TIME;
-  if (spider.clock >= CLIMB_TIME) startDrop(world, spider);
+  if (distanceBetween(spider, world.puppy) <= SPIT_RANGE) spit(world, spider);
 }
 
 // Spit faster from behind, so he cannot outrun it.
