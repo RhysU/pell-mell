@@ -1,10 +1,12 @@
 import {
-  ARENA_DEPTH,
   BERRY_COUNT,
   BERRY_GAP,
   BERRY_SCATTER,
   BLANKET_SPEED,
   BLANKET_WINDUP,
+  BOSS_DISTANCE,
+  CHASE_LEAD,
+  CHASE_RANGE,
   CREAM_COUNT,
   CREAM_FAN,
   CREAM_GAP,
@@ -22,9 +24,9 @@ import {
   SIBLING_REACH_HEIGHT,
 } from './config.js';
 import { lobBerry } from './berries.js';
-import { angleTo, distanceBetween, placeAt } from './geometry.js';
+import { angleTo, distanceBetween, placeAt, spotToward } from './geometry.js';
 import { followArc, startLeap } from './leap.js';
-import { clampToArena, goalOf, spotAround } from './path.js';
+import { goalOf } from './path.js';
 import { nextRandom } from './random.js';
 import { fireRing, fireShot } from './shots.js';
 import { cos, sin } from './trig.js';
@@ -35,7 +37,7 @@ const VOLLEYS = {
   cream: { count: CREAM_COUNT, gap: CREAM_GAP, launch: sprayCream },
   blanket: { count: 1, gap: BLANKET_WINDUP, launch: throwBlanket },
 };
-const ROUTINE = ['berries', 'pounce', 'cream', 'berries', 'pounce', 'blanket'];
+const ROUTINE = ['berries', 'pounce', 'cream', 'blanket', 'berries', 'pounce'];
 
 export const sibling = {
   radius: SIBLING_RADIUS,
@@ -45,7 +47,7 @@ export const sibling = {
 };
 
 export function createSibling({ level }) {
-  const spot = { x: 0, y: goalOf(level) + ARENA_DEPTH * 0.8 };
+  const spot = { x: 0, y: goalOf(level) + BOSS_DISTANCE };
   return {
     kind: 'sibling',
     ...placeAt(spot),
@@ -69,12 +71,13 @@ function step(world, sibling, elapsed) {
 
 // Hold off a while when the blanket blinds him.
 function prowl(world, sibling, elapsed) {
+  if (distanceBetween(sibling, world.puppy) > CHASE_RANGE) return headOff(world, sibling);
   stroll(world, sibling, elapsed);
   if (sibling.clock < (world.puppy.blanketed ? MERCY_TIME : PROWL_TIME)) return;
   const attack = ROUTINE[sibling.round % ROUTINE.length];
   sibling.round += 1;
   sibling.facing = angleTo(sibling, world.puppy);
-  if (attack === 'pounce') startPounce(world, sibling);
+  if (attack === 'pounce') startPounce(sibling, world.puppy);
   else Object.assign(sibling, { phase: 'volley', attack, clock: 0, thrown: 0 });
 }
 
@@ -89,9 +92,9 @@ function stroll(world, sibling, elapsed) {
   sibling.y += cos(sibling.facing) * stride;
 }
 
-function pickProwl({ level, random, puppy }, sibling) {
+function pickProwl({ random, puppy }, sibling) {
   const angle = nextRandom(random) * 2 * Math.PI;
-  sibling.prowlTo = clampToArena(level, spotAround(level, puppy, angle, PROWL_DISTANCE));
+  sibling.prowlTo = spotToward(puppy, angle, PROWL_DISTANCE);
 }
 
 function volley(world, sibling) {
@@ -103,9 +106,15 @@ function volley(world, sibling) {
   if (sibling.thrown === count) startProwl(world, sibling);
 }
 
-function startPounce({ level, puppy }, sibling) {
+// Land in front of a puppy who runs off.
+function headOff({ puppy }, sibling) {
+  startPounce(sibling, spotToward(puppy, puppy.course, puppy.speed * POUNCE_TIME + CHASE_LEAD));
+}
+
+function startPounce(sibling, spot) {
   sibling.phase = 'pounce';
-  startLeap(sibling, clampToArena(level, puppy));
+  sibling.facing = angleTo(sibling, spot);
+  startLeap(sibling, spot);
 }
 
 function pounce(world, sibling) {
@@ -121,17 +130,17 @@ function startProwl(world, sibling) {
 
 // Aim the first berry at him, and scatter the rest around him.
 function throwBerry(world, sibling, thrown) {
-  const { level, random, puppy } = world;
+  const { random, puppy } = world;
   const angle = nextRandom(random) * 2 * Math.PI;
   const distance = thrown === 0 ? 0 : nextRandom(random) * BERRY_SCATTER;
-  lobBerry(world, sibling, clampToArena(level, spotAround(level, puppy, angle, distance)));
+  lobBerry(world, sibling, spotToward(puppy, angle, distance));
 }
 
 function sprayCream(world, sibling, thrown) {
   const sweep = (thrown / (CREAM_COUNT - 1) - 0.5) * CREAM_FAN;
-  fireShot(world, sibling, sibling.facing + sweep, CREAM_SPEED, 'cream');
+  fireShot(world, sibling, sibling.facing + sweep, CREAM_SPEED, { kind: 'cream' });
 }
 
 function throwBlanket(world, sibling) {
-  fireShot(world, sibling, angleTo(sibling, world.puppy), BLANKET_SPEED, 'blanket');
+  fireShot(world, sibling, angleTo(sibling, world.puppy), BLANKET_SPEED, { kind: 'blanket' });
 }

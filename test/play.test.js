@@ -58,6 +58,7 @@ function checkPuppy({ level, puppy, progress, atBoss }, before) {
   const healed = atBoss && puppy.health === MAX_HEALTH;
   assert.ok(lost === 0 || healed || (lost === Math.min(HIT_DAMAGE, before.health) && puppy.grace === GRACE_TIME));
   assert.ok(puppy.pokiness >= 0 && puppy.pokiness <= MAX_POKINESS);
+  if (atBoss) return;
   assert.ok(puppy.y >= 0 && puppy.y <= progress);
   assert.ok(Math.abs(puppy.x) <= halfWidthAt(level, puppy.y));
 }

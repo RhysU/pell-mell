@@ -403,7 +403,7 @@ test('a blanket covers the view until he spins free', async ({ page }) => {
   await start(page);
   await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { blanketed: true, spun: 0 }));
   await expect(page.locator('#blanket')).toBeVisible();
-  await expect(page.locator('#banner')).toHaveText('Spin!');
+  await expect(page.locator('#blanket')).toContainText('Spin');
   const fingers = await createFingers(page);
   await fingers.pressAt(1, 60, 660);
   await fingers.slide(1, 100, 0);

@@ -82,7 +82,7 @@ function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing,
     spot.facing += turn * TURN_SPEED * elapsed;
     spot.x += Math.sin(spot.facing) * forward * RUN_SPEED * elapsed;
     spot.y += Math.cos(spot.facing) * forward * RUN_SPEED * elapsed;
-    spot.x = clampToPath(level, spot);
+    if (!atBoss) spot.x = clampToPath(level, spot);
     for (const danger of dangers) cost += danger(spot, before, time) / (0.5 + time);
     before = time;
   }
