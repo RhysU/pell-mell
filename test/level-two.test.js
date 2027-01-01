@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   BARK_RANGE,
-  CROAK_COUNT,
+  CROAK_ARMS,
+  CROAK_BEAT,
+  CROAK_BEATS,
   CROAK_GAP,
-  CROAK_OPENING,
   CROAK_RANGE,
+  CROAK_TURN,
   DROP_HEIGHT,
   DROP_TIME,
   HOP_TIME,
@@ -15,7 +17,7 @@ import {
   TOAD_NEAR_RANGE,
   WEB_SLANT,
 } from '../src/logic/config.js';
-import { angleTo, distanceBetween, launch } from '../src/logic/geometry.js';
+import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geometry.js';
 import { createSpider } from '../src/logic/spider.js';
 import { createToad } from '../src/logic/toad.js';
 import { hypot } from '../src/logic/trig.js';
@@ -43,16 +45,21 @@ const assertOutruns = ({ shots, puppy }) => {
   for (const { vx, vy, life, y } of shots) assert.ok((hypot(vx, vy) - RUN_SPEED) * life > puppy.y - y);
 };
 
-test('a toad waits, then croaks a ring with one gap', () => {
+test('a toad waits, then croaks a spiral that sweeps over the puppy', () => {
   const { world, foe } = toadAt({ x: 0, y: 50 + CROAK_RANGE - 1 });
   hold(world, IDLE, CROAK_GAP - 2 * TICK);
   assert.deepEqual(world.shots, []);
   assert.equal(foe.calling, true);
-  const angles = untilShots(world).map(({ vx, vy }) => Math.atan2(vx, vy)).sort((a, b) => a - b);
-  assert.equal(angles.length, CROAK_COUNT);
-  const gaps = angles.map((angle, index) => (angles[index + 1] ?? angles[0] + 2 * Math.PI) - angle).sort((a, b) => a - b);
-  assert.ok(Math.abs(gaps.at(-1) - CROAK_OPENING) < 1e-9);
-  assert.ok(gaps.at(-2) < CROAK_OPENING / 2);
+  const aims = [];
+  hold(world, IDLE, CROAK_BEATS * CROAK_BEAT + 4 * TICK, () => {
+    aims.push(...world.shots.slice(aims.length).map(({ vx, vy }) => Math.atan2(vx, vy)));
+  });
+  assert.equal(aims.length, CROAK_BEATS * CROAK_ARMS);
+  const turns = aims.slice(CROAK_ARMS).map((aim, index) => Math.abs(turnBetween(aims[index], aim)));
+  for (const turn of turns) assert.ok(Math.abs(turn - CROAK_TURN) < 1e-9);
+  const toPuppy = angleTo(foe, world.puppy);
+  assert.ok(aims.some((aim) => Math.abs(turnBetween(aim, toPuppy)) < 1e-9));
+  assert.equal(foe.phase, 'hop');
 });
 
 test('a toad out of earshot hops closer, but never onto him', () => {
@@ -126,6 +133,14 @@ test('no strand or pair of strands traps him, wherever they hang', () => {
       assert.ok(world.puppy.y > from + 2);
     }
   }
+});
+
+test('each shot is named for how it moves', () => {
+  const kindOf = (createFoe) => untilShots(worldWith(createFoe).world)[0].kind;
+  assert.equal(kindOf(() => createToad({ x: 0, y: 57 })), 'spiral');
+  assert.equal(kindOf((world) => createSpider(world, 0)), 'fan');
+  assert.equal(kindOf(() => createToad({ x: 0, y: 43 })), 'chase');
+  assert.equal(kindOf((world) => createSpider(world, Math.PI)), 'chase');
 });
 
 test('strands are wide, and slant both ways', () => {

@@ -119,6 +119,16 @@ Give each creature one movement that forces a different response.
 Draw them smaller than the puppy, though larger than life so they read on a phone.
 Keep them slow, since the puppy is poky. Let their shots expire within seconds.
 
+Draw each shot for how it moves, in its own shape and color:
+
+| Movement | Look |
+| --- | --- |
+| Ring bursting outward | Red bead |
+| Stream trailing a snake | Orange diamond |
+| Fan aimed at the puppy | Violet star |
+| Spiral winding outward | Blue curl |
+| Chase from behind, faster than he runs | Pink arrow that points its way |
+
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
 They fight with weapons based on the level's dessert.
@@ -169,19 +179,20 @@ The spider hangs there and spits small fans of shots while he is near.
 From behind, its shots fly faster than the puppy runs.
 
 The hop-toad teaches timing and positioning.
-It squats and croaks expanding rings of shots, each with a gap near the puppy.
-Its throat swells before each croak. After two it hops closer.
-From behind, its rings fly faster than the puppy runs.
+It squats and croaks two arms of shots that wind into a spiral, where the grasshopper bursts one ring.
+An arm always sweeps over the puppy, so he must time his step between the arms.
+Its throat swells before and during each croak. Then it hops closer.
+One bark fells it, even in mid-croak. From behind, its shots fly faster than the puppy runs.
 
 Change the pattern at each stretch of the path:
 
 | Stretch | Pattern |
 | --- | --- |
 | Fence | The first hop-toad, far ahead |
-| Meadow | Hop-toads in numbers, to learn the ring gaps |
-| Road | First spiders, one at a time |
+| Meadow | Hop-toads in numbers, to learn the spirals |
+| Road | First spiders, among hop-toads |
 | Bridge | Web strands across the way |
-| Green grass | Spiders dropping behind, with hop-toads ahead |
+| Green grass | Spiders dropping behind, with more hop-toads ahead |
 | Hill | Both together |
 
 The boss is one sibling, the size of Level 1's and armed with chocolate custard:

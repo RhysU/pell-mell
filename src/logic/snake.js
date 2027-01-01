@@ -61,7 +61,7 @@ function step(world, snake, elapsed) {
 
 // Fire faster from behind, so he cannot outrun the shots.
 function fire(world, snake) {
-  const flight = isBehind(world.puppy, snake) ? CHASE_SHOT : { speed: SNAKE_SHOT_SPEED };
+  const flight = isBehind(world.puppy, snake) ? CHASE_SHOT : { kind: 'stream', speed: SNAKE_SHOT_SPEED };
   fireShot(world, snake, snake.facing, flight);
 }
 

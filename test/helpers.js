@@ -30,7 +30,7 @@ export function hold(world, input, seconds, onTick = () => {}) {
   }
 }
 
-export function addShot(world, spot, angle = 0, speed = 0, kind = 'shot') {
+export function addShot(world, spot, angle = 0, speed = 0, kind = 'ring') {
   const shot = { kind, from: 'test', ...launch(spot, angle, speed), life: FOE_SHOT_LIFE, missed: false };
   world.shots.push(shot);
   return shot;
