@@ -25,11 +25,11 @@ const placeChords = (chords, pace) => {
   return chords.flatMap(({ frequencies, length }) => {
     const at = beat * pace;
     beat += length;
-    return frequencies.map((frequency) => ({ frequency, at }));
+    return frequencies.map((frequency) => ({ frequency, at, length: length * pace }));
   });
 };
 
-// List every note of each voice by its start in seconds, and the length of the whole.
+// List every note of each voice by its start and length in seconds, and the length of the whole.
 export const readScore = ({ tempo, beats, voices }) => {
   const pace = 60 / tempo;
   return {

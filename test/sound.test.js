@@ -6,7 +6,7 @@ import { hurtPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { cuesOf } from '../src/sound/cues.js';
-import { renderPrelude, RING_TIME } from '../src/sound/music-box.js';
+import { renderPrelude } from '../src/sound/piano.js';
 import { PRELUDES } from '../src/sound/preludes.js';
 import { readBars, readScore } from '../src/sound/score.js';
 import { addShot, assertClose, hold, hushPuppy, IDLE, quietWorld } from './helpers.js';
@@ -34,24 +34,20 @@ test('every bar of every prelude is full, and the voices end together', () => {
   }
 });
 
-test('the last notes ring out before a prelude repeats', () => {
-  for (const prelude of Object.values(PRELUDES)) {
-    const { length, voices } = readScore(prelude);
-    for (const notes of voices) assert.ok(length - notes.at(-1).at >= RING_TIME);
-  }
-});
-
 test('a score reads as pitches in time', () => {
   const { length, voices: [notes] } = readScore({ tempo: 120, beats: 4, voices: ['A4 - A5+A3:.5*2 -'] });
   assert.equal(length, 2);
   assert.deepEqual(notes.map(({ at }) => at), [0, 1, 1, 1.25, 1.25]);
+  assert.deepEqual(notes.map(({ length }) => length), [0.5, 0.25, 0.25, 0.25, 0.25]);
   notes.forEach(({ frequency }, index) => assertClose(frequency, [440, 880, 220, 880, 220][index]));
 });
 
-test('the music box plays each prelude without clipping', () => {
+test('the piano plays each prelude without clipping, and falls silent before it repeats', () => {
   for (const prelude of Object.values(PRELUDES)) {
-    const peak = renderPrelude(prelude).reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
+    const samples = renderPrelude(prelude);
+    const peak = samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
     assert.ok(peak > 0.1 && peak < 0.7, `The peak is ${peak}`);
+    assert.ok(Math.abs(samples.at(-1)) < 0.001);
   }
 });
 

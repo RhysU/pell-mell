@@ -1,4 +1,4 @@
-// Chopin's Opus 28, pared down for a music box. The melody comes first.
+// Chopin's Opus 28, pared down for a worn old piano. The melody comes first.
 // Write a note as E4, a chord as E3+G3, and a rest as -.
 // Add :2 for its length in beats, and *4 to repeat it.
 export const PRELUDES = {
