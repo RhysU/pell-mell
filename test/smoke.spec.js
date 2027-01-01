@@ -559,6 +559,26 @@ test('cream shows until it wears off, and its words until Poky cancels it', asyn
   await expect(page.locator('#cream')).toBeHidden();
 });
 
+test('the mute button works before he starts, and lasts into the next level', async ({ page }) => {
+  await open(page, '?boss');
+  const button = page.locator('#mute');
+  await expect(button).not.toHaveClass(/muted/);
+  await button.tap();
+  await expect(button).toHaveClass(/muted/);
+  await expect(curtain(page)).toBeVisible();
+  await start(page);
+  await button.tap();
+  await expect(button).not.toHaveClass(/muted/);
+  await expect(page.locator('.held')).toHaveCount(0);
+  await button.tap();
+  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await expect(message(page)).toHaveText('Tap to go on');
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await curtain(page).tap();
+  await page.waitForURL(/level=2.*&mute$/);
+  await expect(button).toHaveClass(/muted/);
+});
+
 test('the address shows the level and the lives, and honors them', async ({ page }) => {
   const search = () => new URL(page.url()).search;
   await open(page);

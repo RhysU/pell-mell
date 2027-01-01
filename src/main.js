@@ -6,6 +6,7 @@ import { TICK } from './logic/config.js';
 import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
+import { createSound } from './sound/sound.js';
 import { addressOf, loadArt } from './view/art.js';
 import { ENTRANCE_TIME } from './view/stance.js';
 import { createView } from './view/view.js';
@@ -25,7 +26,7 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const { shots, ...asked } = readAddress(location.search);
+const { shots, mute, ...asked } = readAddress(location.search);
 // Draw a fresh seed, so no two visits play alike.
 const options = { ...asked, seed: asked.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
 const level = LEVELS[options.level];
@@ -37,12 +38,13 @@ const isStill = options.boss || matchMedia('(prefers-reduced-motion: reduce)').m
 let entered = isStill ? ENTRANCE_TIME : 0;
 
 // Show the level and the lives in the address, so anyone can see how to change them.
-history.replaceState(history.state, '', writeAddress({ ...asked, shots }));
+history.replaceState(history.state, '', writeAddress({ ...asked, shots, mute }));
 
 const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(level), level);
 const hud = createHud(level, options.lives);
 const input = createInput(element('controls'), () => begin());
+const sound = createSound(level, element('mute'), mute);
 
 const hasNextLevel = options.level + 1 in LEVELS;
 const winPrompt = hasNextLevel ? 'Tap to go on' : 'Tap to play again';
@@ -58,6 +60,7 @@ const judgeReplay = () => {
 
 const showCurtain = (text) => {
   loop.stop();
+  sound.pause();
   input.release();
   message.textContent = text;
   verdict.textContent = '';
@@ -86,8 +89,10 @@ const finish = () => {
 const playOn = () => {
   stepRun(run, isReplay() ? inputAt(recording, run.world.tick) : input.held);
   stepDrift(drift, run.world.puppy);
+  sound.follow(run.world);
   if (isDone()) finish();
 };
+
 const step = () => {
   if (entered < ENTRANCE_TIME) entered += TICK;
   else playOn();
@@ -121,28 +126,37 @@ const play = () => {
   curtain.hidden = true;
   input.release();
   loop.start();
+  sound.play();
+  fillScreen();
+};
+
+const lift = () => {
+  if (!curtain.hidden) return;
+  sound.play();
   fillScreen();
 };
 
 // Begin on the first press of a control, which already counts.
-// Fill the screen as the thumb lifts, since a browser allows that no sooner.
+// Play the sound and fill the screen as the thumb lifts, since a browser allows neither sooner.
 const begin = () => {
   if (!document.body.classList.contains('waiting')) return;
   document.body.classList.remove('waiting');
   curtain.hidden = true;
+  sound.play();
   loop.start();
-  addEventListener('pointerup', fillScreen, { once: true });
+  addEventListener('pointerup', lift, { once: true });
 };
 
 const startReplay = () => {
   run = createRun(recording.options);
+  sound.restart();
   replaying.hidden = false;
   play();
 };
 
-// Load the next level afresh, sign and all.
+// Load the next level afresh, sign and all. Keep it muted if he did.
 const goOn = () => {
-  location.replace(writeAddress({ ...asked, shots, level: asked.level + 1, boss: false }));
+  location.replace(writeAddress({ ...asked, shots, mute: sound.muted, level: asked.level + 1, boss: false }));
 };
 
 // Try again at the boss once he has reached it.
@@ -150,6 +164,7 @@ const startNext = () => {
   const { options: { seed }, world: { won, atBoss } } = recording;
   run = createRun({ ...options, seed: (seed + 1) >>> 0, boss: won ? options.boss : atBoss });
   recording = run;
+  sound.restart();
   play();
 };
 

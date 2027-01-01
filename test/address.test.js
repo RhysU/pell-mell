@@ -10,7 +10,7 @@ test('a bare address gets the level and the lives', () => {
 });
 
 test('good values stay', () => {
-  for (const search of [USUAL, '?level=1&lives=9&seed=7&shots=300&god&boss', '?level=2&lives=3']) assert.equal(rewrite(search), search);
+  for (const search of [USUAL, '?level=1&lives=9&seed=7&shots=300&god&boss&mute', '?level=2&lives=3']) assert.equal(rewrite(search), search);
   assert.equal(rewrite('?god=1&boss=true'), `${USUAL}&god&boss`);
 });
 

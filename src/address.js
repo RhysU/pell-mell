@@ -8,7 +8,7 @@ const COUNTS = {
   seed: { usual: null, least: 0, most: 2 ** 32 - 1 },
   shots: { usual: 0, least: 0, most: 5000 },
 };
-const SWITCHES = ['god', 'boss'];
+const SWITCHES = ['god', 'boss', 'mute'];
 const ALWAYS_SHOWN = ['level', 'lives'];
 
 const readCount = (text, { usual, least, most }) => {
