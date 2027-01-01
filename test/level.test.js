@@ -21,6 +21,7 @@ import { lobBerry } from '../src/logic/berries.js';
 import { distanceBetween } from '../src/logic/geometry.js';
 import { goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
+import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { addShot, assertClose, FORWARD, hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld, RIGHT } from './helpers.js';
 
@@ -88,12 +89,16 @@ test('the hilltop clears the field, heals him, and brings the boss', () => {
   const goal = goalOf(world.level);
   movePuppy(world, { x: 0, y: goal - 0.05 });
   world.puppy.health = HIT_DAMAGE;
-  addShot(world, { x: 3, y: goal });
+  const shot = addShot(world, { x: 3, y: goal });
+  const snake = createSnake({ x: 0, y: goal + 9 }, world.puppy);
+  world.foes.push(snake);
   hold(world, FORWARD, 0.2);
   assert.equal(world.atBoss, true);
   assert.equal(world.puppy.health, MAX_HEALTH);
   assert.deepEqual(world.foes.map(({ kind }) => kind), ['sibling']);
   assert.deepEqual(world.shots, []);
+  assert.deepEqual([world.leaving.foes, world.leaving.shots], [[snake], [shot]]);
+  assert.ok(world.leaving.age < 0.2);
 });
 
 test('a fall at the boss starts the fight over, not the level', () => {

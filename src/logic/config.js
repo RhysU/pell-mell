@@ -47,6 +47,7 @@ export const CHASE_SHOT = { speed: 9, life: 4.5 };
 export const FOE_RANGE = 30;
 export const HURT_TIME = 0.12;
 export const PUFF_TIME = 0.35;
+export const FADE_TIME = 0.8;
 
 export const SNAKE_HEALTH = 1;
 export const SNAKE_RADIUS = 0.38;
@@ -85,7 +86,7 @@ export const MAX_HASTE = 9;
 export const IDLE_PER_STEP = 2;
 export const MAX_IDLE = PATIENCE + DAWDLE_TIME * (MAX_HASTE - 1);
 
-export const SIBLING_HEALTH = 35;
+export const SIBLING_HEALTH = 25;
 export const SIBLING_RADIUS = 0.55;
 export const SIBLING_REACH_HEIGHT = 0.85;
 export const PROWL_SPEED = 3;

@@ -16,12 +16,12 @@ const LEVEL_ONE = {
   triumph: 'As happy as a lark',
   crowd: ['snakeAhead', 'snakeBehind', 'grasshopper'],
   stretches: layPath({
-    fence: { spawnGap: 4, maxFoes: 2, foes: ['snakeAhead'] },
-    meadow: { spawnGap: 2.6, maxFoes: 3, foes: ['snakeAhead', 'snakeAhead', 'snakeBehind'] },
+    fence: { spawnGap: 3.5, maxFoes: 2, foes: ['snakeAhead'] },
+    meadow: { spawnGap: 1.7, maxFoes: 4, foes: ['snakeAhead', 'snakeAhead', 'snakeBehind'] },
     road: { spawnGap: 3, maxFoes: 1, foes: ['grasshopper'] },
-    bridge: { spawnGap: 2.5, maxFoes: 3, foes: ['snakeAhead'] },
+    bridge: { spawnGap: 1.7, maxFoes: 3, foes: ['snakeAhead'] },
     grass: { spawnGap: 2.2, maxFoes: 4, foes: ['snakeHidden', 'grasshopperBehind'] },
-    hill: { spawnGap: 1.8, maxFoes: 5, foes: ['snakeAhead', 'snakeBehind', 'grasshopper'] },
+    hill: { spawnGap: 1.6, maxFoes: 5, foes: ['snakeAhead', 'snakeBehind', 'grasshopper'] },
   }),
 };
 

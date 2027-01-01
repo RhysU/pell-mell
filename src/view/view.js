@@ -4,6 +4,7 @@ import { createBerries } from './berries.js';
 import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
+import { createLeaving } from './leaving.js';
 import { createPrints } from './prints.js';
 import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
@@ -36,6 +37,7 @@ export const createView = (canvas, art, level) => {
   const berries = createBerries(art);
   const shots = createShots(art);
   const puffs = createPuffs(art);
+  const leaving = createLeaving(art);
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();
   const hint = { angle: 0 };
@@ -52,6 +54,7 @@ export const createView = (canvas, art, level) => {
     berries.object,
     shots.object,
     puffs.object,
+    leaving.object,
   );
   camera.rotation.order = 'YXZ';
 
@@ -80,6 +83,7 @@ export const createView = (canvas, art, level) => {
     berries.place(world, alpha, camera);
     shots.place(world, drift, alpha, camera);
     puffs.place(world.puffs, camera);
+    leaving.place(world.leaving, camera, pose.facing);
     renderer.render(scene, camera);
   };
 
