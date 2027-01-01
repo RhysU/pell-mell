@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createCaterpillar } from '../src/logic/caterpillar.js';
 import {
   BEAT_GAP,
   DANGLE_TIME,
@@ -13,6 +14,7 @@ import {
   LOB_TIME,
   LOOM_SWING,
   LOWER_TIME,
+  LUNGE_DEPTH,
   MAX_HEALTH,
   MAX_POKINESS,
   READ_TIME,
@@ -23,7 +25,7 @@ import {
 } from '../src/logic/config.js';
 import { distanceBetween, launch } from '../src/logic/geometry.js';
 import { dropLob, lob } from '../src/logic/lobs.js';
-import { headOf, phaseOf } from '../src/logic/mother.js';
+import { headOf, phaseOf, scoldingOf } from '../src/logic/mother.js';
 import { goalOf } from '../src/logic/path.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { cuesOf } from '../src/sound/cues.js';
@@ -31,7 +33,7 @@ import { hold, hushPuppy, IDLE, movePuppy } from './helpers.js';
 
 const FAR = { x: 0, y: 20 };
 
-// Hold her fire, so only the test acts.
+// Hold her fire, and keep her at the fence, so only the test acts.
 function calmWorld(options = {}) {
   const world = createWorld({ seed: 1, level: 4, ...options });
   calm(world);
@@ -40,7 +42,7 @@ function calmWorld(options = {}) {
 
 function calm({ mother, ...world }) {
   hushPuppy(world);
-  Object.assign(mother, { flingClock: 1e6, dropClock: 1e6 });
+  Object.assign(mother, { flingClock: 1e6, dropClock: 1e6, withdrawn: true });
 }
 
 function barkAtHead(world) {
@@ -49,7 +51,15 @@ function barkAtHead(world) {
 }
 
 function untilDangle(world) {
+  world.mother.withdrawn = true;
   while (world.mother.act !== 'dangle') barkAtHead(world);
+}
+
+function fellOne(world) {
+  const spot = { x: 5, y: 12 };
+  world.foes.push({ ...createCaterpillar(spot, world.puppy), health: 1 });
+  world.barks.push(launch(spot, 0, 0));
+  stepWorld(world, IDLE);
 }
 
 function takeHeart(world) {
@@ -86,6 +96,37 @@ test('her shadow paces across his aim', () => {
   const places = [];
   hold(world, IDLE, 10, () => places.push(world.mother.x - world.puppy.x));
   assert.ok(Math.min(...places) < -LOOM_SWING / 2 && Math.max(...places) > LOOM_SWING / 2);
+});
+
+test('she lunges at him and draws back', () => {
+  const world = calmWorld();
+  const { reach } = phaseOf(world);
+  const places = [];
+  hold(world, IDLE, 5);
+  hold(world, IDLE, 10, () => places.push(world.mother.reach - reach));
+  assert.ok(Math.min(...places) < -LUNGE_DEPTH / 2 && Math.max(...places) > LUNGE_DEPTH / 2);
+});
+
+test('she slips away once in each phase, until he fells enough monsters', () => {
+  for (const hearts of [0, 1, 2]) {
+    const world = calmWorld({ god: true });
+    const { mother } = world;
+    mother.hearts = hearts;
+    const { fells, health } = phaseOf(world);
+    Object.assign(mother, { withdrawn: false, health, fullHealth: health });
+    while (mother.act === 'guard') barkAtHead(world);
+    assert.ok(mother.health >= health / 2 - 1);
+    hold(world, IDLE, 5);
+    assert.deepEqual([mother.act, mother.reach], ['away', FENCE_LINE]);
+    for (let felled = 0; felled < fells; felled += 1) {
+      assert.equal(mother.act, 'away');
+      fellOne(world);
+    }
+    hold(world, IDLE, 2 * TICK);
+    assert.equal(mother.act, 'guard');
+    while (mother.act === 'guard') barkAtHead(world);
+    assert.equal(mother.act, 'dangle');
+  }
 });
 
 test('a bark that misses her shadow flies on', () => {
@@ -226,6 +267,16 @@ test('each heart tumbles him back to the start, then lets him read her new sign'
     hold(world, input, READ_TIME / 2);
     assert.equal(puppy.y, goalOf(world.level));
   }
+});
+
+test('she takes her scoldings in turn', () => {
+  const world = calmWorld();
+  const heard = [1, 2, 3].map((hearts) => {
+    world.mother.hearts = hearts;
+    return scoldingOf(world);
+  });
+  const [first, second] = world.level.scoldings;
+  assert.deepEqual(heard, [first, second, first]);
 });
 
 test('she snatches the heart straight up', () => {

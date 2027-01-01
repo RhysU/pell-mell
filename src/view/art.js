@@ -32,6 +32,7 @@ const NAMES = [
   'marigold',
   'meadow',
   'mother',
+  'mother-ear',
   'mire',
   'path',
   'pellet-blue',

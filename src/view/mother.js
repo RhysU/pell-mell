@@ -7,7 +7,9 @@ import { cutout } from './art.js';
 import { createShadow, layFlat, lerp, oval } from './shapes.js';
 
 // Her head sits this far along the drawn shadow.
-const SHADOW = { head: 0.55, aspect: 0.4, height: 0.015, opacity: 0.6, struck: 0.3 };
+const SHADOW = { head: 0.55, aspect: 0.53, height: 0.015, opacity: 0.6, struck: 0.3 };
+// Hinge each ear beside her crown, in pixels of the drawing.
+const EAR = { out: 66, along: 202, joint: [90, 172], rest: 0.08, sway: 0.13, rate: 2.1, lag: 0.8, flick: 0.45 };
 const HEART = { size: 1.9, throb: 0.12, rate: 9 };
 const STRING = { width: 0.07, top: 16 };
 // Cut the post short, so the board stays in view.
@@ -75,16 +77,42 @@ const createSign = ({ sign: { image } }, level) => {
   };
 };
 
-const createLoom = (texture) => {
+// Draw her head and ears as one shadow, so they never darken each other.
+const createShade = (body, ear) => {
+  const { width, height } = body;
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  const pen = canvas.getContext('2d');
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  const [x, y] = EAR.joint;
+  // Sway one ear behind the other, and flick both out when a bark lands.
+  const draw = (clock, struck) => {
+    pen.resetTransform();
+    pen.clearRect(0, 0, width, height);
+    pen.drawImage(body, 0, 0);
+    for (const side of [-1, 1]) {
+      const flare = EAR.rest + Math.sin(clock * EAR.rate + side * EAR.lag) * EAR.sway + struck * EAR.flick;
+      pen.setTransform(side, 0, 0, 1, width / 2 - side * EAR.out, EAR.along);
+      pen.rotate(-flare);
+      pen.drawImage(ear, -x, -y);
+    }
+    texture.needsUpdate = true;
+  };
+  return { texture, draw };
+};
+
+const createLoom = (body, ear) => {
+  const { texture, draw } = createShade(body, ear);
   const material = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
   const mesh = new Mesh(layFlat(new PlaneGeometry(1, 1).translate(0, -0.5, 0)), material);
   // Lay her crown toward the yard.
   mesh.rotation.y = Math.PI;
   return {
     object: mesh,
-    place: ({ x, lastX, reach, lastReach, hurt }, alpha) => {
+    place: ({ x, lastX, reach, lastReach, hurt, pace }, alpha) => {
       const length = (lerp(lastReach, reach, alpha) - FENCE_LINE) / SHADOW.head;
       mesh.visible = length > 0;
+      if (mesh.visible) draw(pace, hurt / HURT_TIME);
       mesh.position.set(lerp(lastX, x, alpha), SHADOW.height, -FENCE_LINE);
       mesh.scale.set(length * SHADOW.aspect, 1, length);
       material.opacity = lerp(SHADOW.opacity, SHADOW.struck, hurt / HURT_TIME);
@@ -140,7 +168,7 @@ const wordsOf = (world) => {
 // Show all there is of Mother: her shadow, her signs, and her love.
 export const createMother = (art, level) => {
   const sign = createSign(art, level);
-  const loom = createLoom(art.mother);
+  const loom = createLoom(art.mother.image, art['mother-ear'].image);
   const heart = createHeart(art.heart);
   const bed = createBed(art.tucked);
   const object = new Group().add(sign.object, loom.object, heart.object, bed.object);
