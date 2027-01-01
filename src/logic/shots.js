@@ -6,6 +6,7 @@ import {
   CREAM_OUT_TIME,
   CREAM_RADIUS,
   FOE_SHOT_LIFE,
+  HUMP_RATE,
   MISS_CHARGE,
   MISS_RADIUS,
   PUPPY_RADIUS,
@@ -14,7 +15,7 @@ import { distanceBetween, fly, launch, steer } from './geometry.js';
 import { blanketPuppy, creamPuppy } from './hindrance.js';
 import { chargePokiness, hurtPuppy } from './puppy.js';
 import { nextRandom } from './random.js';
-import { hypot } from './trig.js';
+import { cos, hypot, sin } from './trig.js';
 
 const STING = { radius: 0, land: (world, { from }) => hurtPuppy(world, from) };
 
@@ -25,7 +26,7 @@ const KINDS = {
   fan: STING,
   spiral: STING,
   chase: STING,
-  bristle: { ...STING, steer: slowDown },
+  bristle: { ...STING, steer: humpAlong },
   cream: { radius: CREAM_RADIUS, land: creamPuppy, steer: billow },
   blanket: { radius: BLANKET_RADIUS, land: blanketPuppy, steer: circle },
 };
@@ -51,9 +52,14 @@ export function moveShots(world, elapsed) {
   world.shots = world.shots.filter(({ life }) => life > 0);
 }
 
-function slowDown(shot, elapsed) {
-  shot.vx *= 1 - BRISTLE_DRAG * elapsed;
-  shot.vy *= 1 - BRISTLE_DRAG * elapsed;
+// Go and stop by turns, each bristle a little after the last, and ease out to a place in the row.
+function humpAlong(shot, elapsed) {
+  shot.hump += HUMP_RATE * elapsed;
+  shot.spread *= 1 - BRISTLE_DRAG * elapsed;
+  const { course, spread } = shot;
+  const pace = shot.pace * (1 - cos(shot.hump));
+  shot.vx = sin(course) * pace + cos(course) * spread;
+  shot.vy = cos(course) * pace - sin(course) * spread;
 }
 
 function circle(shot, elapsed) {

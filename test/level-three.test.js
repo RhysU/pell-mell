@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   BRISTLE_LIFE,
+  BRISTLE_SPACING,
   CRAWL_SPEED,
   LIZARD_DISTANCE,
   POISE_TIME,
   PUPPY_RADIUS,
   RUN_SPEED,
-  SHED_COUNT,
   SHED_GAP,
+  SHED_SLOTS,
   SHED_SPEED,
   SNAP_COUNT,
   TICK,
@@ -58,6 +59,7 @@ test('a caterpillar crawls to and fro across his way, on the bridge too', () => 
 test('a caterpillar turns back once he strays from the puppy', () => {
   const { world, foe } = caterpillarAt({ x: 20, y: 60 });
   movePuppy(world, { x: 20, y: 50 });
+  foe.clock = -1e6;
   const halfWidth = halfWidthAt(world.level, foe.y);
   const strays = [];
   hold(world, IDLE, 30, () => strays.push(foe.x - 20));
@@ -65,31 +67,40 @@ test('a caterpillar turns back once he strays from the puppy', () => {
   assert.ok(Math.abs(Math.max(...strays) - halfWidth) < 2 * CRAWL_SPEED * TICK);
 });
 
-test('bristles drift to a stop and linger', () => {
-  const { world, foe } = caterpillarAt({ x: 0, y: 60 });
-  const bristles = [...untilShots(world)];
+// Let the first row spread, and shed no more.
+function spreadRow(seed) {
+  const { world, foe } = worldWith((world) => createCaterpillar({ x: 0, y: 60 }, world.puppy), 50, seed);
+  const row = [...untilShots(world)];
   foe.health = 0;
-  const { x, y } = foe;
-  assert.equal(bristles.length, SHED_COUNT);
-  hold(world, IDLE, BRISTLE_LIFE - 1);
-  for (const bristle of bristles) {
-    assert.equal(bristle.kind, 'bristle');
-    assert.ok(hypot(bristle.vx, bristle.vy) < 0.1);
-    assert.ok(distanceBetween(bristle, { x, y }) <= SHED_SPEED + 0.1);
-  }
-  assert.equal(world.shots.length, SHED_COUNT);
-  hold(world, IDLE, 1 + 2 * TICK);
+  hold(world, IDLE, 2);
+  return { world, row };
+}
+
+test('bristles go and stop by turns as they creep toward him, then expire', () => {
+  const { world, row } = spreadRow(1);
+  const [bristle] = row;
+  const { y } = bristle;
+  const speeds = [];
+  hold(world, IDLE, 3, () => speeds.push(-bristle.vy));
+  assert.ok(Math.min(...speeds) < 0.05 * SHED_SPEED);
+  assert.ok(Math.max(...speeds) > 1.9 * SHED_SPEED);
+  assert.ok(y - bristle.y > 2 * SHED_SPEED);
+  hold(world, IDLE, BRISTLE_LIFE - 5 + 2 * TICK);
   assert.deepEqual(world.shots, []);
 });
 
-test('a gap opens in every ring of bristles', () => {
+test('each row of bristles spans his way, less one from its midst', () => {
+  const gaps = new Set();
   for (let seed = 0; seed < 20; seed += 1) {
-    const { world } = worldWith((world) => createCaterpillar({ x: 0, y: 60 }, world.puppy), 50, seed);
-    const shots = [...untilShots(world)];
-    hold(world, IDLE, SHED_GAP / 2);
-    const gaps = shots.map((shot, index) => distanceBetween(shot, shots[(index + 1) % shots.length]));
-    assert.ok(Math.max(...gaps) > 2 * PUPPY_RADIUS);
+    const { row } = spreadRow(seed);
+    const places = row.map(({ x }) => x).toSorted((a, b) => a - b);
+    const steps = places.slice(1).map((x, index) => x - places[index]);
+    assert.equal(row.length, SHED_SLOTS - 1);
+    assert.equal(steps.filter((step) => step > 1.5 * BRISTLE_SPACING).length, 1);
+    assert.ok(Math.max(...steps) > 4 * PUPPY_RADIUS);
+    gaps.add(steps.indexOf(Math.max(...steps)));
   }
+  assert.ok(gaps.size > 1);
 });
 
 test('a lizard circles behind him, either way, and its snap outruns him', () => {

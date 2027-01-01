@@ -175,9 +175,9 @@ export const HERD_TURN = 1.2;
 export const PUDDINGS = 5;
 export const PUDDING_GAP = 0.3;
 export const PUDDING_BOWLS = 2;
-export const SHED_RINGS = 2;
-export const SHED_RING_GAP = 0.6;
-export const BOSS_SHED_SPEED = 8;
+export const SHED_ROWS = 2;
+export const SHED_ROW_GAP = 0.6;
+export const BOSS_SHED_SPEED = 2.5;
 export const SNAPS = 2;
 export const SNAP_GAP = 0.9;
 
@@ -224,10 +224,13 @@ export const CRAWL_SPEED = 1;
 export const CRAWL_SLANT = 2;
 export const SHED_GAP = 2.2;
 export const SHED_RANGE = 15;
-export const SHED_COUNT = 9;
-export const SHED_SPEED = 4;
-// Bristles drift to a stop and linger.
-export const BRISTLE_DRAG = 1;
+export const SHED_SLOTS = 9;
+export const SHED_SPEED = 1.4;
+// Bristles spread into a row, then hump along it like the caterpillar.
+export const BRISTLE_SPACING = 1.1;
+export const BRISTLE_DRAG = 2;
+export const HUMP_RATE = 2.5;
+export const HUMP_LAG = 0.8;
 export const BRISTLE_LIFE = 7;
 
 export const LIZARD_HEALTH = 1;
