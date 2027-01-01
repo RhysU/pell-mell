@@ -581,7 +581,7 @@ test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
     const heart = { x: 30, y: 30, lastX: 30, lastY: 30, kind: 'heart', height: 12, lastHeight: 12 };
     Object.assign(mother, { act: 'dangle', clock: 0, heart });
   });
-  await expect(page.locator('#stretch')).toHaveText('Come have some!');
+  await expect(page.locator('#stretch')).toHaveText('Without a single bite');
   await expect(page.locator('#paw')).toBeVisible();
   await expect(page.locator('#notice')).toBeHidden();
 });

@@ -35,7 +35,7 @@ const fillTo = ({ style }, share) => {
 // Show what is left of her shadow, then of the time to catch the heart.
 const ordealOf = ({ act, health, fullHealth, clock }) => {
   if (act === 'guard') return { name: 'Greatly displeased', share: health / fullHealth };
-  if (act === 'dangle') return { name: 'Come have some!', share: 1 - clock / DANGLE_TIME };
+  if (act === 'dangle') return { name: 'Without a single bite', share: 1 - clock / DANGLE_TIME };
   return { name: 'All gone!', share: 0 };
 };
 

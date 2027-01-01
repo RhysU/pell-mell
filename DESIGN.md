@@ -302,7 +302,7 @@ Say "So you're the little puppies!" as he flies. Then hold still, so he can read
 He must shoot her shadow before she will dangle the heart.
 Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
 Show what is left of it in the top bar, then the time left to catch the heart.
-Name the bar in the book's words: "Greatly displeased", "Come have some!", and "All gone!".
+Name the bar in the book's words: "Greatly displeased", "Without a single bite", and "All gone!".
 The heart swings on a string, draws away from him, and beats out rings of shots.
 Hold its fire once he nears, and clear the alert over his head.
 In the last phase it outruns him. Poky slows it enough to catch.
