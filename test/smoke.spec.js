@@ -49,6 +49,14 @@ const playUntilLeft = (page, left) => page.evaluate(async ([left, idle]) => {
   while (run.world.tick < scout.world.tick - left) stepRun(run, idle);
 }, [left, IDLE]);
 
+// Skip the pause after a win, which outlasts a wait on a slow machine.
+const skipToEnd = (page) => page.evaluate(async (idle) => {
+  const { stepRun } = await import(new URL('src/logic/run.js', location));
+  const { run } = window.pellMell;
+  while (!run.world.won) stepRun(run, idle);
+  run.world.lull = 0.1;
+}, IDLE);
+
 const expectEnded = async (page) => {
   await expect(page.locator('#choices')).toBeVisible();
   await expect(message(page)).toHaveText('Tap to try again');
@@ -355,21 +363,26 @@ test('a tap on Poky spends one letter', async ({ page }) => {
 });
 
 test('an eye marks a foe behind, above the controls', async ({ page }) => {
-  await open(page);
+  await open(page, '?god');
   await start(page);
   await page.evaluate(async () => {
     const { createSnake } = await import(new URL('src/logic/snake.js', location));
-    const { puppy, foes } = window.pellMell.run.world;
+    const { world } = window.pellMell.run;
+    const { puppy } = world;
     puppy.y = 30;
-    foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
+    // Drop the barks in flight, since one would fell him.
+    Object.assign(world, { spawnClock: 1e6, barks: [] });
+    // Pin him in place, since he would crawl into view.
+    const pin = (value) => ({ get: () => value, set: () => {} });
+    const snake = createSnake({ x: 0, y: puppy.y - 20 }, puppy);
+    world.foes = [Object.defineProperties(snake, { x: pin(snake.x), y: pin(snake.y) })];
   });
   const eye = page.locator('.alert:not(#notice):visible');
   const controls = await page.locator('#controls').boundingBox();
-  // Measure at once, since the snake soon crawls into view.
-  const spans = () => eye.evaluateAll((eyes) => eyes.map((one) => one.getBoundingClientRect())
-    .map(({ top, bottom }) => ({ top, bottom })));
-  await expect.poll(async () => (await spans())
-    .map(({ top, bottom }) => top > controls.y / 2 && bottom <= controls.y)).toEqual([true]);
+  await expect(eye).toHaveCount(1);
+  const { y, height } = await eye.boundingBox();
+  expect(y).toBeGreaterThan(controls.y / 2);
+  expect(y + height).toBeLessThanOrEqual(controls.y);
 });
 
 test('the first press starts, and already counts', async ({ page }) => {
@@ -455,6 +468,7 @@ test('?boss starts at the boss, and felling him wins the dessert', async ({ page
   await start(page);
   await expect(page.locator('#journey')).toHaveClass('boss');
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await skipToEnd(page);
   await expect(message(page)).toHaveText('Tap to go on');
   await expect(page.locator('#verdict')).toHaveText('As happy as a lark');
   await expect(page.locator('#dessert')).toBeVisible();
@@ -468,6 +482,7 @@ test('a win leads to the next level, with every life back', async ({ page }) => 
     world.lives = 2;
     world.foes[0].health = 0;
   });
+  await skipToEnd(page);
   await expect(message(page)).toHaveText('Tap to go on');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await curtain(page).tap();
@@ -477,7 +492,7 @@ test('a win leads to the next level, with every life back', async ({ page }) => 
   await expect(page.locator('#stretch')).toHaveText('Under the fence');
 });
 
-// Take the last heart, and skip to the end of the silence.
+// Take the last heart.
 const winHerLove = (page) => page.evaluate(() => {
   const { world } = window.pellMell.run;
   const heart = { ...world.puppy, kind: 'heart', height: 1, lastHeight: 1 };
@@ -491,7 +506,8 @@ test('the last level offers itself again', async ({ page }) => {
   await winHerLove(page);
   await expect(page.locator('#love .won')).toHaveCount(3);
   await expect(page.locator('#controls')).toHaveCSS('opacity', '0');
-  await expect(message(page)).toHaveText('Tap to play again', { timeout: 20000 });
+  await skipToEnd(page);
+  await expect(message(page)).toHaveText('Tap to play again');
   await expect(page.locator('#dessert')).toBeHidden();
   await expect(page.locator('#verdict')).toHaveText('');
 });
@@ -624,6 +640,7 @@ test('the start screen sets each volume, and the next level keeps them', async (
   await expect(volumes).toBeHidden();
   await start(page);
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await skipToEnd(page);
   await expect(message(page)).toHaveText('Tap to go on');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await curtain(page).tap();
@@ -693,7 +710,8 @@ test('playing again after a win starts at the beginning', async ({ page }) => {
   await open(page, '?level=4&god');
   await start(page);
   await winHerLove(page);
-  await expect(message(page)).toHaveText('Tap to play again', { timeout: 20000 });
+  await skipToEnd(page);
+  await expect(message(page)).toHaveText('Tap to play again');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await start(page);
   await expect(page.locator('#love .won')).toHaveCount(0);
