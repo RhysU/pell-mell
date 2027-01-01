@@ -43,6 +43,7 @@ function play(world, input) {
   const elapsed = TICK * paceOf(world);
   moveShots(world, elapsed);
   agePuffs(world, elapsed);
+  world.leaving.age += TICK;
   dryPatches(world, elapsed);
   stepFoes(world, elapsed);
   stepBerries(world, elapsed);
@@ -96,9 +97,11 @@ function resume(world, { pokiness = 0, tapped = false } = {}) {
   if (world.atBoss) meetBoss(world);
 }
 
+// Send off every foe and shot as the boss arrives. They fade, and harm nobody.
 function meetBoss(world) {
+  const { foes, shots } = world;
   clearField(world);
-  world.atBoss = true;
+  Object.assign(world, { atBoss: true, leaving: { foes, shots, age: 0 } });
   world.puppy.health = MAX_HEALTH;
   world.foes.push(BOSSES[world.level.boss](world));
 }
@@ -113,5 +116,6 @@ function clearField(world) {
     barks: [],
     berries: [],
     patches: [],
+    leaving: { foes: [], shots: [], age: 0 },
   });
 }

@@ -47,6 +47,7 @@ export const CHASE_SHOT = { speed: 9, life: 4.5 };
 export const FOE_RANGE = 30;
 export const HURT_TIME = 0.12;
 export const PUFF_TIME = 0.35;
+export const FADE_TIME = 0.8;
 
 export const SNAKE_HEALTH = 1;
 export const SNAKE_RADIUS = 0.38;

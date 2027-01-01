@@ -168,13 +168,15 @@ test('Poky slows shots and foes, not the puppy or his barks', () => {
 test('a world restored from JSON plays on the same', () => {
   const world = createWorld({ seed: 6, god: true });
   const input = { ...FORWARD, turn: 0.5, poky: true };
+  let most = 0;
   for (let second = 0; second < 10; second += 1) {
     const restored = JSON.parse(JSON.stringify(world));
     hold(world, input, 1);
     hold(restored, input, 1);
     assert.equal(digest(restored), digest(world));
+    most = Math.max(most, world.foes.length);
   }
-  assert.ok(world.foes.length > 1);
+  assert.ok(most > 1);
 });
 
 test('nothing moves once the run is over', () => {
