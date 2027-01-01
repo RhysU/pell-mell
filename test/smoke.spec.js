@@ -372,7 +372,7 @@ test('the opening sign shows until he starts', async ({ page }) => {
 test('the bar names the stretch and fills', async ({ page }) => {
   await open(page);
   await start(page);
-  await expect(page.locator('#stretch')).toHaveText('Under the fence');
+  await expect(page.locator('#stretch')).toHaveText('Past the fence');
   await page.evaluate(() => { window.pellMell.run.world.puppy.y = 200; });
   await expect(page.locator('#stretch')).toHaveText('Over the bridge');
   const share = async () => (await page.locator('#journey-fill').boundingBox()).width / 330;

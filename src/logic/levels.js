@@ -1,5 +1,5 @@
 const PATH = [
-  { look: 'fence', name: 'Under the fence', length: 60, halfWidth: 6 },
+  { look: 'fence', name: 'Past the fence', length: 60, halfWidth: 6 },
   { look: 'meadow', name: 'Through the meadow', length: 60, halfWidth: 6 },
   { look: 'road', name: 'Down the road', length: 60, halfWidth: 6 },
   { look: 'bridge', name: 'Over the bridge', length: 60, halfWidth: 3 },

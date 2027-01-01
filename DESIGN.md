@@ -70,6 +70,7 @@ Put the UI at the bottom of the screen to avoid obscuring the action.
 Allow two exceptions at the top: a slim level bar and the meter of mother's love.
 Fill the level bar as he nears the hill, so the player sees the end coming. Turn it into the boss's health bar at the boss.
 Name the stretch on the bar as he enters it, in the words of the path above.
+Call the first Past the fence, since he starts beyond it.
 
 Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
 
