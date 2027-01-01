@@ -51,6 +51,14 @@ const nameOf = ({ level, progress, atBoss, mother }) => {
   return atBoss ? level.taunt : stretchAt(level, progress).name;
 };
 
+// Mark each of a pair with the one pattern he shoots, so his bar can match it.
+const markPatterns = (tracks, { foes, level }) => {
+  if (tracks.length === 1) return;
+  for (const { name, patterns } of foes.filter(({ kind }) => kind === 'sibling')) {
+    tracks[level.siblings.indexOf(name)].dataset.pattern = patterns[0];
+  }
+};
+
 const createTrack = (name) => {
   const track = document.createElement('div');
   track.className = `track ${name}`;
@@ -114,6 +122,7 @@ export const createHud = ({ sense, dessert, phases, siblings = ['mother'] }, liv
       track.toggleAttribute('hidden', index >= shares.length);
       fillTo(track.firstElementChild, shares[index] ?? 0);
     });
+    markPatterns(tracks, world);
     journey.classList.toggle('boss', world.atBoss);
     if (stretch.textContent === name) return;
     stretch.textContent = name;
