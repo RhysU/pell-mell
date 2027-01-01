@@ -140,7 +140,7 @@ test('the boss heads off a puppy who runs away', () => {
 });
 
 test('the boss sets off across his aim, either way at random on every life', () => {
-  for (const level of Object.keys(LEVELS)) {
+  for (const level of Object.keys(LEVELS).filter((name) => LEVELS[name].siblings)) {
     const sides = Array.from({ length: 40 }, (_, seed) => {
       const world = createWorld({ seed, boss: true, level: Number(level) });
       return Array.from({ length: LIVES }, () => {

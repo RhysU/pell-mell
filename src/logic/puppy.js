@@ -25,13 +25,13 @@ import { patchUnder, shedHindrance } from './hindrance.js';
 import { clampToHilltop, clampToRoute } from './path.js';
 import { cos, hypot, sin } from './trig.js';
 
-export function createPuppy(y = 0) {
+export function createPuppy(y = 0, facing = 0) {
   return {
     ...placeAt({ x: 0, y }),
-    facing: 0,
-    lastFacing: 0,
+    facing,
+    lastFacing: facing,
     turnRate: 0,
-    course: 0,
+    course: facing,
     speed: 0,
     health: MAX_HEALTH,
     pokiness: 0,

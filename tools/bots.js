@@ -9,7 +9,10 @@ const LONGEST = 600 * TICK_RATE;
 const games = Number(process.argv[2] ?? 100);
 const level = Number(process.argv[3] ?? 1);
 
-const placeOf = ({ level, progress, atBoss }) => (atBoss ? 'boss' : stretchAt(level, progress).look);
+const placeOf = ({ level, progress, atBoss, mother }) => {
+  if (mother) return `phase ${mother.hearts + 1}`;
+  return atBoss ? 'boss' : stretchAt(level, progress).look;
+};
 
 // Time each part from the last fresh start, since a fall begins it again.
 const play = (createBot, seed) => {

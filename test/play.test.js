@@ -23,6 +23,7 @@ import {
 } from '../src/logic/config.js';
 import { distanceBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
+import { phaseOf } from '../src/logic/mother.js';
 import { isOutside, stretchAt } from '../src/logic/path.js';
 import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -74,8 +75,9 @@ function checkPuppy({ level, puppy, progress, atBoss }, before) {
   assert.ok(!isOutside(level, puppy));
 }
 
-function checkFoes({ level, progress, foes }, before) {
-  const { maxFoes } = stretchAt(level, progress);
+function checkFoes(world, before) {
+  const { level, progress, foes, mother } = world;
+  const { maxFoes } = mother ? phaseOf(world) : stretchAt(level, progress);
   assert.ok(foes.length <= Math.max(before, maxFoes * MAX_HASTE));
   assert.ok(foes.every(({ health }) => health > 0));
   const snakes = foes.filter(({ kind }) => kind === 'snake');

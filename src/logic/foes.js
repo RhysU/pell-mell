@@ -26,7 +26,7 @@ export function stepFoes(world, elapsed) {
     foe.hurt = Math.max(0, foe.hurt - elapsed);
     KINDS[foe.kind].step(world, foe, elapsed);
   }
-  if (!world.atBoss) world.foes = world.foes.filter((foe) => distanceBetween(foe, world.puppy) <= FOE_RANGE);
+  world.foes = world.foes.filter((foe) => foe.kind === 'sibling' || distanceBetween(foe, world.puppy) <= FOE_RANGE);
 }
 
 export function agePuffs(world, elapsed) {

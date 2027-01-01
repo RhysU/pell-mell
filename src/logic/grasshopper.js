@@ -31,17 +31,24 @@ export const grasshopper = {
 
 export function createGrasshopper(world, behindChance = LAND_BEHIND_CHANCE) {
   const angle = landingAngle(world, behindChance);
-  const grasshopper = {
+  const grasshopper = landGrasshopper(world, spotAround(world.level, world.puppy, angle, GRASSHOPPER_DISTANCE));
+  leapTo(grasshopper, landingSpot(world, angle, LANDING));
+  return grasshopper;
+}
+
+export function landGrasshopper({ puppy }, spot) {
+  return {
     kind: 'grasshopper',
-    ...placeAt(spotAround(world.level, world.puppy, angle, GRASSHOPPER_DISTANCE)),
+    ...placeAt(spot),
+    facing: angleTo(spot, puppy),
     health: GRASSHOPPER_HEALTH,
     age: 0,
     hurt: 0,
     height: 0,
     lastHeight: 0,
+    phase: 'rest',
+    clock: 0,
   };
-  leapTo(grasshopper, landingSpot(world, angle, LANDING));
-  return grasshopper;
 }
 
 function step(world, grasshopper, elapsed) {

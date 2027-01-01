@@ -33,8 +33,8 @@ const level = LEVELS[options.level];
 let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
-// Crawl in under the fence, unless he starts at the boss or asks for less motion.
-const isStill = options.boss || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Crawl in under the fence, unless he starts at the boss, goes home to Mother, or asks for less motion.
+const isStill = options.boss || level.phases || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let entered = isStill ? ENTRANCE_TIME : 0;
 
 // Show the level and the lives in the address, so anyone can see how to change them.
@@ -75,8 +75,8 @@ const showCurtain = (text) => {
 const finish = () => {
   const { won } = run.world;
   showCurtain(won ? winPrompt : 'Tap to try again');
-  dessert.hidden = !won;
-  if (won) verdict.textContent = level.triumph;
+  dessert.hidden = !won || !level.dessert;
+  if (won) verdict.textContent = level.triumph ?? '';
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';
@@ -198,7 +198,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
-dessert.src = addressOf(level.dessert);
+if (level.dessert) dessert.src = addressOf(level.dessert);
 sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
 message.hidden = true;

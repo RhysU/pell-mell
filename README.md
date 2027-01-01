@@ -18,7 +18,7 @@ Check the frame rate on the phone at https://rhysu.github.io/pell-mell/?shots=30
 
 Add `?god` to take hits without harm.
 Add `?boss` to start at the boss.
-Change `level=1` in the address to pick a level. Levels 1 to 3 exist so far.
+Change `level=1` in the address to pick a level. Mother is level 4.
 Add `?mute` to start without sound.
 Change `lives=3` to play with 1 to 9 lives.
 A bad value falls back to its default.
