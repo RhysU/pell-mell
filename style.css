@@ -439,11 +439,12 @@ body {
   animation: pat 2.6s ease-in-out infinite;
 }
 
-.coaxing #pat {
+/* Wait for play, since the paw would cover the link. */
+.coaxing:not(.waiting) #pat {
   display: block;
 }
 
-.coaxing [data-button=poky] {
+.coaxing:not(.waiting) [data-button=poky] {
   animation: dip 2.6s ease-in-out infinite;
 }
 

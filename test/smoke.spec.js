@@ -577,6 +577,15 @@ test('a paw pats Poky until he first tries it in each life', { tag: '@chromium' 
   await expect(paw).toBeVisible();
 });
 
+test('the paw waits for play, clear of the link', async ({ page }) => {
+  await open(page, '?level=4');
+  await expect(page.locator('body')).toHaveClass(/coaxing/);
+  await expect(page.locator('#source')).toBeVisible();
+  await expect(page.locator('#pat')).toBeHidden();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('#pat')).toBeVisible();
+});
+
 test('the opening sign shows until he starts', async ({ page }) => {
   await open(page);
   await expect(page.locator('#sign')).toContainText('No desserts ever');
