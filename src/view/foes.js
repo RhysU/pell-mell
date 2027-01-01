@@ -12,7 +12,7 @@ const SNAKE = {
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
 const SWELL_TIME = 0.6;
-const SCUTTLE = { rate: 40, sway: 0.14 };
+const SPIDER = { size: 2.9, height: 0.25, stepRate: 40 };
 const CLUMP = { size: 1.9, lift: 0.6 };
 
 const createSnakes = (art) => {
@@ -90,13 +90,30 @@ const createToads = (art) => createLeapers(art, {
   lift: 0.55,
 });
 
-// Rock a spider from leg to leg as it scurries.
-const createSpiders = (art) => createLeapers(art, {
-  looks: { spider: { image: 'spider', width: 1.55, height: 1.65 } },
-  lookOf: () => 'spider',
-  lift: 0.75,
-  swayOf: ({ phase, age }) => (phase === 'scurry' ? Math.sin(age * SCUTTLE.rate) * SCUTTLE.sway : 0),
-});
+// Lay a spider flat on the ground, head first.
+const createSpiders = (art) => {
+  const geometry = layFlat(new PlaneGeometry(SPIDER.size, SPIDER.size).rotateZ(Math.PI));
+  const skin = createSkin(art.spider);
+  const shade = shadowMaterial.clone();
+  shade.map = art.spider;
+  const pool = createPool(() => {
+    const shadow = createShadow(geometry, shade);
+    const body = new Mesh(geometry);
+    body.position.y = SPIDER.height;
+    body.renderOrder = 7;
+    return { object: new Group().add(shadow, body), body };
+  });
+  return { ...pool, pose: (parts, ...rest) => poseSpider(parts, skin, ...rest) };
+};
+
+// Mirror the spider over and over as it scurries, to swap its legs.
+const poseSpider = ({ object, body }, skin, foe, alpha) => {
+  const swaps = foe.phase === 'scurry' && Math.sin(foe.age * SPIDER.stepRate) < 0;
+  object.position.set(lerp(foe.lastX, foe.x, alpha), 0, -lerp(foe.lastY, foe.y, alpha));
+  object.rotation.y = -foe.facing;
+  object.scale.x = swaps ? -1 : 1;
+  wear(body, skin, foe);
+};
 
 export const createFoes = (art) => {
   const flocks = {

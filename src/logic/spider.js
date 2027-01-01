@@ -7,13 +7,14 @@ import {
   SCURRY_VEER,
   SPIDER_HEALTH,
   SPIDER_RADIUS,
+  SPIDER_TURN_SPEED,
   SPIT_COUNT,
   SPIT_FAN,
   SPIT_GAP,
   SPIT_RANGE,
   SPIT_SPEED,
 } from './config.js';
-import { angleTo, distanceBetween, isBehind, placeAt } from './geometry.js';
+import { angleTo, approach, distanceBetween, isBehind, placeAt, turnBetween } from './geometry.js';
 import { followArc, landingSpot, startLeap } from './leap.js';
 import { reachAt } from './path.js';
 import { nextRandom } from './random.js';
@@ -33,9 +34,11 @@ export function createSpider(world, heading) {
   const side = nextRandom(random) < 0.5 ? -1 : 1;
   const veer = SCURRY_VEER.least + nextRandom(random) * (SCURRY_VEER.most - SCURRY_VEER.least);
   const spot = landingSpot(world, heading + side * veer, { time: SCURRY_TIME, near: SCURRY_NEAR, far: SCURRY_FAR });
+  const entrance = entranceTo(world, spot);
   const spider = {
     kind: 'spider',
-    ...placeAt(entranceTo(world, spot)),
+    ...placeAt(entrance),
+    facing: angleTo(entrance, spot),
     health: SPIDER_HEALTH,
     age: 0,
     hurt: 0,
@@ -59,7 +62,7 @@ function entranceTo({ level, puppy }, { x, y }) {
 function step(world, spider, elapsed) {
   spider.clock += elapsed;
   if (spider.phase === 'scurry') scurry(world, spider);
-  else lurk(world, spider);
+  else lurk(world, spider, elapsed);
 }
 
 // String a strand on arrival, to last as long as the spider does.
@@ -67,7 +70,10 @@ function scurry(world, spider) {
   if (followArc(spider, SCURRY_TIME, 0)) Object.assign(spider, { phase: 'lurk', clock: 0, web: spinWeb(world, spider) });
 }
 
-function lurk(world, spider) {
+// Turn to face the puppy, and spit when he is near.
+function lurk(world, spider, elapsed) {
+  const turn = turnBetween(spider.facing, angleTo(spider, world.puppy));
+  spider.facing += approach(0, turn, SPIDER_TURN_SPEED * elapsed);
   if (spider.clock < SPIT_GAP) return;
   spider.clock -= SPIT_GAP;
   if (distanceBetween(spider, world.puppy) <= SPIT_RANGE) spit(world, spider);
