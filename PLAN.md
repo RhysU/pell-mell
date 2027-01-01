@@ -100,4 +100,4 @@ Make these sounds:
 - Pokiness starting and ending
 - Each boss weapon
 - A heart collected
-- Music for the levels and Mother, then silence for the ending
+- Music for the levels and Mother, then a lullaby for the ending

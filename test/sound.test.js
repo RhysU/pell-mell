@@ -5,11 +5,14 @@ import { LEVELS } from '../src/logic/levels.js';
 import { hurtPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
+import { BERCEUSE } from '../src/sound/berceuse.js';
 import { cuesOf } from '../src/sound/cues.js';
-import { renderPrelude } from '../src/sound/piano.js';
+import { renderPiece } from '../src/sound/piano.js';
 import { PRELUDES } from '../src/sound/preludes.js';
 import { readBars, readScore } from '../src/sound/score.js';
 import { addShot, assertClose, hold, hushPuppy, IDLE, quietWorld } from './helpers.js';
+
+const PIECES = { ...PRELUDES, Berceuse: BERCEUSE };
 
 const cuesOver = (world, seconds) => {
   const cues = [];
@@ -21,14 +24,14 @@ test('every level has a prelude', () => {
   for (const { prelude } of Object.values(LEVELS)) assert.ok(prelude in PRELUDES);
 });
 
-test('every bar of every prelude is full, and the voices end together', () => {
-  for (const [number, { beats, voices }] of Object.entries(PRELUDES)) {
+test('every bar of every piece is full, and the voices end together', () => {
+  for (const [name, { beats, voices }] of Object.entries(PIECES)) {
     const all = voices.map(readBars);
     for (const bars of all) {
-      assert.equal(bars.length, all[0].length, `No. ${number}`);
+      assert.equal(bars.length, all[0].length, name);
       bars.forEach((bar, index) => {
         const length = bar.reduce((sum, chord) => sum + chord.length, 0);
-        assert.ok(Math.abs(length - beats) < 1e-9, `No. ${number}, bar ${index} has ${length} beats`);
+        assert.ok(Math.abs(length - beats) < 1e-9, `${name}, bar ${index} has ${length} beats`);
       });
     }
   }
@@ -42,9 +45,9 @@ test('a score reads as pitches in time', () => {
   notes.forEach(({ frequency }, index) => assertClose(frequency, [440, 880, 220, 880, 220][index]));
 });
 
-test('the piano plays each prelude without clipping, and falls silent before it repeats', () => {
-  for (const prelude of Object.values(PRELUDES)) {
-    const samples = renderPrelude(prelude);
+test('the piano plays each piece without clipping, and falls silent by its end', () => {
+  for (const piece of Object.values(PIECES)) {
+    const samples = renderPiece(piece);
     const peak = samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
     assert.ok(peak > 0.1 && peak < 0.35, `The peak is ${peak}`);
     assert.ok(Math.abs(samples.at(-1)) < 0.001);

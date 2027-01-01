@@ -745,6 +745,36 @@ test('the last level offers itself again', async ({ page }) => {
   await expect(page.locator('#verdict')).toHaveText('');
 });
 
+test('the lullaby plays once at the end, and on behind the curtain', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { start } = AudioBufferSourceNode.prototype;
+    window.pieces = [];
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.pieces.push(this);
+      return start.apply(this, args);
+    };
+    // Note what the game asks, since a machine without a speaker never runs the sound.
+    for (const name of ['resume', 'suspend']) {
+      const original = AudioContext.prototype[name];
+      AudioContext.prototype[name] = function () {
+        window.lastAsked = name;
+        return original.call(this);
+      };
+    }
+  });
+  const loops = () => page.evaluate(() => window.pieces.map(({ loop }) => loop));
+  await open(page, '?level=4&god');
+  await start(page);
+  expect(await loops()).toEqual([true]);
+  await winHerLove(page);
+  await skipToEnd(page);
+  await expect(message(page)).toHaveText('Tap to play again');
+  expect(await loops()).toEqual([true, false]);
+  expect(await page.evaluate(() => window.lastAsked)).toBe('resume');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  expect(await page.evaluate(() => window.lastAsked)).toBe('suspend');
+});
+
 test('each level alerts one sense', async ({ page }) => {
   for (const [level, sense] of [[1, 'sight'], [2, 'hearing'], [3, 'smell']]) {
     await open(page, `?level=${level}`);

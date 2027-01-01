@@ -74,6 +74,7 @@ const LEVEL_FOUR = {
   farewell: 'Dear me.',
   scoldings: ['So you’re the little puppies!', 'What? Good little puppies?'],
   prelude: 20,
+  lullaby: true,
   stretches: [{ look: 'yard', name: 'Home', start: 0, length: 20, halfWidth: 6, clumps: { path: 0, sides: 16 } }],
   phases: [
     {
