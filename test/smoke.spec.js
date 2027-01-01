@@ -412,15 +412,21 @@ test('a blanket covers the view until he spins free', async ({ page }) => {
 });
 
 test('cream says to tap Poky, until he does or it wears off', async ({ page }) => {
-  await open(page, '?god&boss');
+  // Hold off the foes, whose hits charge Pokiness.
+  const set = (state, mine = {}) => page.evaluate(([state, mine]) => {
+    const { world } = window.pellMell.run;
+    Object.assign(world, { spawnClock: 1e6 }, state);
+    Object.assign(world.puppy, mine);
+  }, [state, mine]);
+  await open(page, '?god');
   await start(page);
-  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { cream: 1e6, pokiness: 50 }));
+  await set({}, { cream: 1e6, pokiness: 50 });
   await expect(page.locator('#cry')).toHaveText('Sugar rush! Tap Poky!');
-  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { pokiness: 0 }));
+  await set({}, { pokiness: 0 });
   await expect(page.locator('#cry')).toHaveText('Sugar rush!');
-  await page.evaluate(() => Object.assign(window.pellMell.run.world, { slow: true }));
+  await set({ slow: true }, { pokiness: 100, drainTo: 0 });
   await expect(page.locator('#cry')).toBeHidden();
-  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { cream: 0 }));
+  await set({}, { cream: 0 });
   await expect(page.locator('#cream')).toBeHidden();
 });
 
