@@ -10,6 +10,7 @@
 }
 
 :root {
+  --phone: 430px;
   --cream: #f1efe6;
   --umber: #3f2c27;
   --napkin: #e8d25c;
@@ -337,10 +338,11 @@ body {
   pointer-events: none;
 }
 
+/* Ignore the bottom inset, which full screen drops, so the controls never move. */
 #controls {
   position: absolute;
   inset: auto 0 0;
-  padding: 0 8px env(safe-area-inset-bottom);
+  padding: 0 8px;
 }
 
 #lives {
@@ -385,6 +387,8 @@ body {
 #pad {
   position: relative;
   display: grid;
+  max-width: var(--phone);
+  margin: 0 auto;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
@@ -613,6 +617,8 @@ body {
   left: 12px;
   right: 12px;
   display: grid;
+  max-width: var(--phone);
+  margin: 0 auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   padding: 0 12px 0 4px;
