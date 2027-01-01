@@ -37,6 +37,14 @@ const sharesOf = ({ level, progress, atBoss, foes }) => {
   return level.siblings.map((name) => (foes.find((foe) => foe.name === name)?.health ?? 0) / level.bossHealth);
 };
 
+// Mark each of a pair with the one pattern he shoots, so his bar can match it.
+const markPatterns = (tracks, { foes, level }) => {
+  if (level.siblings.length === 1) return;
+  for (const { name, patterns } of foes.filter(({ kind }) => kind === 'sibling')) {
+    tracks[level.siblings.indexOf(name)].dataset.pattern = patterns[0];
+  }
+};
+
 const createTrack = (name) => {
   const track = document.createElement('div');
   track.className = `track ${name}`;
@@ -61,6 +69,9 @@ const bannerOf = ({ lull, won, lives }) => {
   if (lull <= 0 || won) return '';
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
+
+// Coax him to try Poky, until he first does in each life.
+const isCoaxing = ({ puppy, lull, over }) => !puppy.poked && lettersOf(puppy) > 0 && lull <= 0 && !over;
 
 export const createHud = ({ sense, dessert, siblings }, lives) => {
   const controls = element('controls');
@@ -91,6 +102,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
       track.toggleAttribute('hidden', index >= shares.length);
       fillTo(track.firstElementChild, shares[index] ?? 0);
     });
+    markPatterns(tracks, world);
     journey.classList.toggle('boss', world.atBoss);
     if (stretch.textContent === name) return;
     stretch.textContent = name;
@@ -141,6 +153,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
     banner.textContent = bannerOf(world);
     [...heads.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);
+    document.body.classList.toggle('coaxing', isCoaxing(world));
     placePaw(trail, top, bottom);
     // Clear the air above a tumbling puppy.
     placeAlert(headAlert, world.puppy.shoved === 0 && notice);

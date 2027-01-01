@@ -251,12 +251,25 @@ body {
   background: #e08a78;
 }
 
-.boss .cook div {
-  background: #e3b75f;
+/* Shade each coat into the color of his shots. An even mix of tan and blue turns to mud. */
+.boss [data-pattern] div {
+  background: linear-gradient(var(--coat) 35%, color-mix(in srgb, var(--coat), var(--shot) 75%));
 }
 
-.boss .bully div {
-  background: #a89c96;
+.cook {
+  --coat: #e3b75f;
+}
+
+.bully {
+  --coat: #a89c96;
+}
+
+[data-pattern="bristles"] {
+  --shot: #3e7bd3;
+}
+
+[data-pattern="snaps"] {
+  --shot: #d6792f;
 }
 
 #stretch {
@@ -374,6 +387,7 @@ body {
 }
 
 #pad {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -412,6 +426,35 @@ body {
   inset: 0;
   background: var(--napkin);
   transform-origin: left;
+}
+
+/* Pat Poky twice, then rest. The button dips under each pat. */
+#pat {
+  position: absolute;
+  top: calc(100% - 42px);
+  right: 30px;
+  display: none;
+  width: 72px;
+  pointer-events: none;
+  animation: pat 2.6s ease-in-out infinite;
+}
+
+.coaxing #pat {
+  display: block;
+}
+
+.coaxing [data-button=poky] {
+  animation: dip 2.6s ease-in-out infinite;
+}
+
+@keyframes pat {
+  0%, 14%, 24%, 40%, 100% { transform: translateY(10px) scale(1.12); }
+  19%, 31% { transform: none; }
+}
+
+@keyframes dip {
+  0%, 16%, 23%, 28%, 36%, 100% { transform: none; }
+  19%, 31% { transform: translateY(4px) scale(0.98); background: #e6cfa6; }
 }
 
 [data-button=poky].full {
@@ -477,10 +520,27 @@ body {
   font-size: 32px;
 }
 
+/* Stand the sign in the open, and leave the controls to start the game. */
+.waiting #curtain {
+  place-content: start center;
+  padding-top: calc(96px + env(safe-area-inset-top));
+  background: none;
+  pointer-events: none;
+}
+
+.waiting [data-button=forward] {
+  background: var(--napkin);
+  animation: glow 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 4px 1px #fffce0; }
+  to { box-shadow: 0 0 20px 8px #fffce0; }
+}
+
 #sign {
   position: relative;
   width: 300px;
-  margin-top: -80px;
 }
 
 #sign img {

@@ -3,6 +3,7 @@ export const TICK = 1 / TICK_RATE;
 
 export const LIVES = 3;
 export const LULL_TIME = 1.5;
+export const WIN_TIME = 3.5;
 
 // Open ground has a limit, too far to meet.
 export const OPEN_REACH = 100;
@@ -59,6 +60,9 @@ export const SNAKE_NEAR_RANGE = 2.5;
 export const SNAKE_SHOT_GAP = 0.4;
 export const SNAKE_SHOT_SPEED = 3.5;
 export const SNAKE_ROUSE_RANGE = 8;
+
+export const CLUMP_RADIUS = 0.8;
+export const CLUMP_SPREAD = 32;
 
 export const GRASSHOPPER_HEALTH = 1;
 export const GRASSHOPPER_RADIUS = 0.45;

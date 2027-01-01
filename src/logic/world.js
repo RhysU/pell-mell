@@ -1,6 +1,7 @@
 import { stepBarks } from './barks.js';
-import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, TICK } from './config.js';
+import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, TICK, WIN_TIME } from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
+import { cutGrass, growGrass } from './grass.js';
 import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
 import { dryPatches, stepLobs } from './lobs.js';
@@ -23,6 +24,8 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
     over: false,
     god,
     puffs: [],
+    seed,
+    still: false,
   };
   resume(world);
   return world;
@@ -30,7 +33,8 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
 
 export function stepWorld(world, input) {
   if (world.over) return;
-  if (world.lull > 0) rest(world);
+  world.still = world.lull > 0;
+  if (world.still) rest(world);
   else play(world, input);
   world.tick += 1;
 }
@@ -46,6 +50,7 @@ function play(world, input) {
   stepFoes(world, elapsed);
   stepLobs(world, elapsed);
   if (!world.atBoss) stepSpawner(world, elapsed);
+  cutGrass(world);
   landBarks(world);
   landShots(world);
   touchPuppy(world);
@@ -67,7 +72,7 @@ function fall(world) {
 
 function win(world) {
   world.won = true;
-  world.lull = LULL_TIME;
+  world.lull = WIN_TIME;
 }
 
 // Hold still after a fall or a win, then move on.
@@ -79,10 +84,11 @@ function rest(world) {
   else resume(world, world.puppy);
 }
 
-// Start at the boss once he has reached it.
+// Start at the boss once he has reached it. Grow back the grass.
 function resume(world, { pokiness = 0, tapped = false } = {}) {
   const y = world.atBoss ? goalOf(world.level) : 0;
   Object.assign(world, { puppy: { ...createPuppy(y), pokiness, tapped }, progress: y, idle: 0 });
+  world.clumps = growGrass(world.level, world.seed);
   clearField(world);
   if (world.atBoss) meetBoss(world);
 }

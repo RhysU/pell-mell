@@ -19,6 +19,7 @@ import {
   TICK,
   TURN_SPEED,
   WALK_SPEED,
+  WIN_TIME,
 } from '../src/logic/config.js';
 import { ARMS } from '../src/logic/arms.js';
 import { shovePuppy } from '../src/logic/hindrance.js';
@@ -157,13 +158,23 @@ test('the boss sets off across his aim, either way at random on every life', () 
   }
 });
 
+test('grass grows back after a fall', () => {
+  const world = createWorld({ seed: 1 });
+  const { clumps } = world;
+  world.clumps = [];
+  world.puppy.health = 0;
+  hold(world, IDLE, LULL);
+  assert.equal(world.lives, LIVES - 1);
+  assert.deepEqual(world.clumps, clumps);
+});
+
 test('felling the boss wins the run', () => {
   const { world, sibling } = bossWorld();
   sibling.health = 1;
   world.barks.push({ x: sibling.x, y: sibling.y, vx: 0, vy: 0 });
   stepWorld(world, IDLE);
   assert.deepEqual([world.won, world.over], [true, false]);
-  hold(world, IDLE, LULL);
+  hold(world, IDLE, WIN_TIME + 2 * TICK);
   assert.deepEqual([world.lives, world.over], [LIVES, true]);
 });
 
