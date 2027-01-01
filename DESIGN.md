@@ -364,6 +364,7 @@ Build a no-install web game that loads straight from GitHub:
 
 - Host on GitHub Pages from the public repository.
 - Render a perspective view with WebGL and flat sprites. Keep a copy of three.js in the repository.
+- Swell Poky's head, body, and limbs into half ellipsoids. Turn his head first as he steers.
 - Letter everything in Grandstander, kept in the repository under its open license.
 - Show the build ID and frame rate in the lower left as a faint monospace overlay, such as "a3763e7 vibing at 60 fps".
 - Use no build step. Serve plain HTML and JavaScript modules as committed, but for a build ID stamped on publishing.
