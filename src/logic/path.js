@@ -28,12 +28,16 @@ function wallsAt({ stretches }, y) {
   return stretches.find(({ walled, start, length }) => walled && (y > start || start === 0) && y < start + length);
 }
 
+export function reachAt(level, y) {
+  return wallsAt(level, y)?.halfWidth ?? Infinity;
+}
+
 export function isOutside(level, { x, y }) {
-  return Math.abs(x) > (wallsAt(level, y)?.halfWidth ?? Infinity);
+  return Math.abs(x) > reachAt(level, y);
 }
 
 export function isAtWall(level, { x, y }) {
-  return Math.abs(x) === wallsAt(level, y)?.halfWidth;
+  return Math.abs(x) === reachAt(level, y);
 }
 
 // Stop a mover at the nearest wall or bank. Slide him along a bank toward the bridge.
@@ -62,7 +66,7 @@ export function clampToHilltop(level, { x, y }) {
 
 // Find a spot at this distance. Slide it along a wall, or turn it back from the water.
 export function spotAround(level, { x, y }, angle, distance) {
-  const reach = wallsAt(level, y)?.halfWidth ?? Infinity;
+  const reach = reachAt(level, y);
   const spotX = clamp(x + sin(angle) * distance, -reach, reach);
   const along = Math.sqrt(Math.max(0, distance * distance - (spotX - x) * (spotX - x)));
   const stride = cos(angle) < 0 ? -along : along;

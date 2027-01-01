@@ -8,6 +8,7 @@ const SIZE = { width: 1.1, height: 1.66 };
 const STRIDE = 0.7;
 const FALLEN = 1.4;
 const CREAM = { size: 1.3, height: 1.4, ahead: 0.1 };
+const MIRE = { width: 1.9, height: 1, lift: 0.4, behind: 0.75 };
 const BLINKS_PER_SECOND = 8;
 
 export const createPuppy = (art) => {
@@ -24,15 +25,20 @@ export const createPuppy = (art) => {
   cream.rotation.x = TILT - Math.PI / 2;
   cream.position.set(0, CREAM.height, -CREAM.ahead);
   cream.renderOrder = 8;
-  group.add(cream);
+  const mire = new Mesh(new PlaneGeometry(MIRE.width, MIRE.height), cutout(art.mire));
+  mire.rotation.x = TILT - Math.PI / 2;
+  mire.position.set(0, MIRE.lift, MIRE.behind);
+  mire.renderOrder = 8;
+  group.add(cream, mire);
 
-  const place = ({ x, y, facing }, { grace, speed, health, blanketed, cream: creamed }) => {
+  const place = ({ x, y, facing }, { grace, speed, health, blanketed, cream: creamed }, mired) => {
     walked += Math.hypot(x - group.position.x, y + group.position.z);
     body.material = speed > 0 ? steps[Math.floor(walked / STRIDE) % 2] : standing;
     if (blanketed) body.material = draped;
     body.visible = (grace * BLINKS_PER_SECOND) % 1 < 0.5;
     body.rotation.z = health > 0 ? 0 : FALLEN;
     cream.visible = creamed > 0;
+    mire.visible = Boolean(mired);
     group.position.set(x, 0, -y);
     group.rotation.y = -facing;
   };

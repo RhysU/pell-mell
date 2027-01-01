@@ -1,5 +1,6 @@
-import { CREAM_TIME, FAST_SCALE, PATCH_RADIUS, SLOW_SCALE, TICK } from './config.js';
+import { CREAM_TIME, FAST_SCALE, PATCHES, SHOVE_SPEED, SHOVE_TIME, SLOW_SCALE, TICK } from './config.js';
 import { distanceBetween } from './geometry.js';
+import { pushPuppy } from './puppy.js';
 
 // Hinder him one way at a time: a blanket, else cream.
 export function creamPuppy({ puppy }) {
@@ -16,14 +17,22 @@ export function blanketPuppy({ puppy }) {
   Object.assign(puppy, { blanketed: true, spun: 0, cream: 0 });
 }
 
-export function isSlipping({ puppy, patches }) {
-  if (puppy.blanketed) return false;
-  return patches.some((patch) => distanceBetween(patch, puppy) <= PATCH_RADIUS);
+export function shovePuppy(world, spot) {
+  pushPuppy(world, spot, SHOVE_SPEED);
+  world.puppy.shoved = SHOVE_TIME;
 }
 
-// Wear off the cream, and throw off the blanket after one full turn.
+// Find the patch he stands in. A blanket spares him the ground.
+export function patchUnder({ puppy, patches }, kind) {
+  if (puppy.blanketed) return undefined;
+  const isUnder = (patch) => distanceBetween(patch, puppy) <= PATCHES[kind].radius;
+  return patches.findLast((patch) => patch.kind === kind && isUnder(patch));
+}
+
+// Wear off the cream and the shove, and throw off the blanket after one full turn.
 export function shedHindrance(puppy) {
   puppy.cream = Math.max(0, puppy.cream - TICK);
+  puppy.shoved = Math.max(0, puppy.shoved - TICK);
   if (!puppy.blanketed) return;
   puppy.spun += puppy.turnRate * TICK;
   puppy.blanketed = Math.abs(puppy.spun) < 2 * Math.PI;

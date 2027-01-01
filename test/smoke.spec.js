@@ -353,7 +353,7 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
     const { puppy, foes } = window.pellMell.run.world;
     foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
   });
-  const eye = page.locator('.eye:not(#notice):visible');
+  const eye = page.locator('.alert:not(#notice):visible');
   await expect(eye).toHaveCount(1);
   const box = await eye.boundingBox();
   const controls = await page.locator('#controls').boundingBox();
@@ -396,9 +396,62 @@ test('?boss starts at the boss, and felling him wins the dessert', async ({ page
   await start(page);
   await expect(page.locator('#journey')).toHaveClass('boss');
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
-  await expect(message(page)).toHaveText('Tap to play again');
+  await expect(message(page)).toHaveText('Tap to go on');
   await expect(page.locator('#verdict')).toHaveText('As happy as a lark');
   await expect(page.locator('#dessert')).toBeVisible();
+});
+
+test('a win leads to the next level, with every life back', async ({ page }) => {
+  await open(page, '?boss&lives=4');
+  await start(page);
+  await page.evaluate(() => {
+    const { world } = window.pellMell.run;
+    world.lives = 2;
+    world.foes[0].health = 0;
+  });
+  await expect(message(page)).toHaveText('Tap to go on');
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await curtain(page).tap();
+  await expect(page.locator('#sign')).toContainText('Don’t ever ever');
+  expect(new URL(page.url()).search).toBe('?level=2&lives=4');
+  await start(page);
+  await expect(page.locator('#stretch')).toHaveText('Under the fence');
+});
+
+test('the last level offers itself again', async ({ page }) => {
+  await open(page, '?level=2&boss');
+  await start(page);
+  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await expect(message(page)).toHaveText('Tap to play again');
+  await expect(page.locator('#dessert')).toHaveAttribute('src', /custard/);
+});
+
+test('each level alerts one sense', async ({ page }) => {
+  for (const [level, sense] of [[1, 'sight'], [2, 'hearing']]) {
+    await open(page, `?level=${level}`);
+    await expect(page.locator(`#notice .${sense}`)).toHaveCount(1);
+    await expect(page.locator('#notice .sense')).toHaveCount(1);
+  }
+});
+
+test('custard and a shove show while they last', async ({ page }) => {
+  await open(page, '?level=2&god');
+  await start(page);
+  await page.evaluate(() => {
+    const { puppy, patches } = window.pellMell.run.world;
+    patches.push({ kind: 'mire', x: puppy.x, y: puppy.y, age: 0 });
+  });
+  await expect(page.locator('#custard')).toBeVisible();
+  await page.evaluate(() => { window.pellMell.run.world.puppy.shoved = 1e6; });
+  await expect(page.locator('#shove')).toBeVisible();
+  await expect(page.locator('#custard')).toBeHidden();
+  await page.evaluate(() => { window.pellMell.run.world.puppy.shoved = 0; });
+  await expect(page.locator('#custard')).toBeVisible();
+  await page.evaluate(() => { window.pellMell.run.world.patches = []; });
+  await expect(page.locator('#custard')).toBeHidden();
+  await page.evaluate(() => { window.pellMell.run.world.puppy.shoved = 1; });
+  await expect(page.locator('#shove')).toBeVisible();
+  await expect(page.locator('#shove')).toBeHidden();
 });
 
 test('a blanket covers the view until he spins free', async ({ page }) => {

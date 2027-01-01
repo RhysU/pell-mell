@@ -22,9 +22,9 @@ export const createLanding = (size) => {
   const object = new Group().add(zone, fill);
   zone.scale.setScalar(size);
 
-  const place = (leaper, x, y) => {
+  const place = (leaper, x, y, share = leapShare(leaper, x, y)) => {
     object.position.set(leaper.landX, HEIGHT, -leaper.landY);
-    fill.scale.setScalar(size * leapShare(leaper, x, y));
+    fill.scale.setScalar(size * share);
   };
 
   return { object, place };

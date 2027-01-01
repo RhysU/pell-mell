@@ -10,8 +10,10 @@ const PATH = [
 // Draw each stretch's foes evenly from its list, so repeat a foe to favor it.
 const LEVEL_ONE = {
   sign: 'No desserts ever unless puppies never dig holes under this fence again!',
+  sense: 'sight',
   dessert: 'shortcake',
   boss: 'sibling',
+  bossHealth: 25,
   taunt: 'What in the world are you doing?',
   triumph: 'As happy as a lark',
   crowd: ['snakeAhead', 'snakeBehind', 'grasshopper'],
@@ -25,7 +27,26 @@ const LEVEL_ONE = {
   }),
 };
 
-export const LEVELS = { 1: LEVEL_ONE };
+const LEVEL_TWO = {
+  sign: 'Don’t ever ever dig holes under this fence!',
+  sense: 'hearing',
+  dessert: 'custard',
+  boss: 'sibling',
+  bossHealth: 25,
+  taunt: 'What in the world are you doing?',
+  triumph: 'As happy as a lark',
+  crowd: ['toad', 'spider', 'spiderBehind'],
+  stretches: layPath({
+    fence: { spawnGap: 4, maxFoes: 1, foes: ['toad'] },
+    meadow: { spawnGap: 2.6, maxFoes: 3, foes: ['toad'] },
+    road: { spawnGap: 3, maxFoes: 1, foes: ['spider'] },
+    bridge: { spawnGap: 2.5, maxFoes: 2, foes: ['spider'] },
+    grass: { spawnGap: 3, maxFoes: 2, foes: ['spiderBehind', 'toad'] },
+    hill: { spawnGap: 2.4, maxFoes: 3, foes: ['toad', 'spider', 'spiderBehind'] },
+  }),
+};
+
+export const LEVELS = { 1: LEVEL_ONE, 2: LEVEL_TWO };
 
 function layPath(patterns) {
   let start = 0;

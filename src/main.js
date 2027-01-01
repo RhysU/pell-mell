@@ -5,7 +5,7 @@ import { createInput } from './input.js';
 import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
-import { loadArt } from './view/art.js';
+import { addressOf, loadArt } from './view/art.js';
 import { createView } from './view/view.js';
 
 const MASHING_TIME = 600;
@@ -24,6 +24,7 @@ const replaying = element('replaying');
 const rate = element('rate');
 
 const { shots, ...options } = readAddress(location.search);
+const level = LEVELS[options.level];
 let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
@@ -36,9 +37,12 @@ const showAddress = () => {
 showAddress();
 
 const drift = createDrift(shots, run.world.puppy);
-const view = createView(canvas, await loadArt(), LEVELS[options.level]);
-const hud = createHud(options.lives);
+const view = createView(canvas, await loadArt(), level);
+const hud = createHud(level, options.lives);
 const input = createInput(element('controls'));
+
+const hasNextLevel = options.level + 1 in LEVELS;
+const winPrompt = hasNextLevel ? 'Tap to go on' : 'Tap to play again';
 
 const isReplay = () => run !== recording;
 
@@ -62,9 +66,9 @@ const showCurtain = (text) => {
 
 const finish = () => {
   const { won } = run.world;
-  showCurtain(won ? 'Tap to play again' : 'Tap to try again');
+  showCurtain(won ? winPrompt : 'Tap to try again');
   dessert.hidden = !won;
-  if (won) verdict.textContent = LEVELS[options.level].triumph;
+  if (won) verdict.textContent = level.triumph;
   if (isReplay()) verdict.textContent = judgeReplay();
   replaying.hidden = true;
   copyButton.textContent = 'Copy run';
@@ -81,7 +85,9 @@ const step = () => {
 };
 const draw = (alpha) => {
   showAddress();
-  view.draw(run.world, alpha, drift.shots);
+  // Hold the last step once play stops, rather than blend toward it again.
+  const { lull, over } = run.world;
+  view.draw(run.world, lull > 0 || over ? 1 : alpha, drift.shots);
   hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
 const showRate = (framesPerSecond) => {
@@ -112,6 +118,11 @@ const startReplay = () => {
   play();
 };
 
+// Load the next level afresh, sign and all.
+const goOn = () => {
+  location.replace(writeAddress({ ...options, shots, level: options.level + 1, boss: false }));
+};
+
 const startNext = () => {
   const { options } = recording;
   run = createRun({ ...options, seed: options.seed + 1 });
@@ -130,6 +141,7 @@ const tap = ({ target }) => {
   if (choices.hidden) play();
   else if (target === replayButton) startReplay();
   else if (target === copyButton) copyRun();
+  else if (hasNextLevel && recording.world.won) goOn();
   else startNext();
 };
 
@@ -149,7 +161,8 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
-sign.querySelector('p').textContent = LEVELS[options.level].sign;
+dessert.src = addressOf(level.dessert);
+sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
 message.textContent = 'Tap to start';
 window.pellMell = {

@@ -1,17 +1,21 @@
 import {
-  BERRY_TIME,
   INPUT_STEPS,
   LEAP_TIME,
+  LOB_TIME,
+  PATCHES,
   PUPPY_RADIUS,
   RUN_SPEED,
   SPLAT_RADIUS,
   TURN_SPEED,
   WALK_SHARE,
+  WEB_RADIUS,
 } from '../src/logic/config.js';
 import { angleTo, clamp, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { paceOf } from '../src/logic/hindrance.js';
 import { halfWidthAt, keepInside } from '../src/logic/path.js';
+import { isHarmful } from '../src/logic/lobs.js';
 import { lettersOf } from '../src/logic/puppy.js';
+import { nearestOn } from '../src/logic/webs.js';
 import { IDLE } from './helpers.js';
 
 const REACTION_TICKS = 10;
@@ -21,6 +25,7 @@ const TURNS = [-1, -0.5, 0, 0.5, 1];
 const FORWARDS = [0, WALK_SHARE, 1];
 const SIGHT = 8;
 const SHOOTING_RANGE = 15;
+const WEB_RANGE = 5;
 const CROWDED = { range: 3, shots: 3 };
 
 // Head for the goal and ignore foes.
@@ -64,7 +69,7 @@ function createPlanner(name, { aim, spends }) {
 function safestChoice(world, aim) {
   const { puppy } = world;
   if (puppy.blanketed) return { ...IDLE, turn: puppy.spun < 0 ? -1 : 1 };
-  const target = nearestTo(puppy, world.foes.filter((foe) => isWorthAiming(foe, puppy)));
+  const target = nearestTo(puppy, targetsOf(world));
   const bearing = aim && target ? angleTo(puppy, target) : 0;
   const turns = [...TURNS, turnToward(puppy, bearing)];
   const choices = FORWARDS.flatMap((forward) => turns.map((turn) => ({ ...IDLE, turn, forward })));
@@ -98,7 +103,7 @@ function strayFrom(level, { x, y }) {
 
 // Price each danger by how close he comes to it between two times.
 function dangersNear(world) {
-  const { puppy, shots, berries, foes } = world;
+  const { puppy, shots, lobs, foes, patches, webs } = world;
   const pace = paceOf(world);
   const flying = shots.filter((shot) => distanceBetween(shot, puppy) < SIGHT).map((shot) => (spot, before, time) => {
     const middle = ((before + time) / 2) * pace;
@@ -109,12 +114,23 @@ function dangersNear(world) {
     const left = (flight - mover.clock) / pace;
     return left < time + 0.2 && distanceBetween(spot, { x: mover.landX, y: mover.landY }) < radius ? 40 : 0;
   };
+  const near = (place, radius, cost) => (spot) => (distanceBetween(spot, place) < radius ? cost : 0);
   const leaping = foes.filter(({ phase }) => phase === 'leap' || phase === 'pounce');
   return [
     ...flying,
-    ...berries.map((berry) => landing(berry, BERRY_TIME, SPLAT_RADIUS + 0.7)),
+    ...lobs.filter(isHarmful).map((thrown) => landing(thrown, LOB_TIME, SPLAT_RADIUS + 0.7)),
+    ...patches.filter(({ kind }) => kind === 'mire').map((patch) => near(patch, PATCHES.mire.radius, 4)),
+    ...webs.map((web) => (spot) => near(nearestOn(web, spot), WEB_RADIUS + PUPPY_RADIUS, 4)(spot)),
     ...leaping.map((foe) => landing(foe, LEAP_TIME, 1.5)),
   ];
+}
+
+// Clear a strand that bars the way before any foe.
+function targetsOf({ puppy, foes, webs, atBoss }) {
+  const barring = webs.map((web) => nearestOn(web, puppy))
+    .filter((spot) => spot.y > puppy.y && distanceBetween(spot, puppy) < WEB_RANGE);
+  if (barring.length > 0 && !atBoss) return barring;
+  return foes.filter((foe) => isWorthAiming(foe, puppy));
 }
 
 function isWorthAiming(foe, puppy) {

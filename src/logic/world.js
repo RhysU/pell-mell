@@ -1,16 +1,16 @@
 import { stepBarks } from './barks.js';
-import { dryPatches, stepBerries } from './berries.js';
 import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, TICK } from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
-import { rememberPlace } from './geometry.js';
 import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
+import { dryPatches, stepLobs } from './lobs.js';
 import { goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
 import { createRandom } from './random.js';
 import { landShots, moveShots } from './shots.js';
 import { createSibling } from './sibling.js';
 import { stepSpawner } from './spawner.js';
+import { blockPuppy, fraySilk, stepWebs } from './webs.js';
 
 const BOSSES = { sibling: createSibling };
 
@@ -46,11 +46,14 @@ function play(world, input) {
   world.leaving.age += TICK;
   dryPatches(world, elapsed);
   stepFoes(world, elapsed);
-  stepBerries(world, elapsed);
+  stepLobs(world, elapsed);
+  stepWebs(world, elapsed);
   if (!world.atBoss) stepSpawner(world, elapsed);
+  fraySilk(world);
   landBarks(world);
   landShots(world);
   touchPuppy(world);
+  blockPuppy(world);
   settle(world);
 }
 
@@ -63,21 +66,12 @@ function settle(world) {
 
 function fall(world) {
   world.lives -= 1;
-  hush(world);
+  world.lull = LULL_TIME;
 }
 
 function win(world) {
   world.won = true;
-  hush(world);
-}
-
-// Stop each mover where it is, or the view keeps drawing its last step.
-function hush(world) {
-  const { puppy, foes, shots, barks, berries } = world;
   world.lull = LULL_TIME;
-  puppy.lastFacing = puppy.facing;
-  for (const mover of [puppy, ...foes, ...shots, ...barks, ...berries]) rememberPlace(mover);
-  for (const leaper of [...foes, ...berries]) leaper.lastHeight = leaper.height;
 }
 
 // Hold still after a fall or a win, then move on.
@@ -97,11 +91,11 @@ function resume(world, { pokiness = 0, tapped = false } = {}) {
   if (world.atBoss) meetBoss(world);
 }
 
-// Send off every foe and shot as the boss arrives. They fade, and harm nobody.
+// Send off every foe, shot, and strand as the boss arrives. They fade, and harm nobody.
 function meetBoss(world) {
-  const { foes, shots } = world;
+  const { foes, shots, webs } = world;
   clearField(world);
-  Object.assign(world, { atBoss: true, leaving: { foes, shots, age: 0 } });
+  Object.assign(world, { atBoss: true, leaving: { foes, shots, webs, age: 0 } });
   world.puppy.health = MAX_HEALTH;
   world.foes.push(BOSSES[world.level.boss](world));
 }
@@ -114,8 +108,9 @@ function clearField(world) {
     foes: [],
     shots: [],
     barks: [],
-    berries: [],
+    lobs: [],
     patches: [],
-    leaving: { foes: [], shots: [], age: 0 },
+    webs: [],
+    leaving: { foes: [], shots: [], webs: [], age: 0 },
   });
 }

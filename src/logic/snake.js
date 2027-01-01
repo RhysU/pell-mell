@@ -73,7 +73,7 @@ function wait({ puppy }, snake) {
 }
 
 // Leave after a bump, or it plows him along forever.
-function turnTail(snake, puppy) {
+function turnTail({ puppy }, snake) {
   snake.course = angleTo(puppy, snake);
 }
 

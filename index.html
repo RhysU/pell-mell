@@ -22,7 +22,7 @@
   <div id="blanket" class="hindrance" hidden>
     <svg viewBox="-60 -60 120 120">
       <circle class="track" r="50"/>
-      <circle id="spun" r="50" pathLength="1" transform="rotate(-90)"/>
+      <circle class="ring" r="50" pathLength="1" transform="rotate(-90)"/>
       <g id="whirl"><path d="M50 -14L62 6H38z"/><path d="M-50 14L-62 -6H-38z"/></g>
     </svg>
     <p>Spin to throw off the blanket!</p>
@@ -30,9 +30,23 @@
   <div id="cream" class="hindrance" hidden>
     <svg viewBox="-60 -60 120 120">
       <circle class="track" r="50"/>
-      <circle id="rushed" r="50" pathLength="1" transform="rotate(-90)"/>
+      <circle class="ring" r="50" pathLength="1" transform="rotate(-90)"/>
     </svg>
     <p>Whipped cream! Too fast!</p>
+  </div>
+  <div id="custard" class="hindrance" hidden>
+    <svg viewBox="-60 -60 120 120">
+      <circle class="track" r="50"/>
+      <circle class="ring" r="50" pathLength="1" transform="rotate(-90)"/>
+    </svg>
+    <p>Chocolate custard! Too slow!</p>
+  </div>
+  <div id="shove" class="hindrance" hidden>
+    <svg viewBox="-60 -60 120 120">
+      <circle class="track" r="50"/>
+      <circle class="ring" r="50" pathLength="1" transform="rotate(-90)"/>
+    </svg>
+    <p>Shoved!</p>
   </div>
   <svg id="paw" viewBox="-12 -12 24 24" hidden>
     <ellipse cy="4" rx="6" ry="5"/>
@@ -41,11 +55,20 @@
     <circle cx="3" cy="-7" r="2.5"/>
     <circle cx="8" cy="-2" r="2.5"/>
   </svg>
-  <svg class="eye" viewBox="-20 -20 40 40" hidden>
+  <svg class="alert" viewBox="-20 -20 40 40" hidden>
     <path class="wedge" d="M-5 -13h10L0 -20z"/>
     <circle class="disc" r="14"/>
-    <path d="M-10 0Q0 -12 10 0Q0 12 -10 0z"/>
-    <g class="pupil"><circle class="iris" r="4"/><circle r="2"/></g>
+    <g class="sense sight">
+      <path d="M-10 0Q0 -12 10 0Q0 12 -10 0z"/>
+      <g class="gaze"><circle class="iris" r="4"/><circle r="2"/></g>
+    </g>
+    <g class="sense hearing">
+      <g class="gaze">
+        <path d="M-5 -7Q1 -11 6 -7Q9 1 5 7Q3 11 0 8Q-3 2 -6 0Q-8 -4 -5 -7z"/>
+        <path class="inner" d="M-1 -5Q2 -7 4 -4Q5 1 3 4Q0 1 -1 -5z"/>
+      </g>
+      <path class="sound" d="M-8 3Q-7 7 -4 9M-11 4Q-9 9 -6 11"/>
+    </g>
   </svg>
   <header id="journey"><div id="journey-fill"></div><span id="stretch"></span></header>
   <div id="banner"></div>
@@ -68,7 +91,7 @@
   </footer>
   <div id="curtain">
     <div id="sign" hidden><img src="./art/sign.webp" alt=""><p></p></div>
-    <img id="dessert" src="./art/shortcake.webp" alt="" hidden>
+    <img id="dessert" alt="" hidden>
     <div id="verdict"></div>
     <div id="message">Loading</div>
     <div id="choices" hidden>

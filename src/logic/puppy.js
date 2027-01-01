@@ -8,6 +8,7 @@ import {
   MAX_HEALTH,
   MAX_IDLE,
   MAX_POKINESS,
+  MIRE_SHARE,
   PROGRESS_CHARGE,
   PUSH_BRAKING,
   RUN_SPEED,
@@ -20,7 +21,7 @@ import {
   WALK_ACCELERATION,
 } from './config.js';
 import { angleTo, approach, clamp, placeAt, rememberPlace, turnBetween } from './geometry.js';
-import { isSlipping, shedHindrance } from './hindrance.js';
+import { patchUnder, shedHindrance } from './hindrance.js';
 import { clampToHilltop, clampToRoute } from './path.js';
 import { cos, hypot, sin } from './trig.js';
 
@@ -41,6 +42,7 @@ export function createPuppy(y = 0) {
     pushX: 0,
     pushY: 0,
     cream: 0,
+    shoved: 0,
     blanketed: false,
     spun: 0,
     hurtBy: null,
@@ -90,8 +92,8 @@ function turn(puppy, input) {
 
 function walk(world, { forward }) {
   const { puppy } = world;
-  const target = forward * RUN_SPEED;
-  const slipping = isSlipping(world);
+  const target = forward * RUN_SPEED * (patchUnder(world, 'mire') ? MIRE_SHARE : 1);
+  const slipping = patchUnder(world, 'slick');
   const grip = slipping ? SLICK_GRIP : 1;
   if (slipping && puppy.speed > 0) skid(puppy);
   else puppy.course = puppy.facing;
