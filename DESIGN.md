@@ -71,6 +71,7 @@ Place the puppy high on the screen, so thumbs do not hide threats from behind.
 Keep the controls very minimal: slide to turn, forward, and Poky.
 Center forward, with room to slide a thumb on either side and Poky as a bar below.
 Hold forward to walk. Slide up from it to go faster.
+Walk him by his joints, not by frames. Sway his hips, flop his ears, wag his tail, and sit him down as he stops.
 Put the UI at the bottom of the screen to avoid obscuring the action.
 Allow two exceptions at the top: a slim level bar and the meter of mother's love.
 Fill the level bar as he nears the hill, so the player sees the end coming. Turn it into the boss's health bar at the boss.
@@ -306,6 +307,28 @@ Keep the artwork in the spirit of the original story and clearly recognizable.
 Make it clearly parody, not infringement. Edginess alone does not suffice.
 Draw everything new. Use no publisher marks.
 Have a lawyer read the design now, and the game before release.
+
+## Sound
+
+Play one of Chopin's Opus 28 preludes under each level, pared down for a soft music box:
+
+| Level | Prelude |
+| --- | --- |
+| 1 | No. 7 in A major |
+| 2 | No. 4 in E minor |
+| 3 | No. 15 in D-flat major |
+| Mother | No. 20 in C minor |
+
+Write the notes in code, so no recording needs a license.
+Stop the music at a win, and leave Mother's ending silent.
+
+Keep the sounds short and soft:
+
+- A hit on the puppy is a low, muffled thud with a tiny yip.
+- A bark that lands is a light wooden tick, the quietest since it comes often.
+- A foe felled is a quick pop of two rising notes.
+
+Mute it all with a button by the lives. Show it before he starts, too.
 
 ## Technology
 

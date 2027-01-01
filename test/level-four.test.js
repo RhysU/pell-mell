@@ -7,6 +7,7 @@ import { launch } from '../src/logic/geometry.js';
 import { dropLob, lob } from '../src/logic/lobs.js';
 import { headOf, phaseOf } from '../src/logic/mother.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
+import { cuesOf } from '../src/sound/cues.js';
 import { hold, hushPuppy, IDLE, movePuppy } from './helpers.js';
 
 const FAR = { x: 0, y: 20 };
@@ -52,6 +53,7 @@ test('she dangles the heart only once her shadow is barked down', () => {
   for (let bark = 0; bark < phaseOf(world).health; bark += 1) {
     assert.equal(world.mother.act, 'guard');
     barkAtHead(world);
+    assert.deepEqual(cuesOf(world), ['tick']);
   }
   assert.equal(world.mother.act, 'dangle');
 });
@@ -116,7 +118,9 @@ test('the third heart ends in silence', () => {
     calm(world);
   }
   assert.ok(world.won && !world.over);
-  hold(world, IDLE, ENDING_TIME - 1, () => assert.deepEqual([world.foes, world.shots, world.lobs], [[], [], []]));
+  hold(world, IDLE, ENDING_TIME - 1, () => {
+    assert.deepEqual([world.foes, world.shots, world.lobs, cuesOf(world)], [[], [], [], []]);
+  });
   assert.equal(world.mother.reach, FENCE_LINE);
   hold(world, IDLE, 1 + TICK);
   assert.ok(world.over);

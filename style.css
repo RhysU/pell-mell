@@ -334,6 +334,7 @@ body {
   display: flex;
   gap: 2px;
   height: 38px;
+  margin-right: 52px;
   pointer-events: none;
 }
 
@@ -345,6 +346,38 @@ body {
 
 #lives .lost {
   opacity: 0.3;
+}
+
+/* Sit above the curtain, so it works before he starts. */
+#mute {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  right: 8px;
+  width: 48px;
+  height: 46px;
+  padding: 8px 2px 8px 16px;
+  border: none;
+  background: none;
+}
+
+#mute svg {
+  width: 30px;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px var(--umber));
+}
+
+#mute .horn {
+  fill: var(--cream);
+  stroke: none;
+}
+
+#mute:not(.muted) .cross,
+#mute.muted .waves {
+  display: none;
 }
 
 #damage {
