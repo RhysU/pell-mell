@@ -429,9 +429,11 @@ test('the address shows the level and the lives, and honors them', async ({ page
   await open(page);
   expect(search()).toBe('?level=1&lives=3');
   await open(page, '?god&lives=5');
-  expect(search()).toBe('?god&lives=5&level=1');
+  expect(search()).toBe('?level=1&lives=5&god');
   expect((await world(page)).lives).toBe(5);
   await expect(page.locator('#lives svg')).toHaveCount(5);
+  await open(page, '?level=9&lives=-2&seed=x&shots=lots&god=maybe');
+  expect(search()).toBe('?level=1&lives=3');
 });
 
 test('the address counts down the lives, and a new game refills them', async ({ page }) => {

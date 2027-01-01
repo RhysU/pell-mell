@@ -1,8 +1,7 @@
+import { readAddress, writeAddress } from './address.js';
 import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
-import { LIVES } from './logic/config.js';
-import { clamp } from './logic/geometry.js';
 import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
@@ -10,7 +9,6 @@ import { loadArt } from './view/art.js';
 import { createView } from './view/view.js';
 
 const MASHING_TIME = 600;
-const MAX_LIVES = 9;
 
 const element = (id) => document.getElementById(id);
 const canvas = element('game');
@@ -25,31 +23,22 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const query = new URLSearchParams(location.search);
-const level = Number(query.get('level') ?? 1);
-const lives = clamp(Math.trunc(query.get('lives')) || LIVES, 1, MAX_LIVES);
-if (!LEVELS[level]) message.textContent = `There is no level ${level} yet`;
-let run = createRun({
-  level,
-  lives,
-  boss: query.has('boss'),
-  seed: Number(query.get('seed') ?? 1),
-  god: query.has('god'),
-});
+const { shots, ...options } = readAddress(location.search);
+let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
-const drift = createDrift(Number(query.get('shots') ?? 0), run.world.puppy);
-const view = createView(canvas, await loadArt(), LEVELS[level]);
-const hud = createHud(lives);
-const input = createInput(element('controls'));
 
 // Show the level and the lives left in the address, so anyone can see how to change them.
 const showAddress = () => {
-  query.set('level', level);
-  query.set('lives', run.world.lives);
-  const address = `?${query}`.replaceAll(/=(?=&|$)/g, '');
+  const address = writeAddress({ ...options, shots, lives: run.world.lives });
   if (address !== location.search) history.replaceState(history.state, '', address);
 };
+showAddress();
+
+const drift = createDrift(shots, run.world.puppy);
+const view = createView(canvas, await loadArt(), LEVELS[options.level]);
+const hud = createHud(options.lives);
+const input = createInput(element('controls'));
 
 const isReplay = () => run !== recording;
 
