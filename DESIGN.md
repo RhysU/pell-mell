@@ -26,6 +26,8 @@ Open on the final sign from the book:
 
 Stand it in the open scene, and glow the forward arrow.
 Start on the first press of any control, and count that press.
+Crawl in under the fence while the camera circles him, past his face and back behind.
+Skip the crawl on a retry, at the boss, and for anyone who asks for less motion.
 
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
@@ -35,6 +37,7 @@ Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
 Greet a win on Levels 1 to 3 in the book's words: "As happy as a lark".
+First swing the camera round to find him sitting.
 Go on to the next level after a win, with every life back.
 
 | Level | Dessert | Enemies | End boss | Alert |

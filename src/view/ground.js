@@ -41,7 +41,7 @@ const TREE = { width: 4.5, height: 5.5, least: 13, most: 34 };
 const TRAIL = { period: 24, short: 9 };
 const HILLTOP = 40;
 const FENCE = { y: -3.6, width: 72, height: 1.7, aspect: 4 };
-const HOLE = { y: -2.9, width: 2.6, height: 1.3 };
+const HOLE = { reach: 0.7, width: 2.6, height: 1.3 };
 const DESSERT = { beyond: 20, size: 5 };
 
 // Skip depth on the ground, so coplanar layers never flicker.
@@ -171,11 +171,13 @@ const createFence = (texture) => {
   return mesh;
 };
 
-const createHole = (texture) => {
+// Dig a mouth on each side of the fence.
+const createHoles = (texture) => [-1, 1].map((side) => {
   const mesh = strip(HOLE.width, HOLE.height, cutout(texture, FLAT), ORDER.edges);
-  mesh.position.z = -HOLE.y;
+  mesh.position.z = -(FENCE.y + side * HOLE.reach);
+  if (side > 0) mesh.rotation.y = Math.PI;
   return mesh;
-};
+});
 
 const createDessert = (texture, level) => {
   const mesh = new Mesh(new PlaneGeometry(DESSERT.size, DESSERT.size), cutout(texture, { side: DoubleSide }));
@@ -196,7 +198,7 @@ export const createGround = (art, level) => {
     ...createEdges(art.verge, level),
     createPosts(art.board, level),
     createFence(art.fence),
-    createHole(art.hole),
+    ...createHoles(art.hole),
     createDessert(art[level.dessert], level),
   );
   // Jump by whole periods, so the endless ground looks still.

@@ -2,10 +2,12 @@ import { readAddress, writeAddress } from './address.js';
 import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
+import { TICK } from './logic/config.js';
 import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
 import { addressOf, loadArt } from './view/art.js';
+import { ENTRANCE_TIME } from './view/stance.js';
 import { createView } from './view/view.js';
 
 const MASHING_TIME = 600;
@@ -30,6 +32,9 @@ const level = LEVELS[options.level];
 let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
+// Crawl in under the fence, unless he starts at the boss or asks for less motion.
+const isStill = options.boss || matchMedia('(prefers-reduced-motion: reduce)').matches;
+let entered = isStill ? ENTRANCE_TIME : 0;
 
 // Show the level and the lives in the address, so anyone can see how to change them.
 history.replaceState(history.state, '', writeAddress({ ...asked, shots }));
@@ -78,15 +83,19 @@ const finish = () => {
   setTimeout(() => { curtain.inert = false; }, MASHING_TIME);
 };
 
-const step = () => {
+const playOn = () => {
   stepRun(run, isReplay() ? inputAt(recording, run.world.tick) : input.held);
   stepDrift(drift, run.world.puppy);
   if (isDone()) finish();
 };
+const step = () => {
+  if (entered < ENTRANCE_TIME) entered += TICK;
+  else playOn();
+};
 const draw = (alpha) => {
   // Hold the last step once play stops, rather than blend toward it again.
   const { lull, over } = run.world;
-  view.draw(run.world, lull > 0 || over ? 1 : alpha, drift.shots);
+  view.draw(run.world, lull > 0 || over ? 1 : alpha, drift.shots, entered);
   hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
 const showRate = (framesPerSecond) => {

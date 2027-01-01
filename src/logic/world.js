@@ -1,5 +1,5 @@
 import { stepBarks } from './barks.js';
-import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, TICK } from './config.js';
+import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, TICK, WIN_TIME } from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
 import { cutGrass, growGrass } from './grass.js';
 import { paceOf } from './hindrance.js';
@@ -70,7 +70,7 @@ function fall(world) {
 
 function win(world) {
   world.won = true;
-  world.lull = LULL_TIME;
+  world.lull = WIN_TIME;
 }
 
 // Hold still after a fall or a win, then move on.

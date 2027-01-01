@@ -364,11 +364,12 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
     foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
   });
   const eye = page.locator('.alert:not(#notice):visible');
-  await expect(eye).toHaveCount(1);
-  const box = await eye.boundingBox();
   const controls = await page.locator('#controls').boundingBox();
-  expect(box.y).toBeGreaterThan(controls.y / 2);
-  expect(box.y + box.height).toBeLessThanOrEqual(controls.y);
+  // Measure at once, since the snake soon crawls into view.
+  const spans = () => eye.evaluateAll((eyes) => eyes.map((one) => one.getBoundingClientRect())
+    .map(({ top, bottom }) => ({ top, bottom })));
+  await expect.poll(async () => (await spans())
+    .map(({ top, bottom }) => top > controls.y / 2 && bottom <= controls.y)).toEqual([true]);
 });
 
 test('the first press starts, and already counts', async ({ page }) => {
@@ -381,6 +382,15 @@ test('the first press starts, and already counts', async ({ page }) => {
   await expect(curtain(page)).toBeHidden();
   await fingers.lift();
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+});
+
+test('he crawls in under the fence before play', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  await begin(page);
+  await expect(curtain(page)).toBeHidden();
+  expect((await world(page)).tick).toBe(0);
+  await waitTicks(page, 5);
 });
 
 test('a key starts', async ({ page }) => {

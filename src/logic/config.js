@@ -3,6 +3,7 @@ export const TICK = 1 / TICK_RATE;
 
 export const LIVES = 3;
 export const LULL_TIME = 1.5;
+export const WIN_TIME = 3.5;
 
 // Open ground has a limit, too far to meet.
 export const OPEN_REACH = 100;
