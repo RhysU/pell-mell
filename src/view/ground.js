@@ -42,9 +42,12 @@ const LOOKS = {
   yard: {},
 };
 const ORDER = { turf: 0, sides: 1, path: 2, plants: 3, trail: 3.1, water: 3.2, planks: 3.4, flowers: 3.6, edges: 4, props: 6 };
-const TREE = { width: 4.5, height: 5.5, least: 13, most: 34 };
+// Draw foes and shots over the trees, so none can hide.
+const TREE = { width: 4.5, height: 5.5, least: 13, most: 34, hides: false };
 const TRAIL = { period: 24, short: 9 };
 const HILLTOP = 40;
+// Stand one tree in each square, but none near the dessert and the start of the fight.
+const GROVE = { gap: 25, clear: 18, ahead: 10 };
 const FENCE = { y: FENCE_LINE, width: 72, longer: 240, height: 1.7, aspect: 4 };
 const HOLE = { reach: 0.7, width: 2.6, height: 1.3 };
 const DESSERT = { beyond: 20, size: 5 };
@@ -102,6 +105,18 @@ const createTrees = (random, texture, count, { start, length }) =>
     y: start + ((i + nextRandom(random)) / count) * length,
   })));
 
+// Scatter trees sparsely over the hilltop, as far as he can roam.
+const createGrove = (random, texture, goal) => {
+  const { gap, clear, ahead } = GROVE;
+  const places = steps(gap, 0, OPEN_REACH - gap)
+    .flatMap((along) => steps(gap, -OPEN_REACH, OPEN_REACH - gap).map((across) => ({
+      x: across + nextRandom(random) * gap,
+      y: goal + along + nextRandom(random) * gap,
+    })))
+    .filter(({ x, y }) => Math.hypot(x, y - goal - ahead) > clear);
+  return scatterCrossed(texture, TREE, places);
+};
+
 // Wind a bare trail up the hill, narrowing to a point near the top.
 const createTrail = (texture, { start, length }) => {
   const middle = (y) => 1.8 * Math.sin((y - start) / 7) + 0.9 * Math.sin((y - start) / 3.1);
@@ -138,6 +153,7 @@ const createStretch = (art, level, random, stretch) => {
     ...(flowers?.names ?? []).map((name) =>
       createFlowers(random, art[name], flowers, from, last ? end + HILLTOP : end)),
     ...(trees ? createTrees(random, art.tree, trees, stretch) : []),
+    ...(trees ? createGrove(random, art.tree, end) : []),
   ].filter(Boolean);
 };
 

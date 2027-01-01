@@ -66,6 +66,7 @@ Grow tall grass over the green grass, thinly through the meadow, and far to eith
 Paint the hill as in the book: deep green, with daisies, thistles, dead trees, and a bare rosy trail.
 Raise the hill to a round, level top, and arch the bridge over level water.
 Raise only what he sees. Play on flat ground, so aim never depends on the slope.
+Scatter dead trees sparsely over the hilltop. Nothing bumps into them or hides behind them.
 Leave the hilltop open on every side for the boss fight. Have the boss head off a puppy who runs away.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
