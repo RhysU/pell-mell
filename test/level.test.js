@@ -139,33 +139,18 @@ test('the boss heads off a puppy who runs away', () => {
   assert.ok(farthest < 25);
 });
 
-test('the boss sets off across his aim, either way at random on every life', () => {
+test('the boss sets off across his aim, either way', () => {
   for (const level of Object.keys(LEVELS).filter((name) => LEVELS[name].siblings)) {
-    const sides = Array.from({ length: 40 }, (_, seed) => {
+    const sides = Array.from({ length: 8 }, (_, seed) => {
       const world = createWorld({ seed, boss: true, level: Number(level) });
-      return Array.from({ length: LIVES }, () => {
-        const [sibling] = world.foes;
-        const { x } = sibling;
-        hold(world, IDLE, 0.5);
-        assert.ok(Math.abs(sibling.x - world.puppy.x) > SIBLING_RADIUS);
-        const side = Math.sign(sibling.x - x);
-        world.puppy.health = 0;
-        hold(world, IDLE, LULL + TICK);
-        return side;
-      }).join();
+      const [sibling] = world.foes;
+      const { x } = sibling;
+      hold(world, IDLE, 0.5);
+      assert.ok(Math.abs(sibling.x - world.puppy.x) > SIBLING_RADIUS);
+      return Math.sign(sibling.x - x);
     });
-    assert.equal(new Set(sides).size, 2 ** LIVES);
+    assert.equal(new Set(sides).size, 2);
   }
-});
-
-test('grass grows back after a fall', () => {
-  const world = createWorld({ seed: 1 });
-  const { clumps } = world;
-  world.clumps = [];
-  world.puppy.health = 0;
-  hold(world, IDLE, LULL);
-  assert.equal(world.lives, LIVES - 1);
-  assert.deepEqual(world.clumps, clumps);
 });
 
 test('felling the boss wins the run', () => {

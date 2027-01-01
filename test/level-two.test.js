@@ -13,6 +13,7 @@ import {
   SCURRY_DISTANCE,
   SCURRY_TIME,
   SPIT_COUNT,
+  SPIT_GAP,
   TICK,
   TOAD_NEAR_RANGE,
   WEB_SLANT,
@@ -99,6 +100,14 @@ test('a spider scurries in along the ground, then spits', () => {
   hold(world, IDLE, SCURRY_TIME + 2 * TICK, () => assert.equal(foe.height, 0));
   assert.deepEqual([foe.x, foe.y], [landX, landY]);
   assert.equal(untilShots(world).length, SPIT_COUNT);
+});
+
+test('a spider spits once per gap', () => {
+  const { world } = worldWith((world) => createSpider(world, 0));
+  world.god = true;
+  const fired = new Set(untilShots(world));
+  hold(world, IDLE, 2.5 * SPIT_GAP, () => world.shots.forEach((shot) => fired.add(shot)));
+  assert.equal(fired.size, 3 * SPIT_COUNT);
 });
 
 test('a spider runs head first, then turns to face him', () => {
