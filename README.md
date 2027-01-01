@@ -39,3 +39,9 @@ Commit `index.html` unstamped.
 Pell-mell is an unofficial parody of The Poky Little Puppy.
 Penguin Random House LLC owns the book and the Golden Books marks.
 It neither made nor endorses this game.
+
+## License
+
+The code is under the Mozilla Public License 2.0.
+All rights are reserved in the art, story text, and design.
+See `LICENSE` for what falls where.
