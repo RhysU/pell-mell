@@ -1,6 +1,15 @@
 # pell-mell
 Vibe-coded game based upon The Poky Little Puppy
 
+The beloved book admits a different reading.
+
+- Mother sends her puppies to bed hungry.
+- Mother goes to sleep without knowing where one of them is.
+- When the others sneak out to make things right, Mother is watching.
+- Mother teases the poky one for missing the shortcake she gave away.
+
+In this world, our Poky Little Puppy must battle for his strange mother's love.
+
 Play it on a phone at https://rhysu.github.io/pell-mell/.
 On a computer, press W, A, D, and Space, or the arrow keys.
 
