@@ -5,6 +5,7 @@ import { createInput } from './input.js';
 import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
+import { createSound } from './sound/sound.js';
 import { addressOf, loadArt } from './view/art.js';
 import { createView } from './view/view.js';
 
@@ -23,7 +24,7 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const { shots, ...asked } = readAddress(location.search);
+const { shots, mute, ...asked } = readAddress(location.search);
 // Draw a fresh seed, so no two visits play alike.
 const options = { ...asked, seed: asked.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
 const level = LEVELS[options.level];
@@ -32,12 +33,13 @@ let run = createRun(options);
 let recording = run;
 
 // Show the level and the lives in the address, so anyone can see how to change them.
-history.replaceState(history.state, '', writeAddress({ ...asked, shots }));
+history.replaceState(history.state, '', writeAddress({ ...asked, shots, mute }));
 
 const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(level), level);
 const hud = createHud(level, options.lives);
 const input = createInput(element('controls'));
+const sound = createSound(level, element('mute'), mute);
 
 const hasNextLevel = options.level + 1 in LEVELS;
 const winPrompt = hasNextLevel ? 'Tap to go on' : 'Tap to play again';
@@ -53,6 +55,7 @@ const judgeReplay = () => {
 
 const showCurtain = (text) => {
   loop.stop();
+  sound.pause();
   input.release();
   message.textContent = text;
   verdict.textContent = '';
@@ -79,6 +82,7 @@ const finish = () => {
 const step = () => {
   stepRun(run, isReplay() ? inputAt(recording, run.world.tick) : input.held);
   stepDrift(drift, run.world.puppy);
+  sound.follow(run.world);
   if (isDone()) finish();
 };
 const draw = (alpha) => {
@@ -105,19 +109,21 @@ const play = () => {
   curtain.hidden = true;
   input.release();
   loop.start();
+  sound.play();
   if (!history.state?.guard) history.pushState({ guard: true }, '');
   document.documentElement.requestFullscreen({ navigationUI: 'hide' });
 };
 
 const startReplay = () => {
   run = createRun(recording.options);
+  sound.restart();
   replaying.hidden = false;
   play();
 };
 
-// Load the next level afresh, sign and all.
+// Load the next level afresh, sign and all. Keep it muted if he did.
 const goOn = () => {
-  location.replace(writeAddress({ ...asked, shots, level: asked.level + 1, boss: false }));
+  location.replace(writeAddress({ ...asked, shots, mute: sound.muted, level: asked.level + 1, boss: false }));
 };
 
 // Try again at the boss once he has reached it.
@@ -125,6 +131,7 @@ const startNext = () => {
   const { options: { seed }, world: { won, atBoss } } = recording;
   run = createRun({ ...options, seed: (seed + 1) >>> 0, boss: won ? options.boss : atBoss });
   recording = run;
+  sound.restart();
   play();
 };
 
