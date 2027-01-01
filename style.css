@@ -335,6 +335,7 @@ body {
 }
 
 #pad {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -373,6 +374,35 @@ body {
   inset: 0;
   background: var(--napkin);
   transform-origin: left;
+}
+
+/* Pat Poky twice, then rest. The button dips under each pat. */
+#pat {
+  position: absolute;
+  top: calc(100% - 42px);
+  right: 30px;
+  display: none;
+  width: 72px;
+  pointer-events: none;
+  animation: pat 2.6s ease-in-out infinite;
+}
+
+.coaxing #pat {
+  display: block;
+}
+
+.coaxing [data-button=poky] {
+  animation: dip 2.6s ease-in-out infinite;
+}
+
+@keyframes pat {
+  0%, 14%, 24%, 40%, 100% { transform: translateY(10px) scale(1.12); }
+  19%, 31% { transform: none; }
+}
+
+@keyframes dip {
+  0%, 16%, 23%, 28%, 36%, 100% { transform: none; }
+  19%, 31% { transform: translateY(4px) scale(0.98); background: #e6cfa6; }
 }
 
 [data-button=poky].full {
@@ -438,10 +468,27 @@ body {
   font-size: 32px;
 }
 
+/* Stand the sign in the open, and leave the controls to start the game. */
+.waiting #curtain {
+  place-content: start center;
+  padding-top: calc(96px + env(safe-area-inset-top));
+  background: none;
+  pointer-events: none;
+}
+
+.waiting [data-button=forward] {
+  background: var(--napkin);
+  animation: glow 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 4px 1px #fffce0; }
+  to { box-shadow: 0 0 20px 8px #fffce0; }
+}
+
 #sign {
   position: relative;
   width: 300px;
-  margin-top: -80px;
 }
 
 #sign img {
@@ -470,10 +517,16 @@ body {
   font-size: 20px;
 }
 
+/* Keep clear of the sign, the puppy, and the controls. */
 #volumes {
+  position: absolute;
+  top: calc(42px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
   display: grid;
-  width: 280px;
-  padding: 4px 16px 4px 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px 0 4px;
   border: 3px solid var(--umber);
   border-radius: 26px 22px 27px 21px / 22px 27px 21px 26px;
   background: var(--cream);
@@ -483,7 +536,6 @@ body {
 #volumes div {
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 
 #curtain #volumes button {

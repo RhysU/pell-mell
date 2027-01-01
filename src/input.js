@@ -27,7 +27,7 @@ const holdOf = ({ name, fromX, fromY }, x, y) => ({
   poky: name === 'poky',
 });
 
-export const createInput = (controls) => {
+export const createInput = (controls, onPress) => {
   const buttons = [...controls.querySelectorAll('[data-button]')];
   const thumbs = new Map();
   const holds = new Map();
@@ -43,6 +43,7 @@ export const createInput = (controls) => {
   const hold = (id, share) => {
     holds.set(id, share);
     refresh();
+    onPress();
   };
   const drop = (id) => {
     thumbs.delete(id);

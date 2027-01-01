@@ -19,6 +19,7 @@ import {
   TICK,
   TURN_SPEED,
   WALK_SPEED,
+  WIN_TIME,
 } from '../src/logic/config.js';
 import { ARMS } from '../src/logic/arms.js';
 import { shovePuppy } from '../src/logic/hindrance.js';
@@ -163,7 +164,7 @@ test('felling the boss wins the run', () => {
   world.barks.push({ x: sibling.x, y: sibling.y, vx: 0, vy: 0 });
   stepWorld(world, IDLE);
   assert.deepEqual([world.won, world.over], [true, false]);
-  hold(world, IDLE, LULL);
+  hold(world, IDLE, WIN_TIME + 2 * TICK);
   assert.deepEqual([world.lives, world.over], [LIVES, true]);
 });
 

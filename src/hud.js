@@ -62,6 +62,9 @@ const bannerOf = ({ lull, won, lives }) => {
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
+// Coax him to try Poky, until he first does in each life.
+const isCoaxing = ({ puppy, lull, over }) => !puppy.poked && lettersOf(puppy) > 0 && lull <= 0 && !over;
+
 export const createHud = ({ sense, dessert, siblings }, lives) => {
   const controls = element('controls');
   const health = element('health');
@@ -141,6 +144,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
     banner.textContent = bannerOf(world);
     [...heads.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);
+    document.body.classList.toggle('coaxing', isCoaxing(world));
     placePaw(trail, top, bottom);
     // Clear the air above a tumbling puppy.
     placeAlert(headAlert, world.puppy.shoved === 0 && notice);

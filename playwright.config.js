@@ -12,6 +12,7 @@ export default defineConfig({
     deviceScaleFactor: 3,
     hasTouch: true,
     isMobile: true,
+    contextOptions: { reducedMotion: 'reduce' },
     launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
   webServer: { command: 'node tools/serve.js', url: URL },
