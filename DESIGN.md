@@ -127,7 +127,7 @@ Draw each shot for how it moves, in its own shape and color:
 | Stream trailing a snake | Orange diamond |
 | Fan aimed at the puppy | Violet star |
 | Spiral winding outward | Blue curl |
-| Chase from behind, faster than he runs | Pink arrow that points its way |
+| Chase from behind, faster than he runs | Pink glob, trailing its tail |
 
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
