@@ -341,7 +341,7 @@ Keep the sounds short and soft:
 - A foe felled is a quick pop of two rising notes.
 
 Give the music and the sounds each a mute button and a slider, on the start screen of each level alone.
-Start the music's slider halfway. Play each change aloud, and carry both into the next level.
+Start the music's slider halfway, well under every sound. Play each change aloud, and carry both into the next level.
 
 ## Technology
 

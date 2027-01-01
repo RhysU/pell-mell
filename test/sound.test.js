@@ -46,7 +46,7 @@ test('the piano plays each prelude without clipping, and falls silent before it 
   for (const prelude of Object.values(PRELUDES)) {
     const samples = renderPrelude(prelude);
     const peak = samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
-    assert.ok(peak > 0.1 && peak < 0.7, `The peak is ${peak}`);
+    assert.ok(peak > 0.1 && peak < 0.35, `The peak is ${peak}`);
     assert.ok(Math.abs(samples.at(-1)) < 0.001);
   }
 });

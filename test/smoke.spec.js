@@ -806,3 +806,21 @@ test('a run recorded in Node replays the same in the browser', async ({ page }) 
   }, text);
   expect(replayed).toEqual(recorded);
 });
+
+test('the music plays well under the effects', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { connect } = AudioNode.prototype;
+    window.outputs = [];
+    AudioNode.prototype.connect = function (target, ...rest) {
+      if (target instanceof AudioDestinationNode) window.outputs.push(this);
+      return connect.call(this, target, ...rest);
+    };
+  });
+  await open(page);
+  const gains = () => page.evaluate(() => window.outputs.map(({ gain }) => gain.value));
+  expect(await gains()).toEqual([0.25, 1]);
+  const music = page.locator('#music input');
+  const { height } = await music.boundingBox();
+  await music.tap({ position: { x: 2, y: height / 2 } });
+  expect(await gains()).toEqual([0, 1]);
+});

@@ -8,7 +8,8 @@ export const createVolume = (row, level, { set, preview }) => {
     slider.value = value;
     slider.style.setProperty('--share', `${value}%`);
     row.classList.toggle('muted', value === 0);
-    set(value / slider.max);
+    // Square the share, since ears hear ratios.
+    set((value / slider.max) ** 2);
   };
 
   slider.addEventListener('input', () => {

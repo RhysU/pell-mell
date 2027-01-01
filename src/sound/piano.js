@@ -5,8 +5,8 @@ const STRING_TIME = 3;
 const ATTACK = 0.008;
 // Let each note linger past its length, as under a half-held pedal.
 const RELEASE = 0.35;
-const MELODY_LEVEL = 0.11;
-const HARMONY_LEVEL = 0.048;
+const MELODY_LEVEL = 0.055;
+const HARMONY_LEVEL = 0.024;
 // Soften the overtones, as worn felt does.
 const OVERTONES = [1, 0.55, 0.3, 0.16, 0.1, 0.05, 0.03];
 const STIFFNESS = 0.0004;
