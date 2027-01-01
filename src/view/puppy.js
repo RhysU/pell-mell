@@ -60,11 +60,14 @@ export const createPuppy = (art) => {
   let walked = 0;
 
   // Show his face once the camera passes his side.
-  const turnTo = ({ turn, sunk, face }) => {
+  const turnTo = ({ turn, sunk, face, swivel = 0 }) => {
     front.visible = Math.cos(turn) < 0;
     back.visible = !front.visible;
     front.position.y = FACE_LIFT - sunk;
     back.position.y = -sunk;
+    // Turn his flat drawings part way to the camera as it circles.
+    back.rotation.y = -turnBetween(0, turn) * swivel;
+    front.rotation.y = Math.PI - turnBetween(Math.PI, turn) * swivel;
     shadow.visible = sunk === 0;
     ground.constant = sunk > 0 ? 0 : DEEP;
     for (const [name, mesh] of Object.entries(faces)) mesh.visible = name === face;

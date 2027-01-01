@@ -1,3 +1,4 @@
+import { CIRCLE_TIME, TUCK_TIME, TUCKED_TIME } from '../logic/config.js';
 import { clamp } from '../logic/geometry.js';
 
 export const ENTRANCE_TIME = 3.8;
@@ -33,6 +34,21 @@ export const enter = (time) => {
 export const sit = (time) => {
   const out = during(time, 0, 1.3);
   return { turn: out * HALF_TURN, near: out, lift: 0, y: 0, sunk: 0, isWalking: false, face: 'sit' };
+};
+
+// Circle him twice up close. Settle him as the quilt comes up, then draw back a little.
+export const bask = (time, rounds = 2) => {
+  const near = during(time, CIRCLE_TIME, CIRCLE_TIME + 1.5) - during(time, TUCKED_TIME, TUCKED_TIME + 1.5) / 2;
+  return {
+    turn: rounds * 2 * Math.PI * during(time, CIRCLE_TIME, TUCK_TIME),
+    near,
+    lift: 0,
+    y: 0,
+    sunk: DEPTH * during(time, TUCK_TIME, TUCKED_TIME),
+    isWalking: false,
+    face: 'sit',
+    swivel: 0.6,
+  };
 };
 
 export const PLAY = { turn: 0, near: 0, lift: 0, y: 0, sunk: 0, isWalking: false, face: 'front' };

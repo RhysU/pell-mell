@@ -3,6 +3,7 @@ import { WIN_TIME } from '../logic/config.js';
 import { distanceBetween, turnBetween } from '../logic/geometry.js';
 import { patchUnder } from '../logic/hindrance.js';
 import { headOf } from '../logic/mother.js';
+import { isTucked } from './bed.js';
 import { createDusk } from './dusk.js';
 import { createLobs } from './lobs.js';
 import { createFoes } from './foes.js';
@@ -10,13 +11,13 @@ import { createGrass } from './grass.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
 import { createLeaving } from './leaving.js';
-import { createMother, isTucked } from './mother.js';
+import { createMother } from './mother.js';
 import { createPrints } from './prints.js';
 import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
 import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
-import { ENTRANCE_TIME, PLAY, enter, sit } from './stance.js';
+import { ENTRANCE_TIME, PLAY, bask, enter, sit } from './stance.js';
 import { createTerrain, drawAlways } from './terrain.js';
 
 const MAX_PIXEL_RATIO = 2;
@@ -35,10 +36,13 @@ const TRAIL_AHEAD_DEPTH = 4;
 const NOTICE_TIME = 0.6;
 const NOTICE_HEIGHT = 1.9;
 
-// Mother's ending plays out where he stands.
+// Circle him only if the player welcomes motion.
+const roundsOf = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2);
+
 const stanceOf = ({ won, lull, mother }, entered) => {
   if (entered < ENTRANCE_TIME) return enter(entered);
-  return won && !mother ? sit(WIN_TIME - lull) : PLAY;
+  if (!won) return PLAY;
+  return mother ? bask(mother.ending, roundsOf()) : sit(WIN_TIME - lull);
 };
 
 const lerpAngle = (a, b, t) => a + turnBetween(a, b) * t;

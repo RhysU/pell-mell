@@ -71,7 +71,7 @@ const LEVEL_THREE = {
 // Mother has no stretches to cross. He meets her at the fence, and each heart ends a phase.
 const LEVEL_FOUR = {
   sign: 'Your Mother is greatly displeased',
-  farewell: 'Dear me!',
+  farewell: 'Dear me.',
   scoldings: ['So you’re the little puppies!', 'What? Good little puppies?'],
   prelude: 20,
   stretches: [{ look: 'yard', name: 'Home', start: 0, length: 20, halfWidth: 6, clumps: { path: 0, sides: 16 } }],

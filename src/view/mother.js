@@ -1,9 +1,10 @@
 import {
   CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace,
 } from 'three';
-import { FAREWELL_TIME, FENCE_LINE, HURT_TIME, TUCK_TIME } from '../logic/config.js';
-import { phaseOf } from '../logic/mother.js';
+import { FENCE_LINE, HURT_TIME } from '../logic/config.js';
+import { isLoved, phaseOf } from '../logic/mother.js';
 import { cutout } from './art.js';
+import { createBed } from './bed.js';
 import { createShadow, layFlat, lerp, oval } from './shapes.js';
 
 // Her head sits this far along the drawn shadow.
@@ -16,8 +17,6 @@ const STRING = { width: 0.07, top: 16 };
 const SIGN = { width: 9, kept: 0.78, ahead: 0.3, riseTicks: 24 };
 // Letter the board, clear of its frame and post.
 const BOARD = { x: 360, y: 222, width: 590, height: 330, size: 124, leading: 0.98, ink: '#7d1f2d' };
-const TUCKED = { width: 6, height: 2.71, lift: 1 };
-const TILT = 0.9;
 
 const standing = (width, height) => new PlaneGeometry(width, height).translate(0, height / 2, 0);
 
@@ -142,28 +141,8 @@ const createHeart = (texture) => {
   };
 };
 
-// Curl him under his quilt beside an empty bowl.
-const createBed = (texture) => {
-  const body = new Mesh(new PlaneGeometry(TUCKED.width, TUCKED.height), cutout(texture));
-  body.rotation.order = 'YXZ';
-  body.renderOrder = 8;
-  return {
-    object: body,
-    place: ({ x, y, facing }, tucked) => {
-      body.visible = tucked;
-      body.position.set(x, TUCKED.lift, -y);
-      body.rotation.set(TILT - Math.PI / 2, -facing, 0);
-    },
-  };
-};
-
-export const isTucked = ({ mother }) => Boolean(mother) && mother.ending >= TUCK_TIME;
-
-const wordsOf = (world) => {
-  const { mother, level } = world;
-  if (mother.ending === 0) return phaseOf(world).sign;
-  return mother.ending >= FAREWELL_TIME ? level.farewell : null;
-};
+// Put up her last sign as soon as he wins the last heart.
+const wordsOf = (world) => (isLoved(world) ? world.level.farewell : phaseOf(world).sign);
 
 // Show all there is of Mother: her shadow, her signs, and her love.
 export const createMother = (art, level) => {
@@ -178,7 +157,7 @@ export const createMother = (art, level) => {
     sign.place(wordsOf(world), tick);
     loom.place(mother, alpha);
     heart.place(mother, alpha, camera);
-    bed.place(pose, isTucked(world));
+    bed.place(pose, mother);
   };
 
   return { object, place };
