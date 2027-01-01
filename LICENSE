@@ -1,0 +1,35 @@
+Copyright 2026 Rhys Ulerich
+
+Code
+----
+
+This covers the code in src/, test/, tools/, and .github/, and in
+index.html, style.css, playwright.config.js, package.json, and
+package-lock.json. It does not cover art or story text held in those files.
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+Find a copy in LICENSES/MPL-2.0.txt.
+
+Art, story text, and design
+---------------------------
+
+All rights reserved. This covers art/, DESIGN.md, PLAN.md, README.md, the
+drawings in index.html, the story text in the code, and anything else not
+listed here.
+
+The Poky Little Puppy
+---------------------
+
+The book's characters and quoted words belong to their owner.
+Nothing here licenses them.
+
+Third parties
+-------------
+
+The files in vendor/ keep their own licenses:
+
+  vendor/three/LICENSE         MIT License
+  vendor/grandstander/LICENSE  SIL Open Font License 1.1

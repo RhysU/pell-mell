@@ -1,6 +1,7 @@
 {
   "name": "pell-mell",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "start": "node tools/serve.js",
