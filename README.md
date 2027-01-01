@@ -13,6 +13,13 @@ In this world, our Poky Little Puppy must battle for his strange mother's love.
 Play it on a phone at https://rhysu.github.io/pell-mell/.
 On a computer, press W, A, D, and Space, or the arrow keys.
 
+Start anywhere in the story:
+
+- [Level 1: Strawberry shortcake](https://rhysu.github.io/pell-mell/?level=1)
+- [Level 2: Chocolate custard](https://rhysu.github.io/pell-mell/?level=2)
+- [Level 3: Rice pudding](https://rhysu.github.io/pell-mell/?level=3)
+- [Final fight: Mother](https://rhysu.github.io/pell-mell/?level=4)
+
 ## Test
 
 Run the tests:
