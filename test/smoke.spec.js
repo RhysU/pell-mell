@@ -490,6 +490,19 @@ test('the opening sign shows until he starts', async ({ page }) => {
   await expect(page.locator('#sign')).toBeHidden();
 });
 
+test('the title card names the level until he starts', async ({ page }) => {
+  for (const [level, name] of [[1, 'Level 1 of 3'], [3, 'Level 3 of 3'], [4, 'Final boss']]) {
+    await open(page, `?level=${level}`);
+    await expect(page.locator('#title h1')).toHaveText('Pell-Mell');
+    await expect(page.locator('#title p')).toHaveText(name);
+    await expect(page.locator('#title')).toBeVisible();
+  }
+  await start(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectPaused(page);
+  await expect(page.locator('#title')).toBeHidden();
+});
+
 test('the bar names the stretch and fills', async ({ page }) => {
   await open(page);
   await start(page);
