@@ -4,7 +4,7 @@ import { blendInOrder, lerp } from './shapes.js';
 const ROW = 1;
 
 // Lay a strip along the path between two edges, which vary with y. Fade in its first units.
-// Cut it into columns to bend across the path.
+// Cut it into columns to bend across the path. Keep its texture on the middle.
 export const createRibbon = (map, {
   from, to, left, right, order, period, across = period, fade = 0, columns = 1,
 }) => {
@@ -15,12 +15,13 @@ export const createRibbon = (map, {
   const faces = [];
   for (let row = 0; row <= rows; row++) {
     const y = from + ((to - from) * row) / rows;
+    const middle = (left(y) + right(y)) / 2;
     const alpha = fade ? Math.min(1, (y - from) / fade) : 1;
     for (let column = 0; column <= columns; column++) {
       const share = column / columns;
       const x = lerp(left(y), right(y), share);
       positions.push(x, 0, -y);
-      spots.push(across === 'edge' ? share : x / across, y / period);
+      spots.push(across === 'edge' ? share : (x - middle) / across, y / period);
       colors.push(1, 1, 1, alpha);
       if (row === rows || column === columns) continue;
       const near = row * (columns + 1) + column;
