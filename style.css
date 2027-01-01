@@ -428,11 +428,11 @@ body {
   transform-origin: left;
 }
 
-/* Pat Poky twice, then rest. The button dips under each pat. */
+/* Pat Poky twice, then rest. The button dips under each pat. Keep between the build line and the link. */
 #pat {
   position: absolute;
   top: calc(100% - 42px);
-  right: 30px;
+  left: calc(50% - 14px);
   display: none;
   width: 72px;
   pointer-events: none;
