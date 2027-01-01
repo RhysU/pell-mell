@@ -165,7 +165,7 @@ export const BOWL_SPEED = 3;
 
 export const BRACE_TIME = 0.7;
 export const CHARGE_SPEED = 9;
-export const CHARGE_TIME = 1.44;
+export const CHARGE_TIME = 2;
 export const SHOVE_SPEED = 18;
 export const SHOVE_TIME = 1;
 export const HERD_TURN = 1.2;

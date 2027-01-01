@@ -16,6 +16,10 @@ const EFFECTS = {
     { from: 520, to: 560, time: 0.07, level: 0.16 },
     { from: 780, to: 840, delay: 0.06, time: 0.1, level: 0.16 },
   ],
+  dash: [
+    { type: 'triangle', from: 140, to: 620, time: 0.35, level: 0.3 },
+    { from: 300, to: 1100, delay: 0.06, time: 0.3, level: 0.08 },
+  ],
 };
 
 export const createSound = ({ prelude }) => {
