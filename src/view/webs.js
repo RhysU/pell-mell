@@ -32,14 +32,17 @@ export const createWebs = (art) => {
     return { object: new Group().add(shadow, silk), silk, shadow };
   });
 
-  const place = (webs, cameraFacing) => pool.show(webs, ({ object, silk, shadow }, web) => {
-    const width = web.right - web.left;
-    object.position.set((web.left + web.right) / 2, 0, -web.y);
+  // Flash each strand with its spider, whose end is its own.
+  const place = (spiders, cameraFacing) => pool.show(spiders, ({ object, silk, shadow }, spider) => {
+    const { left, right } = spider.web;
+    const width = Math.hypot(right.x - left.x, right.y - left.y);
+    object.position.set((left.x + right.x) / 2, 0, -(left.y + right.y) / 2);
+    object.rotation.y = Math.atan2(right.y - left.y, right.x - left.x);
     // Lean away from the camera, whichever way he faces.
     silk.rotation.x = Math.cos(cameraFacing) < 0 ? LEAN : -LEAN;
     shadow.scale.x = width;
     reach(silk, width);
-    wear(silk, skin, web);
+    wear(silk, skin, spider);
   });
 
   return { object: pool.object, place };

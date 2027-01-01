@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  BARK_RANGE,
   CROAK_COUNT,
   CROAK_GAP,
   CROAK_OPENING,
@@ -8,22 +9,19 @@ import {
   DROP_HEIGHT,
   DROP_TIME,
   HOP_TIME,
-  MAX_WEBS,
-  PUPPY_RADIUS,
   RUN_SPEED,
   SPIT_COUNT,
   TICK,
   TOAD_NEAR_RANGE,
-  WEB_HEALTH,
-  WEB_REACH,
+  WEB_SLANT,
 } from '../src/logic/config.js';
-import { distanceBetween, launch } from '../src/logic/geometry.js';
+import { angleTo, distanceBetween, launch } from '../src/logic/geometry.js';
 import { createSpider } from '../src/logic/spider.js';
 import { createToad } from '../src/logic/toad.js';
 import { hypot } from '../src/logic/trig.js';
-import { spinWeb } from '../src/logic/webs.js';
+import { nearestOn } from '../src/logic/webs.js';
 import { stepWorld } from '../src/logic/world.js';
-import { BRIDGE, FORWARD, hold, hushPuppy, IDLE, movePuppy, quietWorld } from './helpers.js';
+import { BRIDGE, FORWARD, HALF_WIDTH, hold, hushPuppy, IDLE, movePuppy, quietWorld } from './helpers.js';
 
 function worldWith(createFoe, y = 50, seed = 1) {
   const world = quietWorld({ level: 2, seed });
@@ -74,15 +72,12 @@ test('he cannot outrun a croak from behind', () => {
   assertOutruns(world);
 });
 
-test('a spider drops where it said, strings a strand before it, and spits', () => {
+test('a spider drops where it said, then spits', () => {
   const { world, foe } = worldWith((world) => createSpider(world, 0));
   const { landX, landY } = foe;
   assert.equal(foe.height, DROP_HEIGHT);
   hold(world, IDLE, DROP_TIME + 2 * TICK);
   assert.deepEqual([foe.x, foe.y, foe.height], [landX, landY, 0]);
-  const [web] = world.webs;
-  assert.ok(web.y > world.puppy.y && web.y < foe.y);
-  assert.ok(Math.abs(web.right - web.left - 2 * WEB_REACH) < 1e-9);
   assert.equal(untilShots(world).length, SPIT_COUNT);
 });
 
@@ -96,48 +91,87 @@ test('a spider drops on either side as told, and its spit from behind outruns hi
   assertOutruns(world);
 });
 
-test('a spider climbs away, then drops again', () => {
-  const { world, foe } = worldWith((world) => createSpider(world, 0));
-  const phases = [];
-  hold(world, IDLE, 8, () => { if (phases.at(-1) !== foe.phase) phases.push(foe.phase); });
-  assert.deepEqual(phases.slice(0, 4), ['drop', 'hang', 'climb', 'drop']);
-});
-
 const BRIDGE_Y = BRIDGE.start + BRIDGE.length / 2;
 
-test('a strand spans the bridge and bars the way until shot', () => {
-  const world = quietWorld({ level: 2 });
-  movePuppy(world, { x: 0, y: BRIDGE_Y });
-  hushPuppy(world);
-  spinWeb(world, { x: 1, y: BRIDGE_Y + 5 });
-  const [web] = world.webs;
-  assert.deepEqual([web.left, web.right], [-BRIDGE.halfWidth, BRIDGE.halfWidth]);
-  hold(world, { ...FORWARD, forward: 1 }, 5);
-  assert.ok(world.puppy.y < web.y - PUPPY_RADIUS);
-  for (let bark = 0; bark < WEB_HEALTH; bark += 1) {
-    assert.equal(world.webs.length, 1);
-    world.barks.push(launch({ x: 2, y: web.y }, 0, 0));
-    stepWorld(world, IDLE);
-  }
-  assert.deepEqual([world.webs, world.barks], [[], []]);
-  hold(world, FORWARD, 3);
-  assert.ok(world.puppy.y > web.y);
-});
-
-test('a strand stops barks from either side, but only across its width', () => {
-  const world = quietWorld({ level: 2 });
-  movePuppy(world, { x: 0, y: 50 });
-  hushPuppy(world);
-  spinWeb(world, { x: 0, y: 58 });
-  const [{ y, right }] = world.webs;
-  world.barks.push(launch({ x: 0, y }, 0, 0), launch({ x: right + 1, y }, 0, 0));
+function bridgeWeb(seed) {
+  const { world, foe } = worldWith((world) => createSpider(world, 0), BRIDGE_Y, seed);
+  foe.clock = DROP_TIME;
   stepWorld(world, IDLE);
-  assert.deepEqual(world.barks.map(({ x }) => x), [right + 1]);
+  return { world, foe };
+}
+
+// Run him at the strands from all sides, then have him turn and bark at each spider in reach.
+test('no strand or pair of strands traps him, wherever they hang', () => {
+  for (const y of [50, BRIDGE.start - 4, BRIDGE_Y, BRIDGE.start + BRIDGE.length - 4, 200]) {
+    for (let seed = 0; seed < 30; seed += 1) {
+      const { world } = worldWith((world) => createSpider(world, 0), y, seed);
+      world.god = true;
+      world.foes.push(createSpider(world, seed % 2 ? Math.PI : 0));
+      for (let leg = 0; leg < 6; leg += 1) {
+        world.puppy.facing = seed + leg * 2.4;
+        hold(world, FORWARD, 0.8);
+      }
+      for (const { web, x, y } of world.foes) {
+        for (const end of [web.left, web.right]) assert.ok(distanceBetween(end, { x, y }) < BARK_RANGE);
+      }
+      for (let bout = 0; bout < 4 && world.foes.length > 0; bout += 1) {
+        world.puppy.facing = angleTo(world.puppy, world.foes[0]);
+        world.puppy.reload = 0;
+        hold(world, IDLE, 1.5);
+      }
+      assert.deepEqual(world.foes, []);
+      const { y: from } = world.puppy;
+      world.puppy.facing = 0;
+      hold(world, FORWARD, 2);
+      assert.ok(world.puppy.y > from + 2);
+    }
+  }
 });
 
-test('old strands give way to new ones', () => {
-  const world = quietWorld({ level: 2 });
-  for (let index = 0; index < MAX_WEBS + 2; index += 1) spinWeb(world, { x: index, y: 8 });
-  assert.equal(world.webs.length, MAX_WEBS);
-  assert.equal(world.webs.at(-1).left, MAX_WEBS + 1 - WEB_REACH);
+test('strands are wide, and slant both ways', () => {
+  const slopes = Array.from({ length: 30 }, (_, seed) => {
+    const { world, foe } = worldWith((world) => createSpider(world, 0), 50, seed);
+    hold(world, IDLE, DROP_TIME + 2 * TICK);
+    const { left, right } = foe.web;
+    assert.ok(right.x - left.x > 2 * HALF_WIDTH - 2);
+    assert.ok(nearestOn(foe.web, world.puppy).y > world.puppy.y);
+    return (right.y - left.y) / (right.x - left.x);
+  });
+  assert.ok(Math.max(...slopes) > WEB_SLANT / 2 && Math.min(...slopes) < -WEB_SLANT / 2);
+});
+
+test('no push gets him past a strand on the bridge, and barks fly through', () => {
+  for (let seed = 0; seed < 20; seed += 1) {
+    const { world, foe } = bridgeWeb(seed);
+    const { left, right } = foe.web;
+    assert.deepEqual([left.x, right.x], [-BRIDGE.halfWidth, BRIDGE.halfWidth]);
+    world.god = true;
+    for (const facing of [-0.9, 0.9, 0]) {
+      world.puppy.facing = facing;
+      hold(world, FORWARD, 3, () => {
+        const { x, y } = world.puppy;
+        assert.ok(y < left.y + ((right.y - left.y) * (x - left.x)) / (right.x - left.x));
+      });
+    }
+    const { x, y } = nearestOn(foe.web, world.puppy);
+    world.barks.push(launch({ x, y }, 0, 0));
+    stepWorld(world, IDLE);
+    assert.equal(world.barks.length, 1);
+  }
+});
+
+test('he can always bark down the spider that bars the bridge, and its strand goes with it', () => {
+  for (let seed = 0; seed < 20; seed += 1) {
+    const { world, foe } = bridgeWeb(seed);
+    world.god = true;
+    for (let second = 0; second < 2 && world.foes.length > 0; second += 1) {
+      world.puppy.facing = angleTo(world.puppy, foe);
+      world.puppy.reload = Math.min(world.puppy.reload, 0);
+      hold(world, IDLE, 1);
+    }
+    assert.deepEqual(world.foes, []);
+    world.puppy.facing = 0;
+    hold(world, FORWARD, 4);
+    assert.ok(world.puppy.y > foe.y);
+  }
 });
