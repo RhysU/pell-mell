@@ -144,6 +144,7 @@ export const CREAM_TIME = 1.5;
 
 export const BLANKET_WINDUP = 0.7;
 export const BLANKET_SPEED = 6;
+export const BLANKET_BOW = 1;
 export const BLANKET_RADIUS = 0.8;
 
 export const CUSTARDS = 4;

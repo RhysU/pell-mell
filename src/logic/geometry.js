@@ -37,6 +37,13 @@ export function launch(spot, angle, speed) {
   return { ...placeAt(spot), vx: sin(angle) * speed, vy: cos(angle) * speed };
 }
 
+// Bend its course without slowing it.
+export function steer(mover, turn) {
+  const { vx, vy } = mover;
+  mover.vx = vx * cos(turn) + vy * sin(turn);
+  mover.vy = vy * cos(turn) - vx * sin(turn);
+}
+
 export function rememberPlace(mover) {
   mover.lastX = mover.x;
   mover.lastY = mover.y;
