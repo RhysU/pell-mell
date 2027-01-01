@@ -4,6 +4,7 @@ import {
   CROAK_BEAT,
   CROAK_BEATS,
   CROAK_GAP,
+  CROAK_LEAD,
   CROAK_LIFE,
   CROAK_RANGE,
   CROAK_SPEED,
@@ -84,10 +85,10 @@ export function croakBeat(world, foe, beat) {
   }
 }
 
-// Wind either way, so an arm sweeps over the puppy midway.
+// Aim the first shot a little ahead of a moving puppy, then wind either way.
 function windSpiral({ random, puppy }, foe) {
   foe.turn = nextRandom(random) < 0.5 ? -CROAK_TURN : CROAK_TURN;
-  foe.aim = angleTo(foe, puppy) - foe.turn * Math.floor(CROAK_BEATS / 2);
+  foe.aim = angleTo(foe, spotToward(puppy, puppy.facing, puppy.speed * CROAK_LEAD));
 }
 
 function startHop({ level, puppy }, toad) {

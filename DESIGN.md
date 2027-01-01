@@ -177,7 +177,7 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 
 The black spider teaches clearing a way.
 The book sends it down the hill on foot, so it scurries in fast from one side. Never lower it on silk.
-Lay it flat on the ground, head first, with its legs working. Turn it to face the puppy once it stops.
+Lay it on the ground, head first, with a rounded back and its legs working. Turn it to face the puppy once it stops.
 It stops ahead or behind, off to one side, and strings a wide, slanted web strand between itself and the puppy.
 The strand bars the way but lets barks through. Only felling the spider clears it.
 On the bridge it spans rail to rail. Keep its spider within reach of his bark, so no strand traps him.
@@ -186,7 +186,8 @@ From behind, its shots fly faster than the puppy runs.
 
 The hop-toad teaches timing and positioning.
 It squats and croaks two arms of shots that wind into a spiral, where the grasshopper bursts one ring.
-An arm always sweeps over the puppy, so he must time his step between the arms.
+The first shot flies at the puppy, a little ahead of him if he runs. Then the arms wind away, either way round.
+He must step aside at once, then time his way between the arms.
 Its throat swells before and during each croak. Then it hops closer.
 One bark fells it, even in mid-croak. From behind, its shots fly faster than the puppy runs.
 

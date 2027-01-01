@@ -179,10 +179,11 @@ export const CROAK_BEATS = 16;
 export const CROAK_BEAT = 0.09;
 export const CROAK_ARMS = 2;
 export const CROAK_TURN = 0.2;
+export const CROAK_LEAD = 0.5;
 export const CROAK_SPEED = 3;
 export const CROAK_LIFE = 3;
 
-export const SPIDER_HEALTH = 3;
+export const SPIDER_HEALTH = 2;
 export const SPIDER_RADIUS = 0.5;
 export const SPIDER_TURN_SPEED = 5;
 export const SCURRY_DISTANCE = 11;
