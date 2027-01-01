@@ -34,7 +34,6 @@ const createSnakes = (art) => {
     shadow.scale.y = 0;
     head.renderOrder = 7;
     body.renderOrder = 7;
-    for (const mesh of figure.children) mesh.frustumCulled = false;
     return { object: figure, head, body };
   });
   return { ...pool, pose: (parts, ...rest) => poseSnake(parts, skins, ...rest) };

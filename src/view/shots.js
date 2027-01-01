@@ -15,7 +15,6 @@ const BLANKET = { height: 0.7, tilt: 0.5, spin: 6 };
 const createLayer = (geometry, material, capacity) => {
   const mesh = new InstancedMesh(geometry, material, capacity);
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  mesh.frustumCulled = false;
   mesh.count = 0;
   return mesh;
 };

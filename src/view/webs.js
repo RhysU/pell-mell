@@ -28,7 +28,6 @@ export const createWebs = (art) => {
     const shadow = createShadow(shadowGeometry);
     silk.position.y = HEIGHT / 2;
     silk.renderOrder = 7;
-    silk.frustumCulled = false;
     return { object: new Group().add(shadow, silk), silk, shadow };
   });
 

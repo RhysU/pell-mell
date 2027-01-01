@@ -331,6 +331,34 @@ test('the hint points at the trail once it leaves view', async ({ page }) => {
   expect(await hintAt(60, Math.PI)).toBeGreaterThan(0);
 });
 
+test('the bridge arches, the hill climbs, and the shader agrees with the camera', async ({ page }) => {
+  await open(page);
+  const { heights, gaps } = await page.evaluate(async () => {
+    const { ShaderChunk, MathUtils } = await import('three');
+    const { createTerrain } = await import(new URL('src/view/terrain.js', location));
+    const { level } = window.pellMell.run.world;
+    const riseAt = createTerrain(level);
+    // Run the shader's sum as a script, since the two share their syntax.
+    const [, sum] = ShaderChunk.project_vertex.match(/mvPosition\.y \+= ([^;]+);/);
+    const shaded = new Function('x', 'y', 'float', 'abs', 'smoothstep', `return ${sum};`);
+    const smoothstep = (from, to, y) => MathUtils.smoothstep(y, from, to);
+    const stretchOf = (name) => level.stretches.find(({ look }) => look === name);
+    const along = ({ start, length }) => [0, 0.25, 0.5, 0.75, 1].map((share) => start + share * length);
+    const heightsOf = (name) => along(stretchOf(name)).map((y) => riseAt(0, y));
+    const spots = [-50, -20, 0, 5, 30].flatMap((x) => [0, 130, 150, 170, 200, 260, 320].map((y) => [x, y]));
+    return {
+      heights: { bridge: heightsOf('bridge'), hill: heightsOf('hill'), road: heightsOf('road') },
+      gaps: spots.map(([x, y]) => Math.abs(riseAt(x, y) - shaded(x, y, Number, Math.abs, smoothstep))),
+    };
+  });
+  const { bridge, hill, road } = heights;
+  expect(road).toEqual([0, 0, 0, 0, 0]);
+  expect(bridge).toEqual([0, bridge[1], Math.max(...bridge), bridge[1], 0]);
+  expect(bridge[1]).toBeGreaterThan(0);
+  expect(hill).toEqual([...new Set(hill)].sort((a, b) => a - b));
+  expect(Math.max(...gaps)).toBeLessThan(1e-9);
+});
+
 test('the damage bar and Poky fill follow the world', async ({ page }) => {
   await open(page);
   await start(page);

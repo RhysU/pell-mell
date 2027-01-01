@@ -17,7 +17,6 @@ export const lay = (mesh, places) => {
 
 export const scatter = (geometry, material, places, capacity = places.length) => {
   const mesh = new InstancedMesh(geometry, material, capacity);
-  mesh.frustumCulled = false;
   lay(mesh, places);
   return mesh;
 };
