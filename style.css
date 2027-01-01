@@ -428,23 +428,22 @@ body {
   transform-origin: left;
 }
 
-/* Pat Poky twice, then rest. The button dips under each pat. */
+/* Pat Poky twice, then rest. The button dips under each pat. Keep between the build line and the link. */
 #pat {
   position: absolute;
   top: calc(100% - 42px);
-  right: 30px;
+  left: calc(50% - 14px);
   display: none;
   width: 72px;
   pointer-events: none;
   animation: pat 2.6s ease-in-out infinite;
 }
 
-/* Wait for play, since the paw would cover the link. */
-.coaxing:not(.waiting) #pat {
+.coaxing #pat {
   display: block;
 }
 
-.coaxing:not(.waiting) [data-button=poky] {
+.coaxing [data-button=poky] {
   animation: dip 2.6s ease-in-out infinite;
 }
 

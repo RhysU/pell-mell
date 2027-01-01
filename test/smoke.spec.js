@@ -577,13 +577,14 @@ test('a paw pats Poky until he first tries it in each life', { tag: '@chromium' 
   await expect(paw).toBeVisible();
 });
 
-test('the paw waits for play, clear of the link', async ({ page }) => {
+test('the paw keeps clear of the link', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await open(page, '?level=4');
-  await expect(page.locator('body')).toHaveClass(/coaxing/);
-  await expect(page.locator('#source')).toBeVisible();
-  await expect(page.locator('#pat')).toBeHidden();
-  await page.keyboard.press('ArrowUp');
   await expect(page.locator('#pat')).toBeVisible();
+  // Take the paw at its widest.
+  await page.addStyleTag({ content: '#pat { animation: none !important; transform: scale(1.12); }' });
+  const paw = await page.locator('#pat').boundingBox();
+  expect(paw.x + paw.width).toBeLessThan((await page.locator('#source').boundingBox()).x);
 });
 
 test('the opening sign shows until he starts', async ({ page }) => {
