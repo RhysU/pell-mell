@@ -1,5 +1,4 @@
 import { readAddress, writeAddress } from './address.js';
-import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { TICK } from './logic/config.js';
@@ -30,7 +29,7 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const { shots, music, effects, ...asked } = readAddress(location.search);
+const { music, effects, ...asked } = readAddress(location.search);
 // Draw a fresh seed, so no two visits play alike.
 const options = { ...asked, seed: asked.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
 const level = LEVELS[options.level];
@@ -43,9 +42,8 @@ const startEntrance = () => (isStill(run.options) ? ENTRANCE_TIME : 0);
 let entered = startEntrance();
 
 // Show the level and the lives in the address, so anyone can see how to change them.
-history.replaceState(history.state, '', writeAddress({ ...asked, shots, music, effects }));
+history.replaceState(history.state, '', writeAddress({ ...asked, music, effects }));
 
-const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(level), level);
 const hud = createHud(level, options.lives);
 const input = createInput(element('controls'), () => begin());
@@ -105,7 +103,6 @@ const finish = () => {
 
 const playOn = () => {
   stepRun(run, isReplay() ? inputAt(recording, run.world.tick) : input.held);
-  stepDrift(drift, run.world.puppy);
   sound.follow(run.world);
   if (isDone()) finish();
 };
@@ -117,7 +114,7 @@ const step = () => {
 const draw = (alpha) => {
   // Hold the last step once play stops, rather than blend toward it again.
   const { lull, over } = run.world;
-  view.draw(run.world, lull > 0 || over ? 1 : alpha, drift.shots, entered);
+  view.draw(run.world, lull > 0 || over ? 1 : alpha, entered);
   hud.draw(run.world, { trail: view.trailHint(), threats: view.threats(), notice: view.notice() });
 };
 const showRate = (framesPerSecond) => {
@@ -175,7 +172,7 @@ const startReplay = () => {
 // Load the next level afresh, sign and all. Keep the volumes.
 const goOn = () => {
   const volumesNow = { music: musicVolume.level, effects: effectsVolume.level };
-  location.replace(writeAddress({ ...asked, shots, ...volumesNow, level: asked.level + 1, boss: false }));
+  location.replace(writeAddress({ ...asked, ...volumesNow, level: asked.level + 1, boss: false }));
 };
 
 // Try again at the boss once he has reached it.

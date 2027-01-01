@@ -311,24 +311,6 @@ test('?god starts a run that cannot end', async ({ page }) => {
   expect((await world(page)).god).toBe(false);
 });
 
-test('?shots=300 draws 300 shots', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.instanceCounts = new Set();
-    const { prototype } = WebGL2RenderingContext;
-    for (const name of ['drawArraysInstanced', 'drawElementsInstanced']) {
-      const original = prototype[name];
-      const countAt = original.length - 1;
-      prototype[name] = function (...args) {
-        window.instanceCounts.add(args[countAt]);
-        return original.apply(this, args);
-      };
-    }
-  });
-  await open(page, '?shots=300');
-  await start(page);
-  expect(await page.evaluate(() => [...window.instanceCounts])).toContain(300);
-});
-
 test.describe('on a sharp screen', () => {
   test.use({ deviceScaleFactor: 3 });
 
@@ -924,7 +906,7 @@ test('the address shows the level and the lives, and honors them', async ({ page
   expect(search()).toBe('?level=1&lives=5&god');
   expect((await world(page)).lives).toBe(5);
   await expect(page.locator('#lives img')).toHaveCount(5);
-  await open(page, '?level=9&lives=-2&seed=x&shots=lots&god=maybe');
+  await open(page, '?level=9&lives=-2&seed=x&god=maybe');
   expect(search()).toBe('?level=1&lives=3');
 });
 

@@ -95,7 +95,7 @@ export const createView = (canvas, art, level) => {
     camera.updateMatrixWorld();
   };
 
-  const draw = (current, alpha, drift = [], entered = ENTRANCE_TIME) => {
+  const draw = (current, alpha, entered = ENTRANCE_TIME) => {
     world = current;
     stance = stanceOf(world, entered);
     pose.x = lerp(world.puppy.lastX, world.puppy.x, alpha);
@@ -109,7 +109,7 @@ export const createView = (canvas, art, level) => {
     puppy.place(pose, world.puppy, patchUnder(world, 'mire'), stance);
     foes.place(world.foes, alpha, pose.facing);
     lobs.place(world, alpha, camera);
-    shots.place(world, drift, alpha, camera);
+    shots.place(world, alpha, camera);
     puffs.place(world.puffs, camera);
     leaving.place(world.leaving, camera, pose.facing);
     mother?.place(world, pose, alpha, camera);
