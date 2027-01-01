@@ -533,6 +533,32 @@ test('the end offers choices, then a tap starts the next seed', async ({ page })
   expect((await world(page)).over).toBe(false);
 });
 
+test('trying again starts at the boss once he has reached it', async ({ page }) => {
+  await open(page, '?lives=1');
+  await start(page);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.y = 1e4; });
+  await page.waitForFunction(() => window.pellMell.run.world.atBoss);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.health = 0; });
+  await expectEnded(page);
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await start(page);
+  const { atBoss, lives, over } = await world(page);
+  expect([atBoss, lives, over]).toEqual([true, 1, false]);
+  expect((await recordingOf(page)).options).toMatchObject({ boss: true, seed: 2 });
+});
+
+test('playing again after a win starts at the beginning', async ({ page }) => {
+  await open(page, '?level=2');
+  await start(page);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.y = 1e4; });
+  await page.waitForFunction(() => window.pellMell.run.world.atBoss);
+  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await expect(message(page)).toHaveText('Tap to play again');
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await start(page);
+  expect((await world(page)).atBoss).toBe(false);
+});
+
 test('taps just after the end do nothing', async ({ page }) => {
   await open(page);
   await start(page);
