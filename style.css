@@ -496,12 +496,14 @@ body {
   grid-column: 3;
 }
 
+/* Clear the rounded corner of the screen. */
 #status {
-  margin: 0;
-  font-size: 12px;
+  margin: 0 8px;
+  font-family: monospace;
+  font-weight: 400;
+  font-size: 9px;
   line-height: 24px;
-  text-align: center;
-  text-shadow: 0 0 3px #000;
+  opacity: 0.5;
 }
 
 #curtain {
@@ -519,9 +521,48 @@ body {
 /* Stand the sign in the open, and leave the controls to start the game. */
 .waiting #curtain {
   place-content: start center;
-  padding-top: calc(96px + env(safe-area-inset-top));
+  padding-top: calc(160px + env(safe-area-inset-top));
   background: none;
   pointer-events: none;
+}
+
+/* Hide the sign's post on a short screen. */
+.waiting #pad {
+  z-index: 3;
+}
+
+/* Give the title the top of the screen. */
+.waiting #journey,
+.waiting #love {
+  display: none;
+}
+
+#title {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  display: none;
+  line-height: 1;
+  text-align: center;
+  -webkit-text-stroke: 8px var(--umber);
+  paint-order: stroke fill;
+}
+
+.waiting #title {
+  display: block;
+}
+
+#title h1 {
+  margin: 0;
+  color: var(--napkin);
+  font-size: 66px;
+}
+
+#title p {
+  margin: 0;
+  font-size: 24px;
+  -webkit-text-stroke-width: 6px;
 }
 
 .waiting [data-button=forward] {
@@ -565,10 +606,10 @@ body {
   font-size: 20px;
 }
 
-/* Keep clear of the sign, the puppy, and the controls. */
+/* Keep clear of the title, the sign, the puppy, and the controls. */
 #volumes {
   position: absolute;
-  top: calc(42px + env(safe-area-inset-top));
+  top: calc(106px + env(safe-area-inset-top));
   left: 12px;
   right: 12px;
   display: grid;
