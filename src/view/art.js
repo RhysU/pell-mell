@@ -20,7 +20,9 @@ const NAMES = [
   'dollop',
   'draped',
   'dust',
+  'empty',
   'fence',
+  'heart',
   'hole',
   'hopper-leap',
   'hopper-rest',
@@ -29,6 +31,7 @@ const NAMES = [
   'lush',
   'marigold',
   'meadow',
+  'mother',
   'mire',
   'path',
   'pellet-blue',
@@ -58,8 +61,10 @@ const NAMES = [
   'shortcake',
   'shover-leap',
   'shover-stand',
+  'sign',
   'slope',
   'snake-body',
+  'snake-coil',
   'snake-head',
   'spider',
   'splat',
@@ -72,6 +77,7 @@ const NAMES = [
   'toad-hop',
   'toad-squat',
   'tree',
+  'tucked',
   'tuft',
   'verge',
   'water',
@@ -94,6 +100,8 @@ export const loadArt = async ({ dessert }) => {
   const loader = new TextureLoader();
   const dish = DISHES[dessert] ?? [];
   const imageOf = (name) => (dish.includes(name) ? `${dessert}-${name}` : name);
+  // Mother's signs are lettered as textures, so the font must come first.
+  await document.fonts.load('700 16px Grandstander');
   const textures = await Promise.all(NAMES.map((name) => loadTexture(loader, imageOf(name))));
   return Object.fromEntries(NAMES.map((name, i) => [name, textures[i]]));
 };

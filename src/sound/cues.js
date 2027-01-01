@@ -2,7 +2,7 @@ import { GRACE_TIME, HURT_TIME } from '../logic/config.js';
 
 const CUES = {
   thud: ({ puppy }) => puppy.grace === GRACE_TIME,
-  tick: ({ foes }) => foes.some(({ hurt }) => hurt === HURT_TIME),
+  tick: ({ foes, mother }) => [...foes, mother].some((struck) => struck?.hurt === HURT_TIME),
   pop: ({ puffs }) => puffs.some(({ age }) => age === 0),
 };
 

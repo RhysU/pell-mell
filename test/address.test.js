@@ -20,6 +20,6 @@ test('bad values fall back to the defaults', () => {
       assert.equal(rewrite(`?${name}=${value}`), USUAL);
     }
   }
-  const others = ['level=0', 'level=4', 'lives=0', 'lives=10', 'music=101', 'god=0', 'boss=no', 'toString=1', 'level', '&&=', 'level=x&level=1'];
+  const others = ['level=0', 'level=5', 'lives=0', 'lives=10', 'music=101', 'god=0', 'boss=no', 'toString=1', 'level', '&&=', 'level=x&level=1'];
   for (const search of others) assert.equal(rewrite(`?${search}`), USUAL);
 });

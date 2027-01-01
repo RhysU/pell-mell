@@ -27,7 +27,7 @@ Open on the final sign from the book:
 Stand it in the open scene, and glow the forward arrow.
 Start on the first press of any control, and count that press.
 Crawl in under the fence while the camera circles him, past his face and back behind.
-Skip the crawl on a retry, at the boss, and for anyone who asks for less motion.
+Skip the crawl on a retry, at the boss, at Mother’s fence, and for anyone who asks for less motion.
 
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
@@ -269,6 +269,8 @@ Her weapon is love.
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
 Pour her attacks from off screen. Print her words on fence signs.
+Open on the first phase's sign.
+Start him facing the fence he left by. The four siblings' prints lead in ahead of him.
 
 As the fight starts, the puppy realizes that he needs her love.
 Show an empty meter of mother's love in the upper portion of the screen to suggest capturing hearts.
@@ -277,7 +279,7 @@ Fill it with each heart he collects.
 Run three phases of about twenty seconds, with one heart in each.
 End each phase when he collects its heart, not on the clock.
 Start the fight with Pokiness full.
-Recall a level in each phase, with one attack and one taunt:
+Recall a level in each phase, with one attack, one taunt, and that level's alert:
 
 | Phase | Attack | Sign |
 | --- | --- | --- |
@@ -285,10 +287,18 @@ Recall a level in each phase, with one attack and one taunt:
 | 2 | Spiders and hop-toads, with blankets dropping like a bedtime order | STRAIGHT TO BED. |
 | 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY. |
 
+Fling each monster over the fence in an arc, and mark where it will land. It then acts as it did in its level.
+Drop blankets and bowls from straight above, marked too. Hold off as he spins free of a blanket.
 In the first phase, she dangles the heart, then yanks it away.
 Grow her shadow and make her taunts crueler with each phase.
 
 He must shoot her shadow before she will dangle the heart.
+Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
+Show what is left of it in the top bar, then the time left to catch the heart.
+Name the bar in the book's words: "Greatly displeased", "Come have some!", and "All gone!".
+The heart swings on a string, draws away from him, and beats out rings of shots.
+In the last phase it outruns him. Poky slows it enough to catch.
+If he takes too long, she snatches it back until he wears down her shadow again.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to recharge Pokiness, then slow her enough to reach it.
 
