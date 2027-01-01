@@ -132,6 +132,7 @@ Draw each shot for how it moves, in its own shape and color:
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
 They fight with weapons based on the level's dessert.
+Each also shoots like both of his level's monsters, picking one by chance each time.
 
 ## Level 1
 
@@ -160,6 +161,7 @@ Change the pattern at each stretch of the path:
 
 The boss is one sibling, a fifth larger than the puppy and armed with strawberry shortcake:
 
+- Shoot a weaving stream like the snake, or bursting rings like the grasshopper.
 - Lob strawberries that burst into seeds and leave wide, lasting slicks.
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream, Poky in reverse. It briefly speeds up everything except the puppy.
@@ -197,6 +199,7 @@ Change the pattern at each stretch of the path:
 
 The boss is one sibling, the size of Level 1's and armed with chocolate custard:
 
+- Shoot fans like the spider, or a spiral like the hop-toad.
 - Lob custard that lands as wide puddles and mires the puppy. He turns freely but crawls.
   Show custard about his legs, a ring that empties as the puddle dries, and a few words.
 - Lob custard bowls that burst into rings of shots.

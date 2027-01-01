@@ -100,6 +100,15 @@ export const POUNCE_HEIGHT = 3;
 export const CRUMB_COUNT = 12;
 export const CRUMB_SPEED = 3.5;
 
+// The boss shoots like his level's monsters.
+export const STREAM_COUNT = 12;
+export const STREAM_GAP = 0.16;
+export const STREAM_WEAVE = 0.9;
+export const RINGS = 3;
+export const RING_GAP = 0.6;
+export const FANS = 4;
+export const FAN_GAP = 0.5;
+
 export const LOB_TIME = 1.3;
 export const LOB_HEIGHT = 4;
 export const LOB_SCATTER = 4;

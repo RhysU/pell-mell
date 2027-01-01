@@ -58,32 +58,36 @@ function step(world, toad, elapsed) {
 function squat(world, toad) {
   toad.calling = distanceBetween(toad, world.puppy) <= CROAK_RANGE;
   if (toad.clock < CROAK_GAP) return;
-  if (toad.calling) startCroak(world, toad);
+  if (toad.calling) startCroak(toad);
   else startHop(world, toad);
 }
 
-// Wind the spiral either way, so an arm sweeps over the puppy midway.
-function startCroak({ random, puppy }, toad) {
-  const turn = nextRandom(random) < 0.5 ? -CROAK_TURN : CROAK_TURN;
-  const aim = angleTo(toad, puppy) - turn * Math.floor(CROAK_BEATS / 2);
-  Object.assign(toad, { phase: 'croak', clock: 0, beats: 0, turn, aim });
+function startCroak(toad) {
+  Object.assign(toad, { phase: 'croak', clock: 0, beats: 0 });
 }
 
 function croak(world, toad) {
   if (toad.clock < CROAK_BEAT) return;
   toad.clock -= CROAK_BEAT;
-  spiral(world, toad);
+  croakBeat(world, toad, toad.beats);
   toad.beats += 1;
   if (toad.beats === CROAK_BEATS) startHop(world, toad);
 }
 
 // Fire one shot from each arm, faster from behind, so he cannot outrun them.
-function spiral(world, toad) {
-  const flight = isBehind(world.puppy, toad) ? CHASE_SHOT : { kind: 'spiral', speed: CROAK_SPEED, life: CROAK_LIFE };
-  const angle = toad.aim + toad.beats * toad.turn;
+export function croakBeat(world, foe, beat) {
+  if (beat === 0) windSpiral(world, foe);
+  const flight = isBehind(world.puppy, foe) ? CHASE_SHOT : { kind: 'spiral', speed: CROAK_SPEED, life: CROAK_LIFE };
+  const angle = foe.aim + beat * foe.turn;
   for (let arm = 0; arm < CROAK_ARMS; arm += 1) {
-    fireShot(world, toad, angle + (arm / CROAK_ARMS) * 2 * Math.PI, flight);
+    fireShot(world, foe, angle + (arm / CROAK_ARMS) * 2 * Math.PI, flight);
   }
+}
+
+// Wind either way, so an arm sweeps over the puppy midway.
+function windSpiral({ random, puppy }, foe) {
+  foe.turn = nextRandom(random) < 0.5 ? -CROAK_TURN : CROAK_TURN;
+  foe.aim = angleTo(foe, puppy) - foe.turn * Math.floor(CROAK_BEATS / 2);
 }
 
 function startHop({ level, puppy }, toad) {
