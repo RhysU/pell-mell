@@ -582,6 +582,8 @@ test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
     Object.assign(mother, { act: 'dangle', clock: 0, heart });
   });
   await expect(page.locator('#stretch')).toHaveText('Without a single bite');
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.mother, { hearts: 0 }));
+  await expect(page.locator('#stretch')).toHaveText('Come have some!');
   await expect(page.locator('#paw')).toBeVisible();
   await expect(page.locator('#notice')).toBeHidden();
 });
