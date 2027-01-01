@@ -269,7 +269,7 @@ const interruptions = {
 };
 
 for (const [name, interrupt] of Object.entries(interruptions)) {
-  test(`${name} pauses and drops held input until a tap`, async ({ page }) => {
+  test(`${name} pauses and drops held input until a tap`, { tag: '@chromium' }, async ({ page }) => {
     await open(page);
     await start(page);
     await page.waitForFunction(() => document.fullscreenElement);

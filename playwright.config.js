@@ -23,7 +23,8 @@ export default defineConfig({
       name: 'firefox',
       // Playwright drives several fingers and the clipboard in Chromium alone.
       grepInvert: /@chromium/,
-      use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } },
+      // Open a window, since Firefox draws no WebGL without one.
+      use: { browserName: 'firefox', headless: false },
     },
   ],
   webServer: { command: 'node tools/serve.js', url: URL },
