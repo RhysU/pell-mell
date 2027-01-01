@@ -304,10 +304,10 @@ function paceWith({ cream, slow }) {
   return (shot.y - 10) / TICK;
 }
 
-test('cream speeds up the world, and Poky cancels it', () => {
+test('cream speeds up the world, and Poky more than makes up for it', () => {
   assertClose(paceWith({ cream: 1, slow: false }), FAST_SCALE);
   assertClose(paceWith({ cream: 0, slow: true }), SLOW_SCALE);
-  assertClose(paceWith({ cream: 1, slow: true }), 1);
+  assertClose(paceWith({ cream: 1, slow: true }), FAST_SCALE * SLOW_SCALE);
 });
 
 test('cream and Poky each run their own time', () => {
