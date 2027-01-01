@@ -361,6 +361,12 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
   expect(box.y + box.height).toBeLessThanOrEqual(controls.y);
 });
 
+test('a tap on the button starts', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Tap to start' }).tap();
+  await expect(curtain(page)).toBeHidden();
+});
+
 test('the opening sign shows until he starts', async ({ page }) => {
   await open(page);
   await expect(page.locator('#sign')).toContainText('No desserts ever');

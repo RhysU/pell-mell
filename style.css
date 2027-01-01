@@ -442,8 +442,7 @@ body {
   gap: 16px;
 }
 
-#choices button {
-  width: 132px;
+#curtain button {
   height: 56px;
   border: 3px solid var(--umber);
   border-radius: 26px 22px 27px 21px / 22px 27px 21px 26px;
@@ -451,4 +450,21 @@ body {
   color: var(--umber);
   font: inherit;
   font-size: 18px;
+}
+
+#curtain #message {
+  width: 280px;
+  height: 72px;
+  background: var(--napkin);
+  font-size: 28px;
+}
+
+#curtain #message:disabled {
+  border-color: transparent;
+  background: none;
+  color: var(--cream);
+}
+
+#choices button {
+  width: 132px;
 }
