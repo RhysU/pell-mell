@@ -122,6 +122,8 @@ export const FAN_GAP = 0.5;
 export const LOB_TIME = 1.3;
 export const LOB_HEIGHT = 4;
 export const LOB_SCATTER = 4;
+export const DESSERT_BEYOND = 20;
+export const SANCTUARY_RADIUS = 3;
 export const PATCHES = {
   slick: { radius: 6, time: 18 },
   mire: { radius: 2, time: 8 },

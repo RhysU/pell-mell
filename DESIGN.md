@@ -148,6 +148,7 @@ The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
 They fight with weapons based on the level's dessert.
 Each also shoots like both of his level's monsters, picking one by chance each time.
+Keep a small sanctuary around the dessert, where nothing they lob lands or spreads. Their shots still cross it.
 Keep them moving. Each circles the puppy and sets off either way by chance on every life, so standing still to shoot misses.
 
 ## Level 1
