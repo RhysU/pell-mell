@@ -39,11 +39,19 @@ export const sibling = {
 // Start them across the puppy's aim, so standing to shoot misses.
 export function createSiblings(world) {
   const { siblings } = world.level;
-  return siblings.map((name, index) => createSibling(world, name, index - (siblings.length - 1) / 2));
+  const hands = siblings.length > 1 ? dealPatterns(world) : siblings.map((name) => ARMS[name].patterns);
+  return siblings.map((name, index) => createSibling(world, name, index - (siblings.length - 1) / 2, hands[index]));
+}
+
+// Deal a pair one pattern each, afresh each life, so a shot tells who fired.
+function dealPatterns({ level, random }) {
+  const swap = nextRandom(random) < 0.5;
+  const hands = level.siblings.map((name, index) => [ARMS[name].patterns[index]]);
+  return swap ? hands.reverse() : hands;
 }
 
 // Keep a pair apart by lane, and stagger their attacks.
-function createSibling(world, name, lane) {
+function createSibling(world, name, lane, patterns) {
   const { level, puppy } = world;
   const spot = spotToward({ x: puppy.x, y: goalOf(level) }, lane * LANE_ANGLE, BOSS_DISTANCE - Math.abs(lane));
   const sibling = {
@@ -52,6 +60,7 @@ function createSibling(world, name, lane) {
     facing: Math.PI,
     name,
     lane,
+    patterns,
     health: level.bossHealth,
     age: 0,
     hurt: 0,
@@ -91,9 +100,10 @@ function attack(world, sibling) {
   else Object.assign(sibling, { phase: 'volley', attack: choice, clock: 0, thrown: 0 });
 }
 
-// Shoot like one of the level's monsters, picked by chance.
+// Shoot one of his patterns, picked by chance.
 function nextAttack({ random }, sibling) {
-  const { routine, patterns } = ARMS[sibling.name];
+  const { routine } = ARMS[sibling.name];
+  const { patterns } = sibling;
   const choice = routine[sibling.round % routine.length];
   sibling.round += 1;
   return choice === 'shoot' ? patterns[Math.floor(nextRandom(random) * patterns.length)] : choice;
