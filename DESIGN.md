@@ -66,6 +66,7 @@ Grow tall grass over the green grass, thinly through the meadow, and far to eith
 Paint the hill as in the book: deep green, with daisies, thistles, dead trees, and a bare rosy trail.
 Raise the hill to a round, level top, and arch the bridge over level water.
 Raise only what he sees. Play on flat ground, so aim never depends on the slope.
+Scatter dead trees sparsely over the hilltop. Nothing bumps into them or hides behind them.
 Leave the hilltop open on every side for the boss fight. Have the boss head off a puppy who runs away.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
@@ -183,7 +184,8 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 - Spray whipped cream, a gentler Poky in reverse. It briefly doubles the speed of everything except the puppy.
   Poky more than makes up for it while both last. Each runs its own time.
   Show cream on his head, a ring that empties as it wears off, and a few words. Do not hint at Poky.
-- Throw a blanket that blinds the view and muffles his barks until the puppy spins free. Hold off a while as he spins.
+- Throw a blanket that circles like a boomerang, out through him and back.
+  It blinds the view and muffles his barks until the puppy spins free. Hold off a while as he spins.
   Keep the cream and the blanket apart, or the cream speeds the blanket past dodging.
   Show him under it in a small lit circle, ringed by arrows, and close the ring as he turns.
 
@@ -258,7 +260,7 @@ The boss is two siblings at once, armed with rice pudding. Fell both to win:
 - One sheds rows of bristles like the caterpillar. The other snaps tight spreads like the lizard.
   Deal the two patterns afresh each life.
 - The cook circles wide. He lays rice pudding that mires like custard, and lobs bowls that burst.
-- The bully circles close. He throws a blanket that blinds the view until the puppy spins free.
+- The bully circles close. He throws the same boomerang blanket.
   He shoves as on Level 2, but bends the shove toward the nearest pudding.
 
 Rest them longer between attacks while both stand. The last one left presses harder.
@@ -273,9 +275,10 @@ Her weapon is love.
 
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
+Cast it from the puppy's own figure, grown huge.
 Darken his whole side as it grows, and leave hers in the sun. The light comes back only as she goes.
 Pour her attacks from off screen. Print her words on fence signs.
-Open on the first phase's sign.
+Open on a sign of its own: YOUR MOTHER IS GREATLY DISPLEASED. Take that one liberty with the book.
 Start him well back, facing the fence he left by. Leave no hole under it. The four siblings' prints lead in ahead of him.
 
 As the fight starts, the puppy realizes that he needs her love.
@@ -289,9 +292,9 @@ Recall a level in each phase, with one attack, one taunt, and that level's alert
 
 | Phase | Attack | Sign |
 | --- | --- | --- |
-| 1 | Snakes and grasshoppers flung in | NO DESSERT. |
+| 1 | Snakes and grasshoppers flung in | NO DESSERTS EVER |
 | 2 | Spiders and hop-toads, with blankets dropping like a bedtime order | STRAIGHT TO BED. |
-| 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY. |
+| 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY! |
 
 Fling each monster over the fence in an arc, and mark where it will land. It then acts as it did in its level.
 Drop blankets and bowls from straight above, marked too. Hold off as he spins free of a blanket.
@@ -303,7 +306,8 @@ Say "So you're the little puppies!" as he flies. Then hold still, so he can read
 He must shoot her shadow before she will dangle the heart.
 Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
 Show what is left of it in the top bar, then the time left to catch the heart.
-Name the bar in the book's words: "Greatly displeased", "Come have some!", and "All gone!".
+Name the bar in the book's words: "Greatly displeased", then "Without a single bite" while a heart hangs.
+Call "Come have some!" with the first heart alone, since she always snatches it. Gloat "All gone!" after each snatch.
 The heart swings on a string, draws away from him, and beats out rings of shots.
 Hold its fire once he nears, and clear the alert over his head.
 In the last phase it outruns him. Poky slows it enough to catch.
@@ -315,7 +319,7 @@ Tumble him back after the last heart too, then end in silence:
 
 1. Every shot vanishes.
 2. Her shadow slowly pulls back behind the fence without a word.
-3. One last sign goes up: DEAR ME.
+3. One last sign goes up: DEAR ME!
 4. The puppy curls under his patchwork quilt beside an empty dessert bowl, still feeling sorry for himself.
 
 He got her love, and she still left.

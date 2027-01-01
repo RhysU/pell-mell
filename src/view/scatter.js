@@ -22,9 +22,9 @@ export const scatter = (geometry, material, places, capacity = places.length) =>
 };
 
 // Cross two planes, so a plant shows from any side.
-export const scatterCrossed = (texture, { width, height }, places, capacity) => [-1, 1].map((side) => {
+export const scatterCrossed = (texture, { width, height, hides = true }, places, capacity) => [-1, 1].map((side) => {
   const geometry = new PlaneGeometry(width, height).translate(0, height / 2, 0).rotateY((side * Math.PI) / 4);
-  const mesh = scatter(geometry, cutout(texture, { side: DoubleSide }), places, capacity);
+  const mesh = scatter(geometry, cutout(texture, { side: DoubleSide, depthWrite: hides }), places, capacity);
   mesh.renderOrder = 6;
   return mesh;
 });

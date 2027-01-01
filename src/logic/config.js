@@ -144,6 +144,7 @@ export const CREAM_TIME = 1.5;
 
 export const BLANKET_WINDUP = 0.7;
 export const BLANKET_SPEED = 6;
+export const BLANKET_BOW = 1;
 export const BLANKET_RADIUS = 0.8;
 
 export const CUSTARDS = 4;
@@ -268,7 +269,7 @@ export const READ_TIME = 0.9;
 
 // End in silence. Count from the last heart.
 export const RETREAT_TIME = 1;
-export const RETREAT_SPEED = 1.9;
+export const RETREAT_SPEED = 2.2;
 export const FAREWELL_TIME = 5;
 export const TUCK_TIME = 6.5;
 export const ENDING_TIME = 9.5;

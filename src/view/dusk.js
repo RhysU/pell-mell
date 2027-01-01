@@ -9,7 +9,7 @@ const DEPTH = 0.5;
 const TINT = new Color(0x7f88a8);
 const SUN = new Color(0xffffff);
 // Fall darkest once her shadow reaches this far.
-const DEEPEST = 3.5;
+const DEEPEST = 5;
 const YARD = { width: 480, length: 240, height: 0.01 };
 // Stand just inside the horizon, and above it.
 const SKY = { radius: 88, height: 70, from: -0.3, to: 0.1 };

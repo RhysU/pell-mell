@@ -70,16 +70,16 @@ const LEVEL_THREE = {
 
 // Mother has no stretches to cross. He meets her at the fence, and each heart ends a phase.
 const LEVEL_FOUR = {
-  sign: 'No dessert.',
-  farewell: 'Dear me.',
+  sign: 'Your Mother is greatly displeased',
+  farewell: 'Dear me!',
   scolding: 'So you’re the little puppies!',
   prelude: 20,
   stretches: [{ look: 'yard', name: 'Home', start: 0, length: 20, halfWidth: 6, clumps: { path: 0, sides: 16 } }],
   phases: [
     {
-      sign: 'No dessert.',
+      sign: 'No desserts ever',
       sense: 'sight',
-      reach: 1.5,
+      reach: 3,
       health: 12,
       flung: ['snake', 'snake', 'grasshopper'],
       flingGap: 1.6,
@@ -91,7 +91,7 @@ const LEVEL_FOUR = {
     {
       sign: 'Straight to bed.',
       sense: 'hearing',
-      reach: 2.5,
+      reach: 4,
       health: 20,
       flung: ['toad', 'toad', 'spider'],
       flingGap: 1.6,
@@ -102,9 +102,9 @@ const LEVEL_FOUR = {
       beat: 9,
     },
     {
-      sign: 'What a pity you’re so poky.',
+      sign: 'What a pity you’re so poky!',
       sense: 'smell',
-      reach: 3.5,
+      reach: 5,
       health: 27,
       flung: ['caterpillar', 'lizard'],
       flingGap: 1.5,

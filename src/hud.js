@@ -1,6 +1,6 @@
 import { CREAM_TIME, DANGLE_TIME, MAX_HEALTH, MAX_POKINESS, PATCHES, SHOVE_TIME } from './logic/config.js';
 import { patchUnder } from './logic/hindrance.js';
-import { phaseOf } from './logic/mother.js';
+import { isTeasing, phaseOf } from './logic/mother.js';
 import { goalOf, stretchAt } from './logic/path.js';
 import { lettersOf } from './logic/puppy.js';
 
@@ -9,6 +9,7 @@ const EDGE_ALERTS = 4;
 const GAZE_REACH = { x: 4, y: 2 };
 const ENTRANCE = [{ transform: 'scale(1.35)' }, { transform: 'scale(1.35)', offset: 0.7 }, { transform: 'none' }];
 const ENTRANCE_TIME = 1500;
+const GLOAT_TIME = 1.5;
 
 const element = (id) => document.getElementById(id);
 
@@ -32,22 +33,34 @@ const fillTo = ({ style }, share) => {
   style.transform = `scaleX(${share})`;
 };
 
+// Offer the first heart sweetly, since she means to snatch it.
+const lureOf = (world) => (isTeasing(world) ? 'Come have some!' : 'Without a single bite');
+
+const isGloating = ({ act, snatched, clock }) =>
+  act === 'yank' || (act === 'guard' && snatched && clock < GLOAT_TIME);
+
+const ordealOf = (world) => {
+  const { mother } = world;
+  if (isGloating(mother)) return 'All gone!';
+  return mother.act === 'dangle' ? lureOf(world) : 'Greatly displeased';
+};
+
 // Show what is left of her shadow, then of the time to catch the heart.
-const ordealOf = ({ act, health, fullHealth, clock }) => {
-  if (act === 'guard') return { name: 'Greatly displeased', share: health / fullHealth };
-  if (act === 'dangle') return { name: 'Come have some!', share: 1 - clock / DANGLE_TIME };
-  return { name: 'All gone!', share: 0 };
+const ordealShareOf = ({ act, health, fullHealth, clock }) => {
+  if (act === 'guard') return health / fullHealth;
+  return act === 'dangle' ? 1 - clock / DANGLE_TIME : 0;
 };
 
 // Fill the bar with his progress until the boss, then split it by sibling.
 const sharesOf = ({ level, progress, atBoss, foes, mother }) => {
-  if (mother) return [ordealOf(mother).share];
+  if (mother) return [ordealShareOf(mother)];
   if (!atBoss) return [progress / goalOf(level)];
   return level.siblings.map((name) => (foes.find((foe) => foe.name === name)?.health ?? 0) / level.bossHealth);
 };
 
-const nameOf = ({ level, progress, atBoss, mother }) => {
-  if (mother) return ordealOf(mother).name;
+const nameOf = (world) => {
+  const { level, progress, atBoss, mother } = world;
+  if (mother) return ordealOf(world);
   return atBoss ? level.taunt : stretchAt(level, progress).name;
 };
 

@@ -3,6 +3,7 @@ import {
   BERRY_COUNT,
   BERRY_GAP,
   BERRY_SPREAD,
+  BLANKET_BOW,
   BLANKET_SPEED,
   BLANKET_WINDUP,
   BOSS_SHED_SPEED,
@@ -36,7 +37,7 @@ import {
   STREAM_GAP,
   STREAM_WEAVE,
 } from './config.js';
-import { angleTo, spotToward } from './geometry.js';
+import { angleTo, distanceBetween, spotToward } from './geometry.js';
 import { burst } from './grasshopper.js';
 import { snap } from './lizard.js';
 import { lob } from './lobs.js';
@@ -129,6 +130,13 @@ function sprayCream(world, sibling, thrown) {
   fireShot(world, sibling, angleTo(sibling, world.puppy) + sweep, { speed: CREAM_SPEED, kind: 'cream' });
 }
 
+// Throw it like a boomerang: one full circle out through him, and back to the thrower.
 function throwBlanket(world, sibling) {
-  fireShot(world, sibling, angleTo(sibling, world.puppy), { speed: BLANKET_SPEED, kind: 'blanket' });
+  const { random, puppy } = world;
+  const side = nextRandom(random) < 0.5 ? -1 : 1;
+  const radius = distanceBetween(sibling, puppy) / (2 * sin(BLANKET_BOW));
+  const turning = BLANKET_SPEED / radius;
+  fireShot(world, sibling, angleTo(sibling, puppy) - side * BLANKET_BOW, {
+    speed: BLANKET_SPEED, kind: 'blanket', bend: side * turning, life: (2 * Math.PI) / turning,
+  });
 }

@@ -59,8 +59,8 @@ export function rouseMother(world) {
   guardWith(mother, phaseOf(world).health);
 }
 
-function guardWith(mother, health) {
-  Object.assign(mother, { act: 'guard', clock: 0, health, fullHealth: health, heart: null });
+function guardWith(mother, health, snatched = false) {
+  Object.assign(mother, { act: 'guard', clock: 0, health, fullHealth: health, heart: null, snatched });
 }
 
 export function stepMother(world, elapsed) {
@@ -123,7 +123,7 @@ function swingSpot({ mother, puppy }, { width, depth, rate, shy }) {
 function dangle(world, elapsed) {
   const { mother, puppy } = world;
   const { heart, clock } = mother;
-  const { swing, teases, beat } = phaseOf(world);
+  const { swing, beat } = phaseOf(world);
   const lowered = Math.min(1, clock / LOWER_TIME);
   const spot = swingSpot(world, swing);
   const distance = distanceBetween(heart, puppy);
@@ -136,8 +136,13 @@ function dangle(world, elapsed) {
   if (beats && distance > HUSH_RANGE) {
     fireRing(world, heart, beat, { speed: BEAT_SPEED });
   }
-  const teasing = teases && !mother.teased && lowered === 1 && distance < TEASE_RANGE;
+  const teasing = isTeasing(world) && lowered === 1 && distance < TEASE_RANGE;
   if (teasing || clock >= DANGLE_TIME) startYank(mother, teasing);
+}
+
+// She means to snatch the first heart, however quick he is.
+export function isTeasing(world) {
+  return Boolean(phaseOf(world).teases) && !world.mother.teased;
 }
 
 function startYank(mother, teasing) {
@@ -150,7 +155,7 @@ function yank(world, elapsed) {
   const { heart, clock } = mother;
   const rise = ((STRING_HEIGHT - DANGLE_HEIGHT) / YANK_TIME) * elapsed;
   moveHeart(heart, { x: heart.x, y: heart.y, height: heart.height + rise });
-  if (clock >= YANK_TIME) guardWith(mother, Math.ceil(phaseOf(world).health / 2));
+  if (clock >= YANK_TIME) guardWith(mother, Math.ceil(phaseOf(world).health / 2), true);
 }
 
 function moveHeart(heart, spot) {
