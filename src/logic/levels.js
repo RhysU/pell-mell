@@ -39,10 +39,10 @@ const LEVEL_TWO = {
   stretches: layPath({
     fence: { spawnGap: 2.5, maxFoes: 2, foes: ['toad'] },
     meadow: { spawnGap: 1.1, maxFoes: 5, foes: ['toad'] },
-    road: { spawnGap: 1.8, maxFoes: 3, foes: ['spider', 'toad', 'toad', 'toad'] },
-    bridge: { spawnGap: 2.5, maxFoes: 2, foes: ['spider'] },
-    grass: { spawnGap: 1.7, maxFoes: 4, foes: ['spiderBehind', 'toad', 'toad', 'toad'] },
-    hill: { spawnGap: 1.4, maxFoes: 5, foes: ['toad', 'toad', 'toad', 'toad', 'spider', 'spiderBehind'] },
+    road: { spawnGap: 1.2, maxFoes: 4, foes: ['spider', 'spider', 'toad', 'toad', 'toad'] },
+    bridge: { spawnGap: 1.1, maxFoes: 3, foes: ['spider'] },
+    grass: { spawnGap: 1.1, maxFoes: 5, foes: ['spiderBehind', 'spiderBehind', 'toad', 'toad', 'toad'] },
+    hill: { spawnGap: 0.9, maxFoes: 6, foes: ['toad', 'spider', 'toad', 'spiderBehind'] },
   }),
 };
 
