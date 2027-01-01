@@ -1,5 +1,5 @@
 import { Group, Mesh, PlaneGeometry } from 'three';
-import { CROAK_GAP, DROP_HEIGHT } from '../logic/config.js';
+import { CROAK_GAP } from '../logic/config.js';
 import { createSkin, cutout, wear } from './art.js';
 import { createLeapers, TILT } from './leapers.js';
 import { createPool } from './pool.js';
@@ -12,6 +12,7 @@ const SNAKE = {
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
 const SWELL_TIME = 0.6;
+const SCUTTLE = { rate: 40, sway: 0.14 };
 const CLUMP = { size: 1.9, lift: 0.6 };
 
 const createSnakes = (art) => {
@@ -89,13 +90,12 @@ const createToads = (art) => createLeapers(art, {
   lift: 0.55,
 });
 
+// Rock a spider from leg to leg as it scurries.
 const createSpiders = (art) => createLeapers(art, {
   looks: { spider: { image: 'spider', width: 1.55, height: 1.65 } },
   lookOf: () => 'spider',
-  landsAfter: 'drop',
-  shareOf: (height) => 1 - height / DROP_HEIGHT,
   lift: 0.75,
-  onSilk: true,
+  swayOf: ({ phase, age }) => (phase === 'scurry' ? Math.sin(age * SCUTTLE.rate) * SCUTTLE.sway : 0),
 });
 
 export const createFoes = (art) => {

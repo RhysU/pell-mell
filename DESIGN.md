@@ -120,15 +120,15 @@ Give each creature one movement that forces a different response.
 Draw them smaller than the puppy, though larger than life so they read on a phone.
 Keep them slow, since the puppy is poky. Let their shots expire within seconds.
 
-Draw each shot for how it moves, in its own shape and color:
+Draw every enemy shot as one flickering round pellet, as the arcades did. Color it for how it moves:
 
-| Movement | Look |
+| Movement | Color |
 | --- | --- |
-| Ring bursting outward | Red bead |
-| Stream trailing a snake | Orange diamond |
-| Fan aimed at the puppy | Violet star |
-| Spiral winding outward | Blue curl |
-| Chase from behind, faster than he runs | Pink glob, trailing its tail |
+| Rings and spirals winding outward | Blue |
+| Streams and aimed fans | Orange |
+| Chasers from behind, faster than he runs | Pink |
+
+Keep the dessert weapons as desserts.
 
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
@@ -175,10 +175,11 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 ## Level 2
 
 The black spider teaches clearing a way.
-It drops in on silk, off to one side, and strings a wide, slanted web strand between itself and the puppy.
+The book sends it down the hill on foot, so it scurries in fast from one side. Never lower it on silk.
+It stops ahead or behind, off to one side, and strings a wide, slanted web strand between itself and the puppy.
 The strand bars the way but lets barks through. Only felling the spider clears it.
 On the bridge it spans rail to rail. Keep its spider within reach of his bark, so no strand traps him.
-The spider hangs there and spits small fans of shots while he is near.
+The spider lurks there and spits small fans of shots while he is near.
 From behind, its shots fly faster than the puppy runs.
 
 The hop-toad teaches timing and positioning.
@@ -195,7 +196,7 @@ Change the pattern at each stretch of the path:
 | Meadow | Hop-toads in numbers, to learn the spirals |
 | Road | First spiders, among hop-toads |
 | Bridge | Web strands across the way |
-| Green grass | Spiders dropping behind, with more hop-toads ahead |
+| Green grass | Spiders scurrying in behind, with more hop-toads ahead |
 | Hill | Both together |
 
 The boss is one sibling, the size of Level 1's and armed with chocolate custard:

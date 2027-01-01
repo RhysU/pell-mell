@@ -169,12 +169,11 @@ export const CROAK_LIFE = 3;
 
 export const SPIDER_HEALTH = 3;
 export const SPIDER_RADIUS = 0.5;
-export const SPIDER_REACH_HEIGHT = 1;
-export const DROP_TIME = 1.2;
-export const DROP_HEIGHT = 8;
-export const DROP_NEAR = 6;
-export const DROP_FAR = 8;
-export const DROP_VEER = { least: 0.2, most: 0.6 };
+export const SCURRY_DISTANCE = 11;
+export const SCURRY_TIME = 1.2;
+export const SCURRY_NEAR = 6;
+export const SCURRY_FAR = 8;
+export const SCURRY_VEER = { least: 0.2, most: 0.6 };
 export const SPIT_GAP = 1.9;
 export const SPIT_RANGE = 12;
 export const SPIT_COUNT = 3;

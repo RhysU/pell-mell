@@ -13,6 +13,7 @@ import {
   POUNCE_TIME,
   PROWL_SPEED,
   RUN_SPEED,
+  SCURRY_TIME,
   SHOVE_SPEED,
   SNAKE_SPEED,
   TICK,
@@ -36,7 +37,7 @@ const TOP_SPEEDS = {
   snake: () => SNAKE_SPEED,
   grasshopper: (leaper) => leapSpeed(leaper, LEAP_TIME),
   toad: (leaper) => leapSpeed(leaper, HOP_TIME),
-  spider: () => 0,
+  spider: (leaper) => leapSpeed(leaper, SCURRY_TIME),
   sibling: (leaper) => Math.max(PROWL_SPEED, CHARGE_SPEED, leapSpeed(leaper, POUNCE_TIME)),
 };
 
