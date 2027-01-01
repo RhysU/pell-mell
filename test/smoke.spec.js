@@ -367,6 +367,16 @@ test('a tap on the button starts', async ({ page }) => {
   await expect(curtain(page)).toBeHidden();
 });
 
+test('the start button covers the controls on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await open(page);
+  const isOnTop = await page.locator('#message').evaluate((button) => {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    return document.elementFromPoint(left + width / 2, top + height / 2) === button;
+  });
+  expect(isOnTop).toBe(true);
+});
+
 test('the opening sign shows until he starts', async ({ page }) => {
   await open(page);
   await expect(page.locator('#sign')).toContainText('No desserts ever');
