@@ -7,7 +7,7 @@ const LIFT = 0.65;
 const SIZE = { width: 1.1, height: 1.66 };
 const STRIDE = 0.7;
 const FALLEN = 1.4;
-const CREAM = { size: 0.8, height: 1.5, ahead: 0.3 };
+const CREAM = { size: 1.3, height: 1.4, ahead: 0.1 };
 const BLINKS_PER_SECOND = 8;
 
 export const createPuppy = (art) => {

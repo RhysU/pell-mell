@@ -1,7 +1,7 @@
 import {
   BoxGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
 } from 'three';
-import { HILLTOP_REACH } from '../logic/config.js';
+import { OPEN_REACH } from '../logic/config.js';
 import { goalOf, halfWidthAt } from '../logic/path.js';
 import { createRandom, nextRandom } from '../logic/random.js';
 import { cutout, tile } from './art.js';
@@ -122,7 +122,7 @@ const createStretch = (art, level, random, stretch) => {
   });
   const pathEnd = last ? end : end + FADE;
   return [
-    sides && lay(sides, far, ORDER.sides, last ? end + HILLTOP_REACH + REACH : end, FADE),
+    sides && lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE),
     water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE),
     water && lay(water, far, ORDER.water, end, 0),
     flowers && createFlowers(random, art.daisy, flowers, stretch),
@@ -131,21 +131,25 @@ const createStretch = (art, level, random, stretch) => {
   ].filter(Boolean);
 };
 
-const createEdges = (texture, level) => {
-  const to = goalOf(level);
+// Wall only the fence and the bridge. Run the first walls back to the fence.
+const wallsOf = ({ stretches }) => stretches
+  .filter(({ walled }) => walled)
+  .map(({ start, length }) => ({ from: start || FENCE.y, to: start + length }));
+
+const createEdges = (texture, level) => wallsOf(level).flatMap(({ from, to }) => {
   const inner = (y) => halfWidthAt(level, y);
   const outer = (y) => inner(y) + EDGE_WIDTH;
-  const shape = { from: FENCE.y, to, order: ORDER.edges, period: PERIOD, across: 'edge' };
+  const shape = { from, to, order: ORDER.edges, period: PERIOD, across: 'edge' };
   return [
     createRibbon(texture, { ...shape, left: (y) => -outer(y), right: (y) => -inner(y) }),
     createRibbon(texture, { ...shape, left: inner, right: outer }),
   ];
-};
+});
 
 const createPosts = (map, level) => {
-  const end = goalOf(level);
   const height = POST.height / 2;
-  const along = steps(POST_GAP, FENCE.y, end).flatMap((y) => {
+  const places = wallsOf(level).flatMap(({ from, to }) => steps(POST_GAP, from, to));
+  const along = places.flatMap((y) => {
     const x = halfWidthAt(level, y) + EDGE_WIDTH;
     return [-x, x].map((side) => ({ x: side, y, height }));
   });

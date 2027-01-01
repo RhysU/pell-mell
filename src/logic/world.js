@@ -1,8 +1,9 @@
 import { stepBarks } from './barks.js';
 import { dryPatches, stepBerries } from './berries.js';
-import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, SLOW_SCALE, TICK } from './config.js';
+import { FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, TICK } from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
 import { rememberPlace } from './geometry.js';
+import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
 import { goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
@@ -13,12 +14,12 @@ import { stepSpawner } from './spawner.js';
 
 const BOSSES = { sibling: createSibling };
 
-export function createWorld({ seed, god = false, level = 1, boss = false }) {
+export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss = false }) {
   const world = {
     tick: 0,
     random: createRandom(seed),
     level: LEVELS[level],
-    lives: LIVES,
+    lives,
     atBoss: boss,
     won: false,
     over: false,
@@ -39,7 +40,7 @@ export function stepWorld(world, input) {
 function play(world, input) {
   stepPuppy(world, input);
   stepBarks(world);
-  const elapsed = world.slow ? TICK * SLOW_SCALE : TICK;
+  const elapsed = TICK * paceOf(world);
   moveShots(world, elapsed);
   agePuffs(world, elapsed);
   dryPatches(world, elapsed);

@@ -51,7 +51,8 @@ Make standing still costly. Crowd a puppy who dawdles, and give him no Pokiness 
 
 Set one heading per level. Count only movement toward it as progress, whether or not the puppy is turning.
 Do not make the player navigate a course.
-Bound a corridor along the heading, so nobody walks around a web or a bridge.
+Fence only the start and the bridge. Leave the rest open.
+Keep him out of the water. Slide him along the bank to the bridge.
 Leave the hilltop open on every side for the boss fight. Have the boss head off a puppy who runs away.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
@@ -131,6 +132,7 @@ From behind, its shots fly faster than the puppy runs.
 The grasshopper teaches spinning and dodging.
 It leaps in from any side, often from behind. Its shadow warns where.
 It pauses on landing, then bursts a ring of shots. Aim at the shadow to stop it.
+From behind, its ring flies faster than the puppy runs.
 
 Change the pattern at each stretch of the path:
 
@@ -147,7 +149,9 @@ The boss is one sibling, armed with strawberry shortcake:
 
 - Lob strawberries that burst into seeds and leave slick patches.
 - Pounce where the puppy stands, scattering a ring of crumbs.
-- Spray whipped cream that briefly slows the puppy.
+- Spray whipped cream, Poky in reverse. It briefly speeds up everything except the puppy.
+  Poky cancels it exactly while both last. Each runs its own time.
+  Show cream on his head, a ring that empties as it wears off, and a call to tap Poky.
 - Throw a blanket that blinds the view until the puppy spins free. Hold off a while as he spins.
   Show him under it in a small lit circle, ringed by arrows, and close the ring as he turns.
 

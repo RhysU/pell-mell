@@ -2,6 +2,7 @@ import {
   BURST_COUNT,
   BURST_DELAY,
   BURST_SPEED,
+  CHASE_SHOT,
   GRASSHOPPER_DISTANCE,
   GRASSHOPPER_HEALTH,
   GRASSHOPPER_RADIUS,
@@ -13,9 +14,9 @@ import {
   LEAP_TIME,
   REST_TIME,
 } from './config.js';
-import { angleTo, placeAt } from './geometry.js';
+import { angleTo, isBehind, placeAt } from './geometry.js';
 import { followArc, startLeap } from './leap.js';
-import { clampToPath, spotAround } from './path.js';
+import { keepInside, spotAround } from './path.js';
 import { nextRandom } from './random.js';
 import { fireRing } from './shots.js';
 import { cos, sin } from './trig.js';
@@ -57,10 +58,16 @@ function rest(world, grasshopper, elapsed) {
   const { clock, height } = grasshopper;
   grasshopper.lastHeight = height;
   if (clock >= BURST_DELAY && clock - elapsed < BURST_DELAY) {
-    fireRing(world, grasshopper, BURST_COUNT, BURST_SPEED);
+    burst(world, grasshopper);
   }
   if (clock < REST_TIME) return;
   leapTo(grasshopper, landingSpot(world, landingAngle(world, LAND_BEHIND_CHANCE)));
+}
+
+// Burst faster from behind, so he cannot outrun the ring.
+function burst(world, grasshopper) {
+  const flight = isBehind(world.puppy, grasshopper) ? CHASE_SHOT : { speed: BURST_SPEED };
+  fireRing(world, grasshopper, BURST_COUNT, flight);
 }
 
 function leapTo(grasshopper, spot) {
@@ -78,7 +85,6 @@ function landingAngle({ random, puppy }, behindChance) {
 function landingSpot({ level, random, puppy }, angle) {
   const { x, y, facing, speed } = puppy;
   const stride = speed * LEAP_TIME;
-  const ahead = { x: x + sin(facing) * stride, y: y + cos(facing) * stride };
-  ahead.x = clampToPath(level, ahead);
+  const ahead = keepInside(level, { x: x + sin(facing) * stride, y: y + cos(facing) * stride });
   return spotAround(level, ahead, angle, LAND_NEAR + nextRandom(random) * (LAND_FAR - LAND_NEAR));
 }

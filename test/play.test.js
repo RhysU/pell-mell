@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  FAST_SCALE,
   GRACE_TIME,
   HIT_DAMAGE,
   LEAP_TIME,
@@ -16,7 +17,7 @@ import {
   TICK_RATE,
 } from '../src/logic/config.js';
 import { distanceBetween } from '../src/logic/geometry.js';
-import { halfWidthAt, stretchAt } from '../src/logic/path.js';
+import { isOutside, stretchAt } from '../src/logic/path.js';
 import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { createCompetent, createDodger, runner, turret } from './bots.js';
@@ -25,8 +26,8 @@ import { createCompetent, createDodger, runner, turret } from './bots.js';
 const SEEDS = [1, 2, 3];
 const LONGEST = 200 * TICK_RATE;
 const SLACK = 1e-9;
-// A tapering wall pushes a mover sideways as far as it goes ahead.
-const TAPER = 2;
+// A bank pushes a mover sideways as far as he would go ahead.
+const DETOUR = 2;
 
 const TOP_SPEEDS = {
   snake: () => SNAKE_SPEED,
@@ -44,12 +45,12 @@ function checkStride(mover, before, topSpeed) {
 }
 
 function checkMoves({ puppy, foes, shots }, before) {
-  checkStride(puppy, before.get(puppy), TAPER * (RUN_SPEED + NUDGE_SPEED));
+  checkStride(puppy, before.get(puppy), DETOUR * (RUN_SPEED + NUDGE_SPEED));
   for (const foe of foes.filter((mover) => before.has(mover))) {
-    checkStride(foe, before.get(foe), TAPER * TOP_SPEEDS[foe.kind](foe));
+    checkStride(foe, before.get(foe), FAST_SCALE * DETOUR * TOP_SPEEDS[foe.kind](foe));
   }
   for (const shot of shots.filter((mover) => before.has(mover))) {
-    checkStride(shot, before.get(shot), hypot(shot.vx, shot.vy));
+    checkStride(shot, before.get(shot), FAST_SCALE * hypot(shot.vx, shot.vy));
   }
 }
 
@@ -60,7 +61,7 @@ function checkPuppy({ level, puppy, progress, atBoss }, before) {
   assert.ok(puppy.pokiness >= 0 && puppy.pokiness <= MAX_POKINESS);
   if (atBoss) return;
   assert.ok(puppy.y >= 0 && puppy.y <= progress);
-  assert.ok(Math.abs(puppy.x) <= halfWidthAt(level, puppy.y));
+  assert.ok(!isOutside(level, puppy));
 }
 
 function checkFoes({ level, progress, foes }, before) {
@@ -68,7 +69,7 @@ function checkFoes({ level, progress, foes }, before) {
   assert.ok(foes.length <= Math.max(before, maxFoes * MAX_HASTE));
   assert.ok(foes.every(({ health }) => health > 0));
   const snakes = foes.filter(({ kind }) => kind === 'snake');
-  for (const { x, y } of snakes) assert.ok(Math.abs(x) <= halfWidthAt(level, y));
+  assert.ok(!snakes.some((snake) => isOutside(level, snake)));
 }
 
 function play(world, bot) {

@@ -166,7 +166,7 @@ test('Poky slows shots and foes, not the puppy or his barks', () => {
 });
 
 test('a world restored from JSON plays on the same', () => {
-  const world = createWorld({ seed: 4, god: true });
+  const world = createWorld({ seed: 6, god: true });
   const input = { ...FORWARD, turn: 0.5, poky: true };
   for (let second = 0; second < 10; second += 1) {
     const restored = JSON.parse(JSON.stringify(world));

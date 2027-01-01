@@ -411,6 +411,29 @@ test('a blanket covers the view until he spins free', async ({ page }) => {
   await fingers.lift();
 });
 
+test('cream says to tap Poky, until he does or it wears off', async ({ page }) => {
+  await open(page, '?god&boss');
+  await start(page);
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { cream: 1e6, pokiness: 50 }));
+  await expect(page.locator('#cry')).toHaveText('Sugar rush! Tap Poky!');
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { pokiness: 0 }));
+  await expect(page.locator('#cry')).toHaveText('Sugar rush!');
+  await page.evaluate(() => Object.assign(window.pellMell.run.world, { slow: true }));
+  await expect(page.locator('#cry')).toBeHidden();
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { cream: 0 }));
+  await expect(page.locator('#cream')).toBeHidden();
+});
+
+test('the address shows the level and the lives, and honors them', async ({ page }) => {
+  const search = () => new URL(page.url()).search;
+  await open(page);
+  expect(search()).toBe('?level=1&lives=3');
+  await open(page, '?god&lives=5');
+  expect(search()).toBe('?god&lives=5&level=1');
+  expect((await world(page)).lives).toBe(5);
+  await expect(page.locator('#lives svg')).toHaveCount(5);
+});
+
 test('the end offers choices, then a tap starts the next seed', async ({ page }) => {
   await playToEnd(page);
   const { options } = await recordingOf(page);

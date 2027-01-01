@@ -5,6 +5,7 @@ import { LEVELS } from '../src/logic/levels.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 
 export const HALF_WIDTH = LEVELS[1].stretches[0].halfWidth;
+export const BRIDGE = LEVELS[1].stretches.find(({ look }) => look === 'bridge');
 export const IDLE = { turn: 0, forward: 0, poky: false };
 export const LEFT = { ...IDLE, turn: -1 };
 export const RIGHT = { ...IDLE, turn: 1 };

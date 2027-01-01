@@ -1,6 +1,8 @@
 import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
+import { LIVES } from './logic/config.js';
+import { clamp } from './logic/geometry.js';
 import { LEVELS } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
@@ -8,6 +10,7 @@ import { loadArt } from './view/art.js';
 import { createView } from './view/view.js';
 
 const MASHING_TIME = 600;
+const MAX_LIVES = 9;
 
 const element = (id) => document.getElementById(id);
 const canvas = element('game');
@@ -24,9 +27,15 @@ const rate = element('rate');
 
 const query = new URLSearchParams(location.search);
 const level = Number(query.get('level') ?? 1);
+const lives = clamp(Math.trunc(query.get('lives')) || LIVES, 1, MAX_LIVES);
+// Show both in the address, so anyone can see how to change them.
+query.set('level', level);
+query.set('lives', lives);
+history.replaceState(null, '', `?${query}`.replaceAll(/=(?=&|$)/g, ''));
 if (!LEVELS[level]) message.textContent = `There is no level ${level} yet`;
 let run = createRun({
   level,
+  lives,
   boss: query.has('boss'),
   seed: Number(query.get('seed') ?? 1),
   god: query.has('god'),
@@ -35,7 +44,7 @@ let run = createRun({
 let recording = run;
 const drift = createDrift(Number(query.get('shots') ?? 0), run.world.puppy);
 const view = createView(canvas, await loadArt(), LEVELS[level]);
-const hud = createHud();
+const hud = createHud(lives);
 const input = createInput(element('controls'));
 
 const isReplay = () => run !== recording;

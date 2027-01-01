@@ -1,5 +1,4 @@
 import {
-  CREAM_SHARE,
   GRACE_TIME,
   HIT_CHARGE,
   HIT_DAMAGE,
@@ -22,7 +21,7 @@ import {
 } from './config.js';
 import { angleTo, approach, clamp, placeAt, rememberPlace, turnBetween } from './geometry.js';
 import { isSlipping, shedHindrance } from './hindrance.js';
-import { clampToHilltop, clampToPath, goalOf } from './path.js';
+import { clampToHilltop, clampToRoute } from './path.js';
 import { cos, hypot, sin } from './trig.js';
 
 export function createPuppy(y = 0) {
@@ -91,7 +90,7 @@ function turn(puppy, input) {
 
 function walk(world, { forward }) {
   const { puppy } = world;
-  const target = forward * RUN_SPEED * (puppy.cream > 0 ? CREAM_SHARE : 1);
+  const target = forward * RUN_SPEED;
   const slipping = isSlipping(world);
   const grip = slipping ? SLICK_GRIP : 1;
   if (slipping && puppy.speed > 0) skid(puppy);
@@ -119,11 +118,6 @@ function slide(world) {
 function move({ puppy, level, atBoss }, dx, dy) {
   const spot = { x: puppy.x + dx, y: puppy.y + dy };
   Object.assign(puppy, atBoss ? clampToHilltop(level, spot) : clampToRoute(level, spot));
-}
-
-function clampToRoute(level, { x, y }) {
-  const inside = clamp(y, 0, goalOf(level));
-  return { x: clampToPath(level, { x, y: inside }), y: inside };
 }
 
 // Each quarter of the meter latches a letter: P, O, K, Y.

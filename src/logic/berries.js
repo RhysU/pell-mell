@@ -36,6 +36,6 @@ export function dryPatches(world, elapsed) {
 function splat(world, berry) {
   const { x, y, kind } = berry;
   world.patches.push({ x, y, age: 0 });
-  fireRing(world, berry, SEED_COUNT, SEED_SPEED);
+  fireRing(world, berry, SEED_COUNT, { speed: SEED_SPEED });
   if (distanceBetween(berry, world.puppy) <= SPLAT_RADIUS) hurtPuppy(world, kind);
 }

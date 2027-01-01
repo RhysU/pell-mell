@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  CREAM_SHARE,
   CREAM_TIME,
+  FAST_SCALE,
   HIT_DAMAGE,
+  LETTER_POKINESS,
+  LETTER_TIME,
   LIVES,
   LULL_TIME,
   MAX_HEALTH,
   PATCH_TIME,
   RUN_SPEED,
   SEED_COUNT,
+  SLOW_SCALE,
   TICK,
   TURN_SPEED,
   WALK_SPEED,
@@ -19,7 +22,7 @@ import { distanceBetween } from '../src/logic/geometry.js';
 import { goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { addShot, FORWARD, hold, hushPuppy, IDLE, movePuppy, quietWorld, RIGHT } from './helpers.js';
+import { addShot, assertClose, FORWARD, hold, hushPuppy, IDLE, movePuppy, POKY, quietWorld, RIGHT } from './helpers.js';
 
 const LULL = LULL_TIME + 2 * TICK;
 
@@ -183,7 +186,6 @@ test('a slick lets a standing puppy set off the way he faces', () => {
 });
 
 test('one hindrance at a time', () => {
-  assert.ok(Math.abs(skidFrom({ cream: 1 })) < 0.01);
   assert.ok(Math.abs(skidFrom({ blanketed: true })) < 0.01);
   const world = quietWorld();
   addShot(world, world.puppy, 0, 0, 'cream');
@@ -198,14 +200,30 @@ test('one hindrance at a time', () => {
   assert.equal(world.puppy.health, MAX_HEALTH);
 });
 
-test('cream slows his walk for a while but not his turns', () => {
+function paceWith({ cream, slow }) {
   const world = quietWorld();
+  Object.assign(world, { slow });
+  Object.assign(world.puppy, { cream, pokiness: 50 });
+  const shot = addShot(world, { x: 5, y: 10 }, 0, 1);
+  stepWorld(world, FORWARD);
+  return (shot.y - 10) / TICK;
+}
+
+test('cream speeds up the world, and Poky cancels it', () => {
+  assertClose(paceWith({ cream: 1, slow: false }), FAST_SCALE);
+  assertClose(paceWith({ cream: 0, slow: true }), SLOW_SCALE);
+  assertClose(paceWith({ cream: 1, slow: true }), 1);
+});
+
+test('cream and Poky each run their own time', () => {
+  const world = quietWorld();
+  world.puppy.pokiness = LETTER_POKINESS;
   addShot(world, world.puppy, 0, 0, 'cream');
-  hold(world, { ...FORWARD, turn: 1 }, 0.9);
-  assert.ok(Math.abs(world.puppy.speed - CREAM_SHARE * WALK_SPEED) < 1e-9);
-  assert.equal(world.puppy.turnRate, TURN_SPEED);
-  hold(world, FORWARD, CREAM_TIME);
-  assert.equal(world.puppy.speed, WALK_SPEED);
+  stepWorld(world, POKY);
+  hold(world, IDLE, CREAM_TIME + TICK);
+  assert.deepEqual([world.puppy.cream, world.slow], [0, true]);
+  hold(world, IDLE, LETTER_TIME);
+  assert.equal(world.slow, false);
 });
 
 test('one full turn throws off the blanket, and wobbling does not', () => {
