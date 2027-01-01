@@ -185,7 +185,8 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 - Spray whipped cream, a gentler Poky in reverse. It briefly doubles the speed of everything except the puppy.
   Poky more than makes up for it while both last. Each runs its own time.
   Show cream on his head, a ring that empties as it wears off, and a few words. Do not hint at Poky.
-- Throw a blanket that blinds the view and muffles his barks until the puppy spins free. Hold off a while as he spins.
+- Throw a blanket that circles like a boomerang, out through him and back.
+  It blinds the view and muffles his barks until the puppy spins free. Hold off a while as he spins.
   Keep the cream and the blanket apart, or the cream speeds the blanket past dodging.
   Show him under it in a small lit circle, ringed by arrows, and close the ring as he turns.
 
@@ -259,7 +260,7 @@ The boss is two siblings at once, armed with rice pudding. Fell both to win:
 - One sheds rings of bristles like the caterpillar. The other snaps tight spreads like the lizard.
   Deal the two patterns afresh each life.
 - The cook circles wide. He lays rice pudding that mires like custard, and lobs bowls that burst.
-- The bully circles close. He throws a blanket that blinds the view until the puppy spins free.
+- The bully circles close. He throws the same boomerang blanket.
   He shoves as on Level 2, but bends the shove toward the nearest pudding.
 
 Rest them longer between attacks while both stand. The last one left presses harder.
@@ -274,6 +275,7 @@ Her weapon is love.
 
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
+Cast it from the puppy's own figure, grown huge.
 Darken his whole side as it grows, and leave hers in the sun. The light comes back only as she goes.
 Pour her attacks from off screen. Print her words on fence signs.
 Open on a sign of its own: YOUR MOTHER IS GREATLY DISPLEASED. Take that one liberty with the book.

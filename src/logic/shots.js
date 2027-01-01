@@ -7,7 +7,7 @@ import {
   MISS_RADIUS,
   PUPPY_RADIUS,
 } from './config.js';
-import { distanceBetween, fly, launch } from './geometry.js';
+import { distanceBetween, fly, launch, steer } from './geometry.js';
 import { blanketPuppy, creamPuppy } from './hindrance.js';
 import { chargePokiness, hurtPuppy } from './puppy.js';
 import { nextRandom } from './random.js';
@@ -27,9 +27,9 @@ const KINDS = {
   blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
 };
 
-export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE }) {
+export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE, bend = 0 }) {
   const flight = launch(foe, angle, speed);
-  world.shots.push({ kind, from: foe.kind, ...flight, life, missed: false });
+  world.shots.push({ kind, from: foe.kind, ...flight, life, bend, missed: false });
 }
 
 export function fireRing(world, foe, count, flight) {
@@ -43,6 +43,7 @@ export function moveShots(world, elapsed) {
   for (const shot of world.shots) {
     fly(shot, elapsed);
     slowDown(shot, elapsed);
+    if (shot.bend) steer(shot, shot.bend * elapsed);
     shot.life -= elapsed;
   }
   world.shots = world.shots.filter(({ life }) => life > 0);
