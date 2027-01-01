@@ -8,6 +8,7 @@ import {
   CHASE_RANGE,
   CRUMB_COUNT,
   CRUMB_SPEED,
+  ENCORE_CHANCE,
   HERD_TURN,
   LANE_ANGLE,
   MERCY_TIME,
@@ -100,13 +101,17 @@ function attack(world, sibling) {
   else Object.assign(sibling, { phase: 'volley', attack: choice, clock: 0, thrown: 0 });
 }
 
-// Shoot one of his patterns, picked by chance.
+// Shoot for an encore, or now and then spray cream again.
 function nextAttack({ random }, sibling) {
   const { routine } = ARMS[sibling.name];
-  const { patterns } = sibling;
   const choice = routine[sibling.round % routine.length];
   sibling.round += 1;
-  return choice === 'shoot' ? patterns[Math.floor(nextRandom(random) * patterns.length)] : choice;
+  if (choice === 'encore' && nextRandom(random) < ENCORE_CHANCE) return 'cream';
+  return choice === 'shoot' || choice === 'encore' ? pickPattern(random, sibling) : choice;
+}
+
+function pickPattern(random, { patterns }) {
+  return patterns[Math.floor(nextRandom(random) * patterns.length)];
 }
 
 function stroll(world, sibling, elapsed) {

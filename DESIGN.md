@@ -182,6 +182,7 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
   Aim one at him and one to each side. Never let two slicks touch.
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream, a gentler Poky in reverse. It briefly doubles the speed of everything except the puppy.
+  Move it like Air Man's shots in Mega Man 2: scatter the puffs, hang them, then blow them past him all at once.
   Poky more than makes up for it while both last. Each runs its own time.
   Show cream on his head, a ring that empties as it wears off, and a few words. Do not hint at Poky.
 - Throw a blanket that circles like a boomerang, out through him and back.
