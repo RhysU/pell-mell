@@ -496,8 +496,41 @@ body {
   opacity: 1;
 }
 
-[data-button=turn] svg:last-child {
+[data-button=turn] div {
+  display: grid;
+  place-self: stretch;
+  place-items: center;
+}
+
+[data-button=turn] div:last-child {
   grid-column: 3;
+}
+
+[data-key] {
+  position: relative;
+}
+
+/* Name the keys beside a mouse, and spare phones the clutter. */
+@media (hover: hover) and (pointer: fine) {
+  [data-key]::after {
+    content: attr(data-key);
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    left: 0;
+    font-size: 14px;
+    line-height: 1;
+    text-align: center;
+    opacity: 0.6;
+  }
+
+  #curtain #message {
+    padding-bottom: 20px;
+  }
+
+  #message:disabled::after {
+    content: none;
+  }
 }
 
 /* Clear the rounded corner of the screen. */

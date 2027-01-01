@@ -13,6 +13,7 @@ import { ENTRANCE_TIME } from './view/stance.js';
 import { createView } from './view/view.js';
 
 const MASHING_TIME = 600;
+const PRESS_KEYS = ['Space', 'Enter'];
 
 const element = (id) => document.getElementById(id);
 const canvas = element('game');
@@ -202,10 +203,18 @@ const tap = ({ target }) => {
   else startNext();
 };
 
+// Press the focused button, or else tap.
+const pressKey = (event) => {
+  if (PRESS_KEYS.includes(event.code) && !event.repeat && !curtain.inert) tap(event);
+};
+
 // Ignore a click, since lifting a thumb held through a pause makes one here.
 curtain.addEventListener('pointerup', tap);
+addEventListener('keydown', pressKey);
 // Set the volumes without starting.
 for (const name of ['pointerup', 'keydown']) volumes.addEventListener(name, (event) => event.stopPropagation());
+// Hand the keys back to the game once a thumb or mouse lifts.
+volumes.addEventListener('pointerup', () => document.activeElement.blur());
 addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);

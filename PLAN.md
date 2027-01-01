@@ -71,8 +71,9 @@ Report level length, deaths by cause, and Pokiness use.
 - The turret stands still and shoots.
 - The dodger avoids every shot.
 - The competent bot aims, dodges, and spends Pokiness. It must finish bosses and Mother.
+- The typist plays like the competent bot, but taps keys.
 
-The first three expose dominant strategies. The last proves that the game can be won.
+The first three expose dominant strategies. The others prove that the game can be won, by thumb and by key.
 Run thousands of games when tuning balance.
 Run 100 on each pull request.
 
