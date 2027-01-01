@@ -15,8 +15,10 @@ import {
 } from '../src/logic/config.js';
 import { createCaterpillar } from '../src/logic/caterpillar.js';
 import { distanceBetween, isBehind } from '../src/logic/geometry.js';
+import { LEVELS } from '../src/logic/levels.js';
 import { createLizard } from '../src/logic/lizard.js';
 import { halfWidthAt, isOutside } from '../src/logic/path.js';
+import { createSiblings } from '../src/logic/sibling.js';
 import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { BRIDGE, FORWARD, hold, hushPuppy, IDLE, movePuppy, quietWorld } from './helpers.js';
@@ -145,6 +147,31 @@ test('the pair stays apart as he runs away', () => {
   let together = 0;
   hold(world, { ...IDLE, forward: 1 }, 12, () => { together += distanceBetween(cook, bully) < 1 ? TICK : 0; });
   assert.ok(together < 1);
+});
+
+test('each of the pair has three quarters of a lone boss’s health', () => {
+  const { cook, bully } = pairWorld();
+  const share = Math.ceil(0.75 * LEVELS[1].bossHealth);
+  assert.deepEqual([cook.health, bully.health], [share, share]);
+});
+
+test('the pair share out the patterns, afresh each life', () => {
+  const world = createWorld({ seed: 1, level: 3, boss: true });
+  const deals = Array.from({ length: 12 }, () => createSiblings(world).map(({ patterns }) => patterns.join()).join());
+  assert.deepEqual(new Set(deals), new Set(['bristles,snaps', 'snaps,bristles']));
+});
+
+test('each of the pair keeps to his one pattern', () => {
+  const world = createWorld({ seed: 1, level: 3, boss: true, god: true });
+  hushPuppy(world);
+  const fired = { cook: new Set(), bully: new Set() };
+  hold(world, IDLE, 40, () => {
+    for (const { name, phase, attack } of world.foes) {
+      if (phase === 'volley' && ['bristles', 'snaps'].includes(attack)) fired[name].add(attack);
+    }
+  });
+  assert.deepEqual([fired.cook.size, fired.bully.size], [1, 1]);
+  assert.notDeepEqual(fired.cook, fired.bully);
 });
 
 test('the bully bends his shove toward the pudding', () => {

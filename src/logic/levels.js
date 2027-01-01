@@ -51,7 +51,7 @@ const LEVEL_THREE = {
   sense: 'smell',
   dessert: 'pudding',
   siblings: ['cook', 'bully'],
-  bossHealth: 28,
+  bossHealth: 19,
   taunt: 'What in the world are you doing?',
   triumph: 'As happy as a lark',
   crowd: ['caterpillar', 'lizard', 'lizardBehind'],

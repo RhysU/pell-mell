@@ -216,6 +216,7 @@ body {
 }
 
 #journey {
+  display: flex;
   position: absolute;
   top: calc(8px + env(safe-area-inset-top));
   left: 12px;
@@ -232,20 +233,40 @@ body {
   pointer-events: none;
 }
 
-#journey-fill {
-  position: absolute;
-  inset: 0;
+.track {
+  flex: 1;
+}
+
+.track + .track {
+  border-left: 3px solid var(--umber);
+}
+
+.track div {
+  height: 100%;
   background: var(--napkin);
   transform-origin: left;
 }
 
-#journey.boss #journey-fill {
+.boss .track div {
   background: #e08a78;
 }
 
+.boss .cook div {
+  background: #e3b75f;
+}
+
+.boss .bully div {
+  background: #a89c96;
+}
+
 #stretch {
-  position: relative;
-  display: inline-block;
+  position: absolute;
+  inset: 0;
+}
+
+/* Let the divider fall between two words of the taunt. */
+.boss .track + .track ~ #stretch {
+  right: 16px;
 }
 
 #banner {

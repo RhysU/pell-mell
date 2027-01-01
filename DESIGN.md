@@ -246,13 +246,15 @@ Change the pattern at each stretch of the path:
 
 The boss is two siblings at once, armed with rice pudding. Fell both to win:
 
-- Each shoots rings of bristles like the caterpillar, or tight spreads like the lizard.
+- One sheds rings of bristles like the caterpillar. The other snaps tight spreads like the lizard.
+  Deal the two patterns afresh each life.
 - The cook circles wide. He lays rice pudding that mires like custard, and lobs bowls that burst.
 - The bully circles close. He throws a blanket that blinds the view until the puppy spins free.
   He shoves as on Level 2, but bends the shove toward the nearest pudding.
 
 Rest them longer between attacks while both stand. The last one left presses harder.
-Fill one health bar with both.
+Give each three quarters of a lone boss's health.
+Split the health bar in two, a half for each in the color of his coat.
 
 ## Mother
 
