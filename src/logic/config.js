@@ -30,7 +30,7 @@ export const MAX_POKINESS = 100;
 export const LETTER_POKINESS = MAX_POKINESS / 4;
 export const LETTER_TIME = 3;
 export const SLOW_SCALE = 0.15;
-export const FAST_SCALE = 1 / SLOW_SCALE;
+export const FAST_SCALE = 2;
 export const HIT_CHARGE = 30;
 export const KILL_CHARGE = 8;
 export const MISS_CHARGE = 2;
@@ -114,7 +114,7 @@ export const LOB_TIME = 1.3;
 export const LOB_HEIGHT = 4;
 export const LOB_SCATTER = 4;
 export const PATCHES = {
-  slick: { radius: 4, time: 18 },
+  slick: { radius: 8, time: 18 },
   mire: { radius: 2, time: 8 },
 };
 
@@ -123,8 +123,7 @@ export const BERRY_GAP = 0.45;
 export const SPLAT_RADIUS = 1;
 export const SEED_COUNT = 7;
 export const SEED_SPEED = 3;
-export const SLICK_GRIP = 0.05;
-export const SLICK_TURN_SPEED = 0.1;
+export const SLICK_PUSH = 1;
 
 export const CREAM_COUNT = 9;
 export const CREAM_GAP = 0.08;

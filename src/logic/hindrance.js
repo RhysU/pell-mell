@@ -8,7 +8,7 @@ export function creamPuppy({ puppy }) {
   if (!puppy.blanketed) puppy.cream = CREAM_TIME;
 }
 
-// Cream is Poky in reverse. Together their factors cancel.
+// Cream speeds up the world, and Poky slows it. Together their factors multiply.
 export function paceOf({ slow, puppy }) {
   return (slow ? SLOW_SCALE : 1) * (puppy.cream > 0 ? FAST_SCALE : 1);
 }

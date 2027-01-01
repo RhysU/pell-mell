@@ -274,7 +274,19 @@ function skidFrom(hindrance = {}) {
 }
 
 test('a slick carries him the old way, whichever way he turns', () => {
-  assert.ok(skidFrom() > 0.9 * RUN_SPEED * TICK);
+  assertClose(skidFrom(), RUN_SPEED * TICK);
+});
+
+test('he glides clear across a slick without slowing, and barely steers', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: 0, y: 40 });
+  hold(world, { ...IDLE, forward: 1 }, 0.5);
+  world.patches.push({ kind: 'slick', x: 0, y: 48, age: 0 });
+  hold(world, IDLE, 1);
+  assertClose(world.puppy.speed, RUN_SPEED);
+  world.puppy.facing = Math.PI / 2;
+  hold(world, { ...IDLE, forward: 1 }, 1);
+  assert.ok(world.puppy.course > 0 && world.puppy.course < 0.2);
 });
 
 test('a slick lets a standing puppy set off the way he faces', () => {
@@ -310,10 +322,10 @@ function paceWith({ cream, slow }) {
   return (shot.y - 10) / TICK;
 }
 
-test('cream speeds up the world, and Poky cancels it', () => {
+test('cream speeds up the world, and Poky more than makes up for it', () => {
   assertClose(paceWith({ cream: 1, slow: false }), FAST_SCALE);
   assertClose(paceWith({ cream: 0, slow: true }), SLOW_SCALE);
-  assertClose(paceWith({ cream: 1, slow: true }), 1);
+  assertClose(paceWith({ cream: 1, slow: true }), FAST_SCALE * SLOW_SCALE);
 });
 
 test('cream and Poky each run their own time', () => {
