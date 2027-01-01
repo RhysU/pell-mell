@@ -1,6 +1,6 @@
 import { CLUMP_RADIUS, CLUMP_SPREAD } from './config.js';
 import { distanceBetween } from './geometry.js';
-import { createRandom, nextRandom } from './random.js';
+import { between, createRandom, nextRandom, pickSide } from './random.js';
 
 // Grow clumps on the path and out to either side. Most hide nobody.
 export function growGrass(level, seed) {
@@ -13,7 +13,7 @@ export function growGrass(level, seed) {
 
 function sow(random, { start, length }, count, from, to) {
   return Array.from({ length: count }, () => ({
-    x: (nextRandom(random) < 0.5 ? -1 : 1) * (from + nextRandom(random) * (to - from)),
+    x: pickSide(random) * between(random, from, to),
     y: start + nextRandom(random) * length,
   }));
 }

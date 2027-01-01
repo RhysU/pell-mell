@@ -1,11 +1,10 @@
 import { DoubleSide, Group, Mesh, PlaneGeometry } from 'three';
 import { createSkin, tile, wear } from './art.js';
 import { createPool } from './pool.js';
-import { createShadow, layFlat } from './shapes.js';
+import { createShadow, layFlat, LEAN } from './shapes.js';
 
 const HEIGHT = 0.8;
 const ASPECT = 4;
-const LEAN = Math.PI / 2 - 0.9;
 
 // Repeat the silk along each strand, rather than stretch it.
 const reach = ({ geometry }, width) => {
@@ -38,7 +37,7 @@ export const createWebs = (art) => {
     object.position.set((left.x + right.x) / 2, 0, -(left.y + right.y) / 2);
     object.rotation.y = Math.atan2(right.y - left.y, right.x - left.x);
     // Lean away from the camera, whichever way he faces.
-    silk.rotation.x = Math.cos(cameraFacing) < 0 ? LEAN : -LEAN;
+    silk.rotation.x = Math.cos(cameraFacing) < 0 ? -LEAN : LEAN;
     shadow.scale.x = width;
     reach(silk, width);
     wear(silk, skin, spider);

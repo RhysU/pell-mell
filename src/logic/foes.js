@@ -49,12 +49,12 @@ export function touchPuppy(world) {
   if (!foe) return;
   // Let a shove run its course.
   if (world.puppy.shoved === 0) pushPuppy(world, foe, NUDGE_SPEED);
-  KINDS[foe.kind].bump(world, foe);
+  KINDS[foe.kind].bump?.(world, foe);
 }
 
 function touches(foe, spot, radius) {
-  const kind = KINDS[foe.kind];
-  return kind.isInReach(foe) && distanceBetween(foe, spot) <= kind.radius + radius;
+  const { radius: girth, reachHeight = Infinity } = KINDS[foe.kind];
+  return foe.height < reachHeight && distanceBetween(foe, spot) <= girth + radius;
 }
 
 function hurtFoe(foe) {

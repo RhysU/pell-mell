@@ -1,6 +1,7 @@
 import {
   BLANKET_RADIUS,
   BRISTLE_DRAG,
+  CHASE_SHOT,
   CREAM_HANG_TIME,
   CREAM_LIFE,
   CREAM_OUT_TIME,
@@ -11,7 +12,7 @@ import {
   MISS_RADIUS,
   PUPPY_RADIUS,
 } from './config.js';
-import { distanceBetween, fly, launch, steer } from './geometry.js';
+import { angleTo, distanceBetween, fly, isBehind, launch, steer } from './geometry.js';
 import { blanketPuppy, creamPuppy } from './hindrance.js';
 import { chargePokiness, hurtPuppy } from './puppy.js';
 import { nextRandom } from './random.js';
@@ -41,6 +42,20 @@ export function fireRing(world, foe, count, flight) {
   for (let index = 0; index < count; index += 1) {
     fireShot(world, foe, ((index + phase) / count) * 2 * Math.PI, { kind: 'ring', ...flight });
   }
+}
+
+// Spread a fan of shots about him.
+export function fireFan(world, foe, { count, fan, speed }) {
+  const flight = hasten(world, foe, { kind: 'fan', speed });
+  for (let index = 0; index < count; index += 1) {
+    const sweep = (index / (count - 1) - 0.5) * fan;
+    fireShot(world, foe, angleTo(foe, world.puppy) + sweep, flight);
+  }
+}
+
+// Fire faster from behind, so he cannot outrun the shots.
+export function hasten({ puppy }, foe, flight) {
+  return isBehind(puppy, foe) ? CHASE_SHOT : flight;
 }
 
 export function moveShots(world, elapsed) {

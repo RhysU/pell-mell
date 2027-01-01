@@ -4,12 +4,12 @@ import {
 import { clamp, distanceBetween } from './geometry.js';
 import { reachAt } from './path.js';
 import { pushPuppy } from './puppy.js';
-import { nextRandom } from './random.js';
+import { between } from './random.js';
 
 // String a slanted strand across the puppy's way, just before the spider. Span the bridge from rail to rail.
 export function spinWeb({ level, random, puppy }, { x, y }) {
   const webY = y + (puppy.y < y ? -WEB_AHEAD : WEB_AHEAD);
-  const slope = (nextRandom(random) * 2 - 1) * WEB_SLANT;
+  const slope = between(random, -1, 1) * WEB_SLANT;
   const reach = reachAt(level, webY);
   const middle = (x + puppy.x) / 2;
   const [left, right] = reach < Infinity ? [-reach, reach] : [middle - WEB_REACH, middle + WEB_REACH];

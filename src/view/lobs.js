@@ -1,10 +1,10 @@
 import { Group, Mesh, PlaneGeometry } from 'three';
 import { PATCHES, SPLAT_RADIUS } from '../logic/config.js';
 import { fallShare } from '../logic/lobs.js';
-import { cutout } from './art.js';
+import { cutout, FLAT } from './art.js';
 import { createLanding } from './landing.js';
 import { createPool } from './pool.js';
-import { createShadow, layFlat, lerp, oval } from './shapes.js';
+import { createShadow, layFlat, oval, spotOf } from './shapes.js';
 
 const SIZE = 1.1;
 const LIFT = 0.5;
@@ -40,7 +40,7 @@ export const createLobs = (art) => {
   });
   const patchGeometry = layFlat(new PlaneGeometry(2, 2));
   const patchSkins = skinsOf(Object.keys(PATCHES), (kind) =>
-    cutout(art[PATCH_IMAGES[kind]], { depthTest: false, depthWrite: false }));
+    cutout(art[PATCH_IMAGES[kind]], FLAT));
   const patches = createPool(() => {
     const object = new Mesh(patchGeometry);
     object.renderOrder = 5;
@@ -48,10 +48,9 @@ export const createLobs = (art) => {
   });
 
   const poseLob = ({ body, shadow, landing }, thrown, alpha, camera) => {
-    const x = lerp(thrown.lastX, thrown.x, alpha);
-    const y = lerp(thrown.lastY, thrown.y, alpha);
+    const { x, y, height } = spotOf(thrown, alpha);
     body.material = skins[thrown.kind];
-    body.position.set(x, LIFT + lerp(thrown.lastHeight, thrown.height, alpha), -y);
+    body.position.set(x, LIFT + height, -y);
     body.quaternion.copy(camera.quaternion);
     body.scale.set(...LOOKS[thrown.kind].size, 1);
     shadow.position.set(x, shadow.position.y, -y);

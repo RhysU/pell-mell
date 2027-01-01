@@ -35,7 +35,7 @@ function worldWith(createFoe, y = 50, seed = 1) {
   return { world, foe };
 }
 
-const caterpillarAt = (spot, y) => worldWith((world) => createCaterpillar(spot, world.puppy), y);
+const caterpillarAt = (spot, y) => worldWith((world) => createCaterpillar(world, spot), y);
 const lizardAt = (spot, y, seed) => worldWith((world) => createLizard(world, spot), y, seed);
 
 function untilShots(world) {
@@ -69,7 +69,7 @@ test('a caterpillar turns back once he strays from the puppy', () => {
 
 // Let the first row spread, and shed no more.
 function spreadRow(seed) {
-  const { world, foe } = worldWith((world) => createCaterpillar({ x: 0, y: 60 }, world.puppy), 50, seed);
+  const { world, foe } = worldWith((world) => createCaterpillar(world, { x: 0, y: 60 }), 50, seed);
   const row = [...untilShots(world)];
   foe.health = 0;
   hold(world, IDLE, 2);

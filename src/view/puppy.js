@@ -3,15 +3,14 @@ import { TICK, TURN_SPEED } from '../logic/config.js';
 import { turnBetween } from '../logic/geometry.js';
 import { cutout } from './art.js';
 import { createGait } from './gait.js';
-import { createShadow, layFlat, oval, swell } from './shapes.js';
+import { createShadow, layFlat, LEAN, oval, swell } from './shapes.js';
 import { createTumble } from './tumble.js';
 
-const TILT = 0.9;
 const LIFT = 0.65;
 const SIZE = { width: 1.1, height: 1.66 };
 const FALLEN = 1.4;
-const CREAM = { size: 1.3, height: 1.4, ahead: 0.1 };
-const MIRE = { width: 1.9, height: 1, lift: 0.4, behind: 0.75 };
+const CREAM = { width: 1.3, height: 1.3, lift: 1.4, ahead: 0.1 };
+const MIRE = { width: 1.9, height: 1, lift: 0.4, ahead: -0.75 };
 const BLINKS_PER_SECOND = 8;
 const FACES = { front: [1.1, 1.37], sit: [1.32, 1.39] };
 const FACE_LIFT = 0.56;
@@ -22,8 +21,17 @@ const WADDLE = { rate: 5, lean: 0.07 };
 const createFace = (texture, [width, height]) => {
   const half = [width / 2, height / 2];
   const mesh = new Mesh(swell(width, height, { middle: half, half, deep: FACE_DEPTH }), cutout(texture));
-  mesh.rotation.x = TILT - Math.PI / 2;
+  mesh.rotation.x = LEAN;
   mesh.renderOrder = 7;
+  return mesh;
+};
+
+// Cover part of him with whatever he wears or stands in.
+const createCover = (texture, { width, height, lift, ahead }) => {
+  const mesh = new Mesh(new PlaneGeometry(width, height), cutout(texture));
+  mesh.rotation.x = LEAN;
+  mesh.position.set(0, lift, -ahead);
+  mesh.renderOrder = 8;
   return mesh;
 };
 
@@ -33,18 +41,12 @@ export const createPuppy = (art) => {
   const body = new Group().add(gait.object, draped);
   const shadow = createShadow(layFlat(oval(0, 0, 1, 0.9)));
   const group = new Group().add(shadow);
-  const cream = new Mesh(new PlaneGeometry(CREAM.size, CREAM.size), cutout(art.cream));
-  body.rotation.x = TILT - Math.PI / 2;
+  const cream = createCover(art.cream, CREAM);
+  const mire = createCover(art.mire, MIRE);
+  body.rotation.x = LEAN;
   body.position.y = LIFT;
   draped.renderOrder = 7;
-  cream.rotation.x = TILT - Math.PI / 2;
-  cream.position.set(0, CREAM.height, -CREAM.ahead);
-  cream.renderOrder = 8;
-  const mire = new Mesh(new PlaneGeometry(MIRE.width, MIRE.height), cutout(art.mire));
-  mire.rotation.x = TILT - Math.PI / 2;
-  mire.position.set(0, MIRE.lift, MIRE.behind);
-  mire.renderOrder = 8;
-  const tumble = createTumble(art, { tilt: body.rotation.x, lift: LIFT });
+  const tumble = createTumble(art, { tilt: LEAN, lift: LIFT });
   const faces = Object.fromEntries(Object.entries(FACES)
     .map(([name, size]) => [name, createFace(art[`puppy-${name}`], size)]));
   const front = new Group().add(...Object.values(faces));
@@ -82,8 +84,7 @@ export const createPuppy = (art) => {
     gait.place(stride, speed > 0 || stance.isWalking, steer);
     gait.object.visible = !blanketed;
     draped.visible = blanketed;
-    body.visible = (grace * BLINKS_PER_SECOND) % 1 < 0.5;
-    if (shoved > 0) body.visible = false;
+    body.visible = shoved === 0 && (grace * BLINKS_PER_SECOND) % 1 < 0.5;
     body.rotation.z = health > 0 ? 0 : FALLEN;
     cream.visible = creamed > 0;
     mire.visible = Boolean(mired) && shoved === 0;

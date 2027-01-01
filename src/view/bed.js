@@ -1,8 +1,9 @@
 import { MathUtils, Mesh, Plane, PlaneGeometry, Vector3 } from 'three';
 import { TUCK_TIME, TUCKED_TIME } from '../logic/config.js';
 import { cutout } from './art.js';
+import { LEAN } from './shapes.js';
 
-const BED = { width: 4, height: 1.81, lift: 0.67, tilt: 0.9, top: 1.4 };
+const BED = { width: 4, height: 1.81, lift: 0.67, top: 1.4 };
 
 export const isTucked = ({ mother }) => Boolean(mother) && mother.ending >= TUCKED_TIME;
 
@@ -16,7 +17,7 @@ export const createBed = (texture) => {
     body.visible = ending > TUCK_TIME;
     hem.constant = MathUtils.smoothstep(ending, TUCK_TIME, TUCKED_TIME) * BED.top;
     body.position.set(x, BED.lift, -y);
-    body.rotation.set(BED.tilt - Math.PI / 2, -facing, 0);
+    body.rotation.set(LEAN, -facing, 0);
   };
   return { object: body, place };
 };

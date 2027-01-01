@@ -18,23 +18,25 @@ import { nearestClump } from './grass.js';
 import { createGrasshopper } from './grasshopper.js';
 import { createLizard } from './lizard.js';
 import { halfWidthAt, keepInside, strayFrom, stretchAt } from './path.js';
-import { nextRandom } from './random.js';
+import { between, pickFrom } from './random.js';
 import { createSnake, hideSnake } from './snake.js';
 import { createSpider } from './spider.js';
 import { createToad } from './toad.js';
 
+const enterAt = (create, distance) => (world) => create(world, spotAlong(world, distance));
+
 const ENTRANCES = {
-  snakeAhead: (world) => createSnake(spotAlong(world, SNAKE_AHEAD_DISTANCE), world.puppy),
-  snakeBehind: (world) => createSnake(spotAlong(world, -SNAKE_BEHIND_DISTANCE), world.puppy),
-  snakeHidden: (world) => hideSnake(nearestClump(world, spotAlong(world, HIDDEN_DISTANCE)), world.puppy),
+  snakeAhead: enterAt(createSnake, SNAKE_AHEAD_DISTANCE),
+  snakeBehind: enterAt(createSnake, -SNAKE_BEHIND_DISTANCE),
+  snakeHidden: (world) => hideSnake(world, nearestClump(world, spotAlong(world, HIDDEN_DISTANCE))),
   grasshopper: createGrasshopper,
   grasshopperBehind: (world) => createGrasshopper(world, 1),
-  toad: (world) => createToad(spotAlong(world, TOAD_DISTANCE)),
+  toad: enterAt(createToad, TOAD_DISTANCE),
   spider: (world) => createSpider(world, 0),
   spiderBehind: (world) => createSpider(world, Math.PI),
-  caterpillar: (world) => createCaterpillar(spotAlong(world, CATERPILLAR_DISTANCE), world.puppy),
-  lizard: (world) => createLizard(world, spotAlong(world, LIZARD_AHEAD_DISTANCE)),
-  lizardBehind: (world) => createLizard(world, spotAlong(world, -LIZARD_BEHIND_DISTANCE)),
+  caterpillar: enterAt(createCaterpillar, CATERPILLAR_DISTANCE),
+  lizard: enterAt(createLizard, LIZARD_AHEAD_DISTANCE),
+  lizardBehind: enterAt(createLizard, -LIZARD_BEHIND_DISTANCE),
 };
 
 export function stepSpawner(world, elapsed) {
@@ -46,8 +48,7 @@ export function stepSpawner(world, elapsed) {
   world.spawnClock += spawnGap;
   if (world.foes.length >= Math.floor(maxFoes * haste)) return;
   const entrances = dawdle > 1 ? world.level.crowd : foes;
-  const entrance = entrances[Math.floor(nextRandom(world.random) * entrances.length)];
-  world.foes.push(ENTRANCES[entrance](world));
+  world.foes.push(ENTRANCES[pickFrom(world.random, entrances)](world));
 }
 
 // Crowd a puppy who dawdles, from both sides.
@@ -63,6 +64,6 @@ function strayOf({ level, puppy }) {
 // Send a foe ahead when the first fence leaves no room behind.
 function spotAlong({ level, random, puppy }, along) {
   const y = puppy.y + (puppy.y + along < 0 ? -along : along);
-  const x = puppy.x + (nextRandom(random) * 2 - 1) * halfWidthAt(level, y);
+  const x = puppy.x + between(random, -1, 1) * halfWidthAt(level, y);
   return keepInside(level, { x, y });
 }

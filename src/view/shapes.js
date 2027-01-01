@@ -1,7 +1,10 @@
 import {
   BufferGeometry, CircleGeometry, CustomBlending, Float32BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
+import { lerp } from '../logic/geometry.js';
 
+// Lean flat drawings back toward the camera.
+export const LEAN = 0.9 - Math.PI / 2;
 export const SHADOW_HEIGHT = 0.02;
 const SWELL_STEPS = 12;
 
@@ -23,13 +26,18 @@ export const shadowMaterial = new MeshBasicMaterial({
   color: 0x1c2a10, transparent: true, opacity: 0.35, depthWrite: false,
 });
 
+// Shade the ground in the shape of a drawing.
+export const shadeOf = (map) => Object.assign(shadowMaterial.clone(), { map });
+
 export const createShadow = (geometry, material = shadowMaterial) => {
   const mesh = new Mesh(geometry, material);
   mesh.position.y = SHADOW_HEIGHT;
   return mesh;
 };
 
-export const lerp = (a, b, t) => a + (b - a) * t;
+// Place a mover part way from its last spot to this one.
+export const spotOf = ({ lastX, x, lastY, y, lastHeight = 0, height = 0 }, alpha) =>
+  ({ x: lerp(lastX, x, alpha), y: lerp(lastY, y, alpha), height: lerp(lastHeight, height, alpha) });
 
 // Swell a plane toward its viewer as half an ellipsoid. Measure its middle from the top left.
 export const swell = (width, height, { middle: [x, y], half: [across, along], deep }) => {

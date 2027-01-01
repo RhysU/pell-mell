@@ -1,5 +1,4 @@
 import {
-  CHASE_SHOT,
   CROAK_ARMS,
   CROAK_BEAT,
   CROAK_BEATS,
@@ -16,35 +15,20 @@ import {
   TOAD_NEAR_RANGE,
   TOAD_RADIUS,
 } from './config.js';
-import { angleTo, clamp, distanceBetween, isBehind, placeAt, spotToward } from './geometry.js';
+import { createFoe } from './foe.js';
+import { angleTo, clamp, distanceBetween, spotToward } from './geometry.js';
 import { followArc, startLeap } from './leap.js';
 import { keepInside } from './path.js';
-import { nextRandom } from './random.js';
-import { fireShot } from './shots.js';
+import { pickSide } from './random.js';
+import { fireShot, hasten } from './shots.js';
 
 export const toad = {
   radius: TOAD_RADIUS,
-  isInReach: () => true,
   step,
-  bump: () => {},
 };
 
-export function createToad(spot) {
-  return {
-    kind: 'toad',
-    ...placeAt(spot),
-    health: TOAD_HEALTH,
-    age: 0,
-    hurt: 0,
-    height: 0,
-    lastHeight: 0,
-    phase: 'squat',
-    clock: 0,
-    beats: 0,
-    turn: 0,
-    aim: 0,
-    calling: false,
-  };
+export function createToad(world, spot) {
+  return createFoe('toad', spot, { health: TOAD_HEALTH, phase: 'squat', beats: 0, turn: 0, aim: 0, calling: false });
 }
 
 const PHASES = { squat, croak, hop };
@@ -75,10 +59,10 @@ function croak(world, toad) {
   if (toad.beats === CROAK_BEATS) startHop(world, toad);
 }
 
-// Fire one shot from each arm, faster from behind, so he cannot outrun them.
+// Fire one shot from each arm.
 export function croakBeat(world, foe, beat) {
   if (beat === 0) windSpiral(world, foe);
-  const flight = isBehind(world.puppy, foe) ? CHASE_SHOT : { kind: 'spiral', speed: CROAK_SPEED, life: CROAK_LIFE };
+  const flight = hasten(world, foe, { kind: 'spiral', speed: CROAK_SPEED, life: CROAK_LIFE });
   const angle = foe.aim + beat * foe.turn;
   for (let arm = 0; arm < CROAK_ARMS; arm += 1) {
     fireShot(world, foe, angle + (arm / CROAK_ARMS) * 2 * Math.PI, flight);
@@ -87,7 +71,7 @@ export function croakBeat(world, foe, beat) {
 
 // Aim the first shot a little ahead of a moving puppy, then wind either way.
 function windSpiral({ random, puppy }, foe) {
-  foe.turn = nextRandom(random) < 0.5 ? -CROAK_TURN : CROAK_TURN;
+  foe.turn = pickSide(random) * CROAK_TURN;
   foe.aim = angleTo(foe, spotToward(puppy, puppy.facing, puppy.speed * CROAK_LEAD));
 }
 

@@ -82,7 +82,7 @@ test('a hit as the boss falls thuds once', () => {
 test('a foe ticks when hit and pops when felled', () => {
   const world = quietWorld();
   hushPuppy(world);
-  const snake = createSnake({ x: 0, y: 20 }, world.puppy);
+  const snake = createSnake(world, { x: 0, y: 20 });
   world.foes.push(snake);
   stepWorld(world, IDLE);
   assert.deepEqual(cuesOf(world), []);

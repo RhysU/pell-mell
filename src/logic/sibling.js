@@ -24,17 +24,18 @@ import {
   SIBLING_RADIUS,
   SIBLING_REACH_HEIGHT,
 } from './config.js';
-import { angleTo, clamp, distanceBetween, placeAt, spotToward, turnBetween } from './geometry.js';
+import { createFoe } from './foe.js';
+import { angleTo, clamp, distanceBetween, spotToward, turnBetween } from './geometry.js';
 import { shovePuppy } from './hindrance.js';
 import { followArc, startLeap } from './leap.js';
-import { nextRandom } from './random.js';
+import { between, nextRandom, pickFrom, pickSide } from './random.js';
 import { fireRing } from './shots.js';
 
 const PHASES = { approach, prowl, volley, pounce, brace, charge };
 
 export const sibling = {
   radius: SIBLING_RADIUS,
-  isInReach: ({ height }) => height < SIBLING_REACH_HEIGHT,
+  reachHeight: SIBLING_REACH_HEIGHT,
   step,
   bump: shove,
 };
@@ -58,26 +59,10 @@ function createSibling(world, name, lane, patterns) {
   const { level, puppy, random } = world;
   const side = Math.sign(lane) || pickSide(random);
   const spot = spotToward(puppy, puppy.facing + side * APPROACH_ANGLE, APPROACH_DISTANCE);
-  return {
-    kind: 'sibling',
-    ...placeAt(spot),
-    facing: angleTo(spot, puppy),
-    name,
-    lane,
-    patterns,
-    health: level.bossHealth,
-    age: 0,
-    hurt: 0,
-    height: 0,
-    lastHeight: 0,
-    phase: 'approach',
-    clock: 0,
-    round: 0,
-  };
-}
-
-function pickSide(random) {
-  return nextRandom(random) < 0.5 ? -1 : 1;
+  const facing = angleTo(spot, puppy);
+  return createFoe('sibling', spot, {
+    facing, name, lane, patterns, health: level.bossHealth, phase: 'approach', round: 0,
+  });
 }
 
 function step(world, sibling, elapsed) {
@@ -122,11 +107,7 @@ function nextAttack({ random }, sibling) {
   const choice = routine[sibling.round % routine.length];
   sibling.round += 1;
   if (choice === 'encore' && nextRandom(random) < ENCORE_CHANCE) return 'cream';
-  return choice === 'shoot' || choice === 'encore' ? pickPattern(random, sibling) : choice;
-}
-
-function pickPattern(random, { patterns }) {
-  return patterns[Math.floor(nextRandom(random) * patterns.length)];
+  return choice === 'shoot' || choice === 'encore' ? pickFrom(random, sibling.patterns) : choice;
 }
 
 function stroll(world, sibling, elapsed) {
@@ -141,9 +122,8 @@ function stroll(world, sibling, elapsed) {
 
 // Circle the puppy either way, so his aim must follow.
 function pickProwl({ random, puppy }, sibling) {
-  const side = pickSide(random);
-  const swing = PROWL_SWING.least + nextRandom(random) * (PROWL_SWING.most - PROWL_SWING.least);
-  sibling.prowlTo = spotToward(puppy, angleTo(puppy, sibling) + side * swing, ARMS[sibling.name].distance);
+  const swing = pickSide(random) * between(random, PROWL_SWING.least, PROWL_SWING.most);
+  sibling.prowlTo = spotToward(puppy, angleTo(puppy, sibling) + swing, ARMS[sibling.name].distance);
 }
 
 // Keep moving as he shoots and throws.

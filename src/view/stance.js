@@ -1,5 +1,5 @@
 import { CIRCLE_TIME, TUCK_TIME, TUCKED_TIME } from '../logic/config.js';
-import { clamp } from '../logic/geometry.js';
+import { clamp, ease } from '../logic/geometry.js';
 
 export const ENTRANCE_TIME = 3.8;
 const START = -8;
@@ -7,8 +7,6 @@ const MOUTH = -4.5;
 const BURROW = -2.9;
 const DEPTH = 1.6;
 const HALF_TURN = Math.PI;
-
-const ease = (share) => share * share * (3 - 2 * share);
 
 const during = (time, from, to) => ease(clamp((time - from) / (to - from), 0, 1));
 

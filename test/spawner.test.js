@@ -100,7 +100,7 @@ test('a kill pays nothing to a puppy who dawdles', () => {
   const pokinessAfterKill = (idle) => {
     const world = quietWorld();
     world.idle = idle;
-    world.foes.push(createSnake({ x: 0, y: 6 }, world.puppy));
+    world.foes.push(createSnake(world, { x: 0, y: 6 }));
     while (world.foes.length > 0) stepWorld(world, IDLE);
     return world.puppy.pokiness;
   };
@@ -109,7 +109,7 @@ test('a kill pays nothing to a puppy who dawdles', () => {
 });
 
 function hideAt(world, spot) {
-  const snake = hideSnake(spot, world.puppy);
+  const snake = hideSnake(world, spot);
   world.clumps = [spot];
   world.foes.push(snake);
   return snake;

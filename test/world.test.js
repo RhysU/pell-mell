@@ -152,7 +152,7 @@ test('Poky slows shots and foes, not the puppy or his barks', () => {
     const world = quietWorld();
     world.puppy.pokiness = 50;
     const shot = addShot(world, { x: 5, y: 10 }, 0, 4);
-    const snake = createSnake({ x: -5, y: 15 }, world.puppy);
+    const snake = createSnake(world, { x: -5, y: 15 });
     world.foes.push(snake);
     hold(world, { ...input, forward: true }, 0.5);
     return { shot: shot.y - 10, age: snake.age, puppy: world.puppy.y, barks: world.barks };

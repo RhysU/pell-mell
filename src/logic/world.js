@@ -45,6 +45,7 @@ export function stepWorld(world, input) {
   if (world.over) return;
   const scolded = world.mother?.scold > 0;
   world.still = world.lull > 0 || scolded;
+  world.leaving.age += TICK;
   if (world.lull > 0) rest(world);
   else if (scolded) heed(world);
   else play(world, input);
@@ -57,7 +58,6 @@ function play(world, input) {
   const elapsed = TICK * paceOf(world);
   moveShots(world, elapsed);
   agePuffs(world, elapsed);
-  world.leaving.age += TICK;
   dryPatches(world, elapsed);
   stepFoes(world, elapsed);
   stepLobs(world, elapsed);
@@ -102,17 +102,11 @@ function settleHeart(world) {
   startScold(world);
 }
 
-function endIt(world) {
-  win(world);
-  world.lull = ENDING_TIME;
-}
-
 // Let her scold him, then go on or end.
 function heed(world) {
   agePuffs(world, TICK);
-  world.leaving.age += TICK;
   stepScold(world);
-  if (world.mother.scold === 0 && isLoved(world)) endIt(world);
+  if (world.mother.scold === 0 && isLoved(world)) win(world, ENDING_TIME);
 }
 
 function fall(world) {
@@ -120,15 +114,13 @@ function fall(world) {
   world.lull = LULL_TIME;
 }
 
-function win(world) {
-  world.won = true;
-  world.lull = WIN_TIME;
+function win(world, lull = WIN_TIME) {
+  Object.assign(world, { won: true, lull });
 }
 
 // Hold still after a fall or a win, then move on.
 function rest(world) {
   agePuffs(world, TICK);
-  world.leaving.age += TICK;
   if (world.won && world.mother) stepEnding(world);
   world.lull -= TICK;
   if (world.lull > 0) return;
@@ -137,7 +129,7 @@ function rest(world) {
 }
 
 // Start at the boss once he has reached it. Grow back the grass. Face Mother's fence.
-function resume(world, { pokiness = 0, tapped = false } = {}) {
+function resume(world, { pokiness, tapped = false }) {
   const y = world.atBoss ? goalOf(world.level) : 0;
   const puppy = { ...createPuppy(y, world.mother ? Math.PI : 0), pokiness, tapped };
   Object.assign(world, { puppy, progress: y, idle: 0 });

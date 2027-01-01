@@ -4,6 +4,15 @@ export function clamp(value, low, high) {
   return Math.min(high, Math.max(low, value));
 }
 
+export function lerp(from, to, share) {
+  return from + (to - from) * share;
+}
+
+// Start and stop gently.
+export function ease(share) {
+  return share * share * (3 - 2 * share);
+}
+
 export function approach(value, target, step) {
   return clamp(target, value - step, value + step);
 }

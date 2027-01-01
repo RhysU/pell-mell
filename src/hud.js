@@ -201,7 +201,7 @@ export const createHud = ({ sense, dessert, phases, siblings = ['mother'] }, liv
     document.body.classList.toggle('coaxing', isCoaxing(world));
     placePaw(trail, top, bottom);
     // Clear the air above a tumbling puppy.
-    placeAlert(headAlert, world.puppy.shoved === 0 && notice);
+    placeAlert(headAlert, puppy.shoved === 0 && notice);
     edgeAlerts.forEach((alert, index) => {
       const threat = threats[index];
       placeAlert(alert, threat && { ...edgePoint(threat.angle, top, bottom), angle: threat.angle });

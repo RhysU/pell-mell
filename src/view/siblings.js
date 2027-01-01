@@ -2,12 +2,11 @@ import { Group, Mesh, PlaneGeometry } from 'three';
 import { createSkin, wear } from './art.js';
 import { createLanding } from './landing.js';
 import { createPool } from './pool.js';
-import { createShadow, layFlat, lerp, oval } from './shapes.js';
+import { createShadow, layFlat, LEAN, oval, spotOf } from './shapes.js';
 
 const NAMES = ['thrower', 'shover', 'cook', 'bully'];
 // Draw him at 120% of the puppy's size.
 const SIZE = { width: 2, height: 1.74 };
-const TILT = 0.9;
 const LIFT = 0.65;
 const LANDING_SIZE = 1.8;
 const CROUCH = 0.8;
@@ -28,12 +27,10 @@ export const createSiblings = (art) => {
   });
 
   const pose = ({ body, shadow, landing }, foe, alpha, cameraFacing) => {
-    const x = lerp(foe.lastX, foe.x, alpha);
-    const y = lerp(foe.lastY, foe.y, alpha);
-    const height = lerp(foe.lastHeight, foe.height, alpha);
+    const { x, y, height } = spotOf(foe, alpha);
     const pouncing = foe.phase === 'pounce';
     body.position.set(x, LIFT + height, -y);
-    body.rotation.set(TILT - Math.PI / 2, -cameraFacing, 0);
+    body.rotation.set(LEAN, -cameraFacing, 0);
     const airborne = pouncing || foe.phase === 'charge';
     const stretch = foe.phase === 'brace' ? CROUCH : 1 + Math.sin(foe.age * BOB.rate) * BOB.share;
     const { stand, leap } = coats[foe.name];

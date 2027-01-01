@@ -1,5 +1,4 @@
 import {
-  CHASE_SHOT,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
   SNAKE_RADIUS,
@@ -11,46 +10,29 @@ import {
   SNAKE_WEAVE_ANGLE,
   SNAKE_WEAVE_RATE,
 } from './config.js';
-import {
-  angleTo,
-  approach,
-  distanceBetween,
-  isBehind,
-  placeAt,
-  spotToward,
-  turnBetween,
-} from './geometry.js';
+import { createFoe } from './foe.js';
+import { angleTo, approach, distanceBetween, spotToward, turnBetween } from './geometry.js';
 import { isInGrass } from './grass.js';
 import { isAtWall, keepInside } from './path.js';
-import { fireShot } from './shots.js';
+import { fireShot, hasten } from './shots.js';
 import { cos, sin } from './trig.js';
 
 export const snake = {
   radius: SNAKE_RADIUS,
-  isInReach: () => true,
   step,
   bump: turnTail,
 };
 
 // The snake weaves its facing about its course.
-export function createSnake(spot, puppy) {
+export function createSnake({ puppy }, spot) {
   const course = angleTo(spot, puppy);
-  return {
-    kind: 'snake',
-    ...placeAt(spot),
-    facing: course,
-    course,
-    health: SNAKE_HEALTH,
-    age: 0,
-    hurt: 0,
-    reload: SNAKE_SHOT_GAP,
-    hidden: false,
-  };
+  const traits = { facing: course, course, health: SNAKE_HEALTH, reload: SNAKE_SHOT_GAP, hidden: false };
+  return createFoe('snake', spot, traits);
 }
 
 // Lie across his way, so the tail sticks out of the grass.
-export function hideSnake(clump, puppy) {
-  const snake = createSnake(clump, puppy);
+export function hideSnake(world, clump) {
+  const snake = createSnake(world, clump);
   return { ...snake, facing: snake.course + Math.PI / 2, hidden: true };
 }
 
@@ -66,10 +48,8 @@ function step(world, snake, elapsed) {
   fireStream(world, snake, snake.facing);
 }
 
-// Fire faster from behind, so he cannot outrun the shots.
 export function fireStream(world, foe, angle) {
-  const flight = isBehind(world.puppy, foe) ? CHASE_SHOT : { kind: 'stream', speed: SNAKE_SHOT_SPEED };
-  fireShot(world, foe, angle, flight);
+  fireShot(world, foe, angle, hasten(world, foe, { kind: 'stream', speed: SNAKE_SHOT_SPEED }));
 }
 
 // Lie in the grass until he comes near or cuts it, then strike as new.

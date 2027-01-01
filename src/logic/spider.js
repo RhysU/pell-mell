@@ -1,5 +1,4 @@
 import {
-  CHASE_SHOT,
   SCURRY_DISTANCE,
   SCURRY_FAR,
   SCURRY_NEAR,
@@ -14,26 +13,24 @@ import {
   SPIT_RANGE,
   SPIT_SPEED,
 } from './config.js';
-import { angleTo, approach, distanceBetween, isBehind, placeAt, turnBetween } from './geometry.js';
+import { createFoe } from './foe.js';
+import { angleTo, approach, distanceBetween, turnBetween } from './geometry.js';
 import { followArc, landingSpot, startLeap } from './leap.js';
 import { reachAt } from './path.js';
-import { nextRandom } from './random.js';
-import { fireShot } from './shots.js';
+import { between, pickSide } from './random.js';
+import { fireFan } from './shots.js';
 import { spinWeb } from './webs.js';
 
 export const spider = {
   radius: SPIDER_RADIUS,
-  isInReach: () => true,
   step,
-  bump: () => {},
 };
 
 // Scurry in to a stop ahead at 0 or behind at pi. Stop aside, so he must turn to bark at it.
 export function createSpider(world, heading) {
   const { random } = world;
-  const side = nextRandom(random) < 0.5 ? -1 : 1;
-  const veer = SCURRY_VEER.least + nextRandom(random) * (SCURRY_VEER.most - SCURRY_VEER.least);
-  const spot = landingSpot(world, heading + side * veer, { time: SCURRY_TIME, near: SCURRY_NEAR, far: SCURRY_FAR });
+  const veer = pickSide(random) * between(random, SCURRY_VEER.least, SCURRY_VEER.most);
+  const spot = landingSpot(world, heading + veer, { time: SCURRY_TIME, near: SCURRY_NEAR, far: SCURRY_FAR });
   const entrance = entranceTo(world, spot);
   const spider = { ...spiderAt(entrance, spot), phase: 'scurry' };
   startLeap(spider, spot);
@@ -46,19 +43,7 @@ export function landSpider(world, spot) {
 }
 
 function spiderAt(spot, ahead) {
-  return {
-    kind: 'spider',
-    ...placeAt(spot),
-    facing: angleTo(spot, ahead),
-    health: SPIDER_HEALTH,
-    age: 0,
-    hurt: 0,
-    phase: 'lurk',
-    clock: 0,
-    height: 0,
-    lastHeight: 0,
-    web: null,
-  };
+  return createFoe('spider', spot, { facing: angleTo(spot, ahead), health: SPIDER_HEALTH, phase: 'lurk', web: null });
 }
 
 // Run straight across the path, or along it between walls, to keep clear of fence and water.
@@ -89,12 +74,6 @@ function lurk(world, spider, elapsed) {
   if (distanceBetween(spider, world.puppy) <= SPIT_RANGE) spit(world, spider);
 }
 
-// Spit faster from behind, so he cannot outrun it.
 export function spit(world, foe) {
-  const { puppy } = world;
-  const flight = isBehind(puppy, foe) ? CHASE_SHOT : { kind: 'fan', speed: SPIT_SPEED };
-  for (let index = 0; index < SPIT_COUNT; index += 1) {
-    const sweep = (index / (SPIT_COUNT - 1) - 0.5) * SPIT_FAN;
-    fireShot(world, foe, angleTo(foe, puppy) + sweep, flight);
-  }
+  fireFan(world, foe, { count: SPIT_COUNT, fan: SPIT_FAN, speed: SPIT_SPEED });
 }

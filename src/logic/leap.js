@@ -1,6 +1,6 @@
 import { spotToward } from './geometry.js';
 import { keepInside, spotAround } from './path.js';
-import { nextRandom } from './random.js';
+import { between } from './random.js';
 
 export function startLeap(leaper, spot) {
   Object.assign(leaper, {
@@ -29,5 +29,5 @@ export function followArc(leaper, time, height) {
 // Lead a moving puppy, or he outruns every landing.
 export function landingSpot({ level, random, puppy }, angle, { time, near, far }) {
   const ahead = keepInside(level, spotToward(puppy, puppy.facing, puppy.speed * time));
-  return spotAround(level, ahead, angle, near + nextRandom(random) * (far - near));
+  return spotAround(level, ahead, angle, between(random, near, far));
 }

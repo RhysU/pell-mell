@@ -4,7 +4,7 @@ import { createSkin, wear } from './art.js';
 import { createLeapers } from './leapers.js';
 import { createLizards } from './lizards.js';
 import { createPool } from './pool.js';
-import { createShadow, layFlat, lerp, shadowMaterial } from './shapes.js';
+import { createShadow, layFlat, shadeOf, spotOf } from './shapes.js';
 import { createSiblings } from './siblings.js';
 import { createWebs } from './webs.js';
 
@@ -20,8 +20,7 @@ const createSnakes = (art) => {
   const length = SNAKE.joints * SNAKE.gap;
   const headGeometry = layFlat(new PlaneGeometry(SNAKE_HEAD.width, SNAKE_HEAD.height));
   const skins = { head: createSkin(art['snake-head']), body: createSkin(art['snake-body']) };
-  const shade = shadowMaterial.clone();
-  shade.map = art['snake-body'];
+  const shade = shadeOf(art['snake-body']);
   const pool = createPool(() => {
     const head = new Mesh(headGeometry);
     const ribbon = new PlaneGeometry(SNAKE.width, length, 2, SNAKE.joints).translate(0, -length / 2, 0);
@@ -52,8 +51,8 @@ const bend = ({ attributes: { position } }, age) => {
 };
 
 const poseSnake = ({ object, head, body }, skins, foe, alpha) => {
-  object.position.x = lerp(foe.lastX, foe.x, alpha);
-  object.position.z = -lerp(foe.lastY, foe.y, alpha);
+  const { x, y } = spotOf(foe, alpha);
+  object.position.set(x, 0, -y);
   object.rotation.y = -foe.facing;
   bend(body.geometry, foe.age);
   wear(head, skins.head, foe);
@@ -87,8 +86,7 @@ const createSpiders = (art) => {
   const shape = layFlat(dome(flat.clone()));
   layFlat(flat);
   const skin = createSkin(art.spider);
-  const shade = shadowMaterial.clone();
-  shade.map = art.spider;
+  const shade = shadeOf(art.spider);
   const pool = createPool(() => {
     const shadow = createShadow(flat, shade);
     const body = new Mesh(shape);
@@ -112,7 +110,8 @@ const dome = (geometry) => {
 // Mirror the spider over and over as it scurries, to swap its legs.
 const poseSpider = ({ object, body }, skin, foe, alpha) => {
   const swaps = foe.phase === 'scurry' && Math.sin(foe.age * SPIDER.stepRate) < 0;
-  object.position.set(lerp(foe.lastX, foe.x, alpha), 0, -lerp(foe.lastY, foe.y, alpha));
+  const { x, y } = spotOf(foe, alpha);
+  object.position.set(x, 0, -y);
   object.rotation.y = -foe.facing;
   object.scale.x = swaps ? -1 : 1;
   wear(body, skin, foe);

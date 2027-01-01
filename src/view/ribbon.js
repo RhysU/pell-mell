@@ -1,5 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three';
-import { blendInOrder, lerp } from './shapes.js';
+import { lerp } from '../logic/geometry.js';
+import { FLAT } from './art.js';
+import { blendInOrder } from './shapes.js';
 
 const ROW = 1;
 
@@ -35,9 +37,7 @@ export const createRibbon = (map, {
     .setAttribute('uv', new Float32BufferAttribute(spots, 2))
     .setAttribute('color', new Float32BufferAttribute(colors, 4))
     .setIndex(faces);
-  const material = new MeshBasicMaterial({
-    map, vertexColors: true, depthTest: false, depthWrite: false, ...blendInOrder,
-  });
+  const material = new MeshBasicMaterial({ map, vertexColors: true, ...FLAT, ...blendInOrder });
   const mesh = new Mesh(geometry, material);
   mesh.renderOrder = order;
   return mesh;

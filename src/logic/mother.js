@@ -31,11 +31,11 @@ import {
   TICK,
   YANK_TIME,
 } from './config.js';
-import { angleTo, approach, distanceBetween, placeAt, rememberPlace, spotToward, turnBetween } from './geometry.js';
+import { angleTo, approach, distanceBetween, lerp, placeAt, rememberPlace, spotToward, turnBetween } from './geometry.js';
 import { landingSpot } from './leap.js';
 import { dropLob, lob } from './lobs.js';
 import { goalOf } from './path.js';
-import { nextRandom } from './random.js';
+import { nextRandom, pickFrom } from './random.js';
 import { fireRing } from './shots.js';
 import { sin } from './trig.js';
 
@@ -103,10 +103,11 @@ function loom(world, elapsed) {
 }
 
 // Lunge only on guard. Hold still to dangle the heart.
-function reachOf({ level, mother }) {
+function reachOf(world) {
+  const { mother } = world;
   if (mother.act === 'away') return FENCE_LINE;
   const lunge = mother.act === 'guard' ? sin(mother.pace * LUNGE_RATE) * LUNGE_DEPTH : 0;
-  return phaseOf({ level, mother }).reach + lunge;
+  return phaseOf(world).reach + lunge;
 }
 
 function rememberLoom(mother) {
@@ -156,12 +157,10 @@ function dangle(world, elapsed) {
   const stride = Math.min(swing.speed * elapsed, distanceBetween(heart, spot));
   moveHeart(heart, {
     ...spotToward(heart, angleTo(heart, spot), stride),
-    height: STRING_HEIGHT + (DANGLE_HEIGHT - STRING_HEIGHT) * lowered,
+    height: lerp(STRING_HEIGHT, DANGLE_HEIGHT, lowered),
   });
   const beats = Math.floor(clock / BEAT_GAP) > Math.floor((clock - elapsed) / BEAT_GAP);
-  if (beats && distance > HUSH_RANGE) {
-    fireRing(world, heart, beat, { speed: BEAT_SPEED });
-  }
+  if (beats && distance > HUSH_RANGE) fireRing(world, heart, beat, { speed: BEAT_SPEED });
   const teasing = isTeasing(world) && lowered === 1 && distance < TEASE_RANGE;
   if (teasing || clock >= DANGLE_TIME) startYank(mother, teasing);
 }
@@ -195,9 +194,9 @@ export function isHeartCaught({ mother: { act, clock, heart }, puppy }) {
 }
 
 // Hold only as many monsters as he still owes her while she is away.
-function roomFor({ mother, felled, level }) {
-  const { maxFoes } = phaseOf({ mother, level });
-  return mother.act === 'away' ? mother.owed - felled : maxFoes;
+function roomFor(world) {
+  const { mother, felled } = world;
+  return mother.act === 'away' ? mother.owed - felled : phaseOf(world).maxFoes;
 }
 
 // Fling monsters over the fence, and drop blankets or bowls from above.
@@ -219,7 +218,7 @@ function pelt(world, elapsed) {
 
 function fling(world, flung) {
   const { random, mother } = world;
-  const kind = flung[Math.floor(nextRandom(random) * flung.length)];
+  const kind = pickFrom(random, flung);
   const spot = landingSpot(world, nextRandom(random) * 2 * Math.PI, FLIGHT);
   lob(world, kind, { x: mother.x, y: FENCE_LINE }, spot);
 }
@@ -258,12 +257,11 @@ export function stepScold(world) {
 // Tumble him back to where he began, fast at first, to land facing her.
 function hurl({ mother: { hurled }, puppy, level }, left) {
   const share = left * left;
-  const startY = goalOf(level);
   rememberPlace(puppy);
   puppy.lastFacing = puppy.facing;
   Object.assign(puppy, {
     x: hurled.x * share,
-    y: startY + (hurled.y - startY) * share,
+    y: lerp(goalOf(level), hurled.y, share),
     facing: Math.PI - puppy.tumble * share,
     shoved: SHOVE_TIME * left,
   });
