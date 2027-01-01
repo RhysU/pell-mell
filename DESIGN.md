@@ -177,6 +177,7 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 
 - Shoot a weaving stream like the snake, or bursting rings like the grasshopper.
 - Lob strawberries that burst into seeds and leave slicks like ice rinks. He glides across without slowing, and barely steers.
+  Aim one at him and one to each side. Never let two slicks touch.
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream, a gentler Poky in reverse. It briefly doubles the speed of everything except the puppy.
   Poky more than makes up for it while both last. Each runs its own time.

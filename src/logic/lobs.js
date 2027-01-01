@@ -79,10 +79,16 @@ export function dryPatches(world, elapsed) {
 function splat(world, thrown) {
   const { x, y, kind } = thrown;
   const { patch, ring, hatch, covers } = KINDS[kind];
-  if (patch) world.patches.push({ kind: patch, x, y, age: 0 });
+  if (patch && !isCrowded(world, thrown, patch)) world.patches.push({ kind: patch, x, y, age: 0 });
   if (ring) burst(world, thrown, ring);
   if (hatch) world.foes.push(hatch(world, { x, y }));
   if (covers && distanceBetween(thrown, world.puppy) <= BLANKET_RADIUS + PUPPY_RADIUS) blanketPuppy(world);
+}
+
+// Keep slicks apart. Mires may overlap.
+function isCrowded({ patches }, spot, kind) {
+  const isTouching = (patch) => patch.kind === kind && distanceBetween(patch, spot) < 2 * PATCHES[kind].radius;
+  return kind === 'slick' && patches.some(isTouching);
 }
 
 function burst(world, thrown, { count, speed }) {
