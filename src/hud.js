@@ -37,6 +37,14 @@ const sharesOf = ({ level, progress, atBoss, foes }) => {
   return level.siblings.map((name) => (foes.find((foe) => foe.name === name)?.health ?? 0) / level.bossHealth);
 };
 
+// Mark each of a pair with the one pattern he shoots, so his bar can match it.
+const markPatterns = (tracks, { foes, level }) => {
+  if (level.siblings.length === 1) return;
+  for (const { name, patterns } of foes.filter(({ kind }) => kind === 'sibling')) {
+    tracks[level.siblings.indexOf(name)].dataset.pattern = patterns[0];
+  }
+};
+
 const createTrack = (name) => {
   const track = document.createElement('div');
   track.className = `track ${name}`;
@@ -91,6 +99,7 @@ export const createHud = ({ sense, dessert, siblings }, lives) => {
       track.toggleAttribute('hidden', index >= shares.length);
       fillTo(track.firstElementChild, shares[index] ?? 0);
     });
+    markPatterns(tracks, world);
     journey.classList.toggle('boss', world.atBoss);
     if (stretch.textContent === name) return;
     stretch.textContent = name;
