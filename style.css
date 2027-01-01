@@ -251,12 +251,25 @@ body {
   background: #e08a78;
 }
 
-.boss .cook div {
-  background: #e3b75f;
+/* Shade each coat into the color of his shots. An even mix of tan and blue turns to mud. */
+.boss [data-pattern] div {
+  background: linear-gradient(var(--coat) 35%, color-mix(in srgb, var(--coat), var(--shot) 75%));
 }
 
-.boss .bully div {
-  background: #a89c96;
+.cook {
+  --coat: #e3b75f;
+}
+
+.bully {
+  --coat: #a89c96;
+}
+
+[data-pattern="bristles"] {
+  --shot: #3e7bd3;
+}
+
+[data-pattern="snaps"] {
+  --shot: #d6792f;
 }
 
 #stretch {
