@@ -1,6 +1,7 @@
 import { CREAM_TIME, FAST_SCALE, PATCHES, SHOVE_SPEED, SHOVE_TIME, SLOW_SCALE, TICK } from './config.js';
 import { distanceBetween } from './geometry.js';
 import { pushPuppy } from './puppy.js';
+import { nextRandom } from './random.js';
 
 // Hinder him one way at a time: a blanket, else cream.
 export function creamPuppy({ puppy }) {
@@ -17,9 +18,10 @@ export function blanketPuppy({ puppy }) {
   Object.assign(puppy, { blanketed: true, spun: 0, cream: 0 });
 }
 
+// Send him tumbling, to land facing any way at all.
 export function shovePuppy(world, spot) {
   pushPuppy(world, spot, SHOVE_SPEED);
-  world.puppy.shoved = SHOVE_TIME;
+  Object.assign(world.puppy, { shoved: SHOVE_TIME, tumble: (nextRandom(world.random) * 2 - 1) * Math.PI });
 }
 
 // Find the patch he stands in. A blanket spares him the ground.

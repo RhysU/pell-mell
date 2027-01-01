@@ -13,12 +13,14 @@ import {
   PATCHES,
   RUN_SPEED,
   SEED_COUNT,
+  SHOVE_TIME,
   SIBLING_RADIUS,
   SLOW_SCALE,
   TICK,
   TURN_SPEED,
   WALK_SPEED,
 } from '../src/logic/config.js';
+import { shovePuppy } from '../src/logic/hindrance.js';
 import { lob } from '../src/logic/lobs.js';
 import { distanceBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
@@ -199,6 +201,22 @@ test('a shove outlasts a nudge', () => {
   Object.assign(sibling, { x: 0, y: goal + 0.5, facing: Math.PI, phase: 'charge', clock: 0 });
   hold(world, IDLE, 1);
   assert.ok(goal - world.puppy.y > 4);
+});
+
+test('a shove tumbles him, deaf to steering and dumb, to face any way at all', () => {
+  const facings = Array.from({ length: 40 }, (_, seed) => {
+    const world = quietWorld({ seed });
+    movePuppy(world, { x: 0, y: 50 });
+    world.puppy.reload = 0;
+    shovePuppy(world, { x: 0, y: 51 });
+    hold(world, { ...FORWARD, turn: 1 }, SHOVE_TIME, () => assert.ok(world.barks.length === 0 || world.puppy.shoved === 0));
+    assertClose(world.puppy.facing, world.puppy.tumble);
+    assert.deepEqual([world.puppy.speed, world.puppy.health], [0, MAX_HEALTH]);
+    hold(world, { ...FORWARD, turn: 1 }, 0.2);
+    assert.ok(world.barks.length > 0 && world.puppy.speed > 0 && world.puppy.turnRate > 0);
+    return world.puppy.facing;
+  });
+  assert.ok(Math.min(...facings) < -2 && Math.max(...facings) > 2);
 });
 
 test('a dollop leaves a mire without harm, and a bowl bursts without one', () => {

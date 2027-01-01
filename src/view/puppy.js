@@ -1,6 +1,7 @@
 import { Group, Mesh, PlaneGeometry } from 'three';
 import { cutout } from './art.js';
 import { createShadow, layFlat, oval } from './shapes.js';
+import { createTumble } from './tumble.js';
 
 const TILT = 0.9;
 const LIFT = 0.65;
@@ -16,7 +17,8 @@ export const createPuppy = (art) => {
   const draped = cutout(art.draped);
   const steps = [cutout(art['puppy-left']), cutout(art['puppy-right'])];
   const body = new Mesh(new PlaneGeometry(SIZE.width, SIZE.height), standing);
-  const group = new Group().add(createShadow(layFlat(oval(0, 0, 1, 0.9))), body);
+  const shadow = createShadow(layFlat(oval(0, 0, 1, 0.9)));
+  const group = new Group().add(shadow, body);
   const cream = new Mesh(new PlaneGeometry(CREAM.size, CREAM.size), cutout(art.cream));
   let walked = 0;
   body.rotation.x = TILT - Math.PI / 2;
@@ -29,16 +31,20 @@ export const createPuppy = (art) => {
   mire.rotation.x = TILT - Math.PI / 2;
   mire.position.set(0, MIRE.lift, MIRE.behind);
   mire.renderOrder = 8;
-  group.add(cream, mire);
+  const tumble = createTumble(art, { tilt: body.rotation.x, lift: LIFT });
+  group.add(cream, mire, tumble.object);
 
-  const place = ({ x, y, facing }, { grace, speed, health, blanketed, cream: creamed }, mired) => {
+  const place = ({ x, y, facing }, puppy, mired) => {
+    const { grace, speed, health, blanketed, shoved, cream: creamed } = puppy;
     walked += Math.hypot(x - group.position.x, y + group.position.z);
     body.material = speed > 0 ? steps[Math.floor(walked / STRIDE) % 2] : standing;
     if (blanketed) body.material = draped;
     body.visible = (grace * BLINKS_PER_SECOND) % 1 < 0.5;
+    if (shoved > 0) body.visible = false;
     body.rotation.z = health > 0 ? 0 : FALLEN;
     cream.visible = creamed > 0;
-    mire.visible = Boolean(mired);
+    mire.visible = Boolean(mired) && shoved === 0;
+    shadow.scale.setScalar(1 / (1 + tumble.place(puppy) * 0.4));
     group.position.set(x, 0, -y);
     group.rotation.y = -facing;
   };

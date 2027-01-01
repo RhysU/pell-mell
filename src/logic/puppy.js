@@ -12,6 +12,7 @@ import {
   PROGRESS_CHARGE,
   PUSH_BRAKING,
   RUN_SPEED,
+  SHOVE_TIME,
   SLICK_PUSH,
   TICK,
   TURN_ACCELERATION,
@@ -42,6 +43,7 @@ export function createPuppy(y = 0) {
     pushY: 0,
     cream: 0,
     shoved: 0,
+    tumble: 0,
     blanketed: false,
     spun: 0,
     hurtBy: null,
@@ -53,9 +55,11 @@ export function stepPuppy(world, input) {
   rememberPlace(puppy);
   puppy.lastFacing = puppy.facing;
   puppy.grace = Math.max(0, puppy.grace - TICK);
-  turn(puppy, input);
+  const forward = puppy.shoved > 0 ? 0 : input.forward;
+  if (puppy.shoved > 0) tumble(puppy);
+  else turn(puppy, input);
   shedHindrance(puppy);
-  walk(world, input);
+  walk(world, forward);
   slide(world);
   spendPokiness(world, input);
   advanceProgress(world);
@@ -81,6 +85,12 @@ export function chargePokiness(puppy, amount) {
   puppy.pokiness = Math.min(MAX_POKINESS, puppy.pokiness + amount);
 }
 
+// Swing him around evenly, whatever he steers.
+function tumble(puppy) {
+  puppy.turnRate = 0;
+  puppy.facing += (puppy.tumble / SHOVE_TIME) * TICK;
+}
+
 function turn(puppy, input) {
   const target = input.turn * TURN_SPEED;
   const speedingUp = puppy.turnRate * target >= 0 && Math.abs(target) > Math.abs(puppy.turnRate);
@@ -89,7 +99,7 @@ function turn(puppy, input) {
   puppy.facing += puppy.turnRate * TICK;
 }
 
-function walk(world, { forward }) {
+function walk(world, forward) {
   const { puppy } = world;
   if (patchUnder(world, 'slick')) glide(puppy, forward);
   else stride(puppy, forward * (patchUnder(world, 'mire') ? MIRE_SHARE : 1));

@@ -208,6 +208,8 @@ The boss is one sibling, the size of Level 1's and armed with chocolate custard:
 - Lob custard bowls that burst into rings of shots.
 - Shove the puppy. Introduce the shove here.
   Crouch first, then charge in a straight line, so he can step aside. A shove throws him far without harm.
+  Tumble him for a second. He cannot steer or bark, and lands facing any way at all.
+  Fling him flat, roll him curled up through lower and lower bounces, then sit him up under dizzy stars.
 
 ## Level 3
 
