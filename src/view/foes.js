@@ -8,7 +8,7 @@ import { createSiblings } from './siblings.js';
 import { createWebs } from './webs.js';
 
 const SNAKE = {
-  scale: 1.05, joints: 16, gap: 0.16, width: 0.46, sway: 0.24, swaySpeed: 9, swayPhase: 0.48, height: 0.12,
+  scale: 1.05, joints: 16, gap: 0.16, width: 0.46, sway: 0.24, swaySpeed: 9, swayPhase: 0.48, height: 0.12, arch: 0.16,
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
 const SWELL_TIME = 0.6;
@@ -24,9 +24,10 @@ const createSnakes = (art) => {
   const clumpMaterial = cutout(art.clump);
   const pool = createPool(() => {
     const head = new Mesh(headGeometry);
-    const ribbon = new PlaneGeometry(SNAKE.width, length, 1, SNAKE.joints).translate(0, -length / 2, 0);
+    const ribbon = new PlaneGeometry(SNAKE.width, length, 2, SNAKE.joints).translate(0, -length / 2, 0);
     const body = new Mesh(layFlat(ribbon));
-    const figure = new Group().add(createShadow(ribbon, shade), body, head);
+    const shadow = createShadow(ribbon, shade);
+    const figure = new Group().add(shadow, body, head);
     const clump = new Mesh(clumpGeometry, clumpMaterial);
     figure.scale.setScalar(SNAKE.scale);
     clump.rotation.order = 'YXZ';
@@ -34,6 +35,7 @@ const createSnakes = (art) => {
     clump.renderOrder = 7;
     head.position.set(0, SNAKE.height + 0.05, -SNAKE_HEAD.ahead);
     body.position.y = SNAKE.height;
+    shadow.scale.y = 0;
     head.renderOrder = 7;
     body.renderOrder = 7;
     for (const mesh of figure.children) mesh.frustumCulled = false;
@@ -42,13 +44,14 @@ const createSnakes = (art) => {
   return { ...pool, pose: (parts, ...rest) => poseSnake(parts, skins, ...rest) };
 };
 
-// Sway each row of the ribbon in turn, less toward the head.
+// Sway each row of the ribbon in turn, less toward the head. Arch his back too, less toward both ends.
 const bend = ({ attributes: { position } }, age) => {
   for (let i = 0; i <= SNAKE.joints; i++) {
-    const spread = Math.min(i / 4, 1) * SNAKE.sway;
-    const middle = Math.sin(age * SNAKE.swaySpeed - i * SNAKE.swayPhase) * spread;
-    position.setX(2 * i, middle - SNAKE.width / 2);
-    position.setX(2 * i + 1, middle + SNAKE.width / 2);
+    const share = Math.min(i / 4, 1);
+    const middle = Math.sin(age * SNAKE.swaySpeed - i * SNAKE.swayPhase) * share * SNAKE.sway;
+    position.setX(3 * i, middle - SNAKE.width / 2);
+    position.setXY(3 * i + 1, middle, share * SNAKE.arch * (1 - i / SNAKE.joints));
+    position.setX(3 * i + 2, middle + SNAKE.width / 2);
   }
   position.needsUpdate = true;
 };

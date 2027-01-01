@@ -118,9 +118,10 @@ const goOn = () => {
   location.replace(writeAddress({ ...options, shots, level: options.level + 1, boss: false }));
 };
 
+// Try again at the boss once he has reached it.
 const startNext = () => {
-  const { options } = recording;
-  run = createRun({ ...options, seed: options.seed + 1 });
+  const { options: { seed }, world: { won, atBoss } } = recording;
+  run = createRun({ ...options, seed: seed + 1, boss: won ? options.boss : atBoss });
   recording = run;
   play();
 };
