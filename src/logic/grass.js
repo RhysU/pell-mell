@@ -21,7 +21,10 @@ function sow(random, { start, length }, count, from, to) {
 // Mow down every clump a bark meets. None stops a bark.
 export function cutGrass(world) {
   const { clumps, barks, puffs } = world;
-  const isCut = (clump) => barks.some((bark) => distanceBetween(bark, clump) <= CLUMP_RADIUS);
+  // Compare y first, since most clumps are far along the way.
+  const meets = (bark, clump) =>
+    Math.abs(bark.y - clump.y) <= CLUMP_RADIUS && distanceBetween(bark, clump) <= CLUMP_RADIUS;
+  const isCut = (clump) => barks.some((bark) => meets(bark, clump));
   const cut = clumps.filter(isCut);
   if (cut.length === 0) return;
   world.clumps = clumps.filter((clump) => !cut.includes(clump));
