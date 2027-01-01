@@ -13,7 +13,7 @@ const SNAKE = {
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
 const SWELL_TIME = 0.6;
-const SPIDER = { size: 2.9, height: 0.25, stepRate: 40 };
+const SPIDER = { size: 2.9, joints: 12, height: 0.06, arch: 0.42, stepRate: 40 };
 const CRAWL_STEPS = 2.5;
 const CLUMP = { size: 1.9, lift: 0.6 };
 
@@ -92,20 +92,32 @@ const createToads = (art) => createLeapers(art, {
   lift: 0.55,
 });
 
-// Lay a spider flat on the ground, head first.
+// Lay a spider on the ground, head first.
 const createSpiders = (art) => {
-  const geometry = layFlat(new PlaneGeometry(SPIDER.size, SPIDER.size).rotateZ(Math.PI));
+  const flat = new PlaneGeometry(SPIDER.size, SPIDER.size, SPIDER.joints, SPIDER.joints).rotateZ(Math.PI);
+  const shape = layFlat(dome(flat.clone()));
+  layFlat(flat);
   const skin = createSkin(art.spider);
   const shade = shadowMaterial.clone();
   shade.map = art.spider;
   const pool = createPool(() => {
-    const shadow = createShadow(geometry, shade);
-    const body = new Mesh(geometry);
+    const shadow = createShadow(flat, shade);
+    const body = new Mesh(shape);
     body.position.y = SPIDER.height;
     body.renderOrder = 7;
     return { object: new Group().add(shadow, body), body };
   });
   return { ...pool, pose: (parts, ...rest) => poseSpider(parts, skin, ...rest) };
+};
+
+// Raise a spider's middle, and leave its feet on the ground.
+const dome = (geometry) => {
+  const { position } = geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const reach = Math.hypot(position.getX(i), position.getY(i)) / (SPIDER.size / 2);
+    position.setZ(i, SPIDER.arch * Math.max(0, 1 - reach ** 2));
+  }
+  return geometry;
 };
 
 // Mirror the spider over and over as it scurries, to swap its legs.

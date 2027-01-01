@@ -48,7 +48,7 @@ const assertOutruns = ({ shots, puppy }) => {
   for (const { vx, vy, life, y } of shots) assert.ok((hypot(vx, vy) - RUN_SPEED) * life > puppy.y - y);
 };
 
-test('a toad waits, then croaks a spiral that sweeps over the puppy', () => {
+test('a toad waits, then croaks a spiral that starts at the puppy', () => {
   const { world, foe } = toadAt({ x: 0, y: 50 + CROAK_RANGE - 1 });
   hold(world, IDLE, CROAK_GAP - 2 * TICK);
   assert.deepEqual(world.shots, []);
@@ -61,8 +61,18 @@ test('a toad waits, then croaks a spiral that sweeps over the puppy', () => {
   const turns = aims.slice(CROAK_ARMS).map((aim, index) => Math.abs(turnBetween(aims[index], aim)));
   for (const turn of turns) assert.ok(Math.abs(turn - CROAK_TURN) < 1e-9);
   const toPuppy = angleTo(foe, world.puppy);
-  assert.ok(aims.some((aim) => Math.abs(turnBetween(aim, toPuppy)) < 1e-9));
+  assert.ok(Math.abs(turnBetween(aims[0], toPuppy)) < 1e-9);
   assert.equal(foe.phase, 'hop');
+});
+
+test('a toad leads a running puppy, but only a little', () => {
+  const { world, foe } = toadAt({ x: 0, y: 50 + CROAK_RANGE - 3 });
+  const { puppy } = world;
+  puppy.facing = Math.PI / 2;
+  while (world.shots.length === 0) stepWorld(world, FORWARD);
+  const [{ vx, vy }] = world.shots;
+  const crossing = foe.x + (vx / vy) * (puppy.y - foe.y);
+  assert.ok(crossing > puppy.x && crossing < puppy.x + RUN_SPEED);
 });
 
 test('a toad out of earshot hops closer, but never onto him', () => {
