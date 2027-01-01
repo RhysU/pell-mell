@@ -90,6 +90,10 @@ export const MAX_HASTE = 9;
 export const IDLE_PER_STEP = 2;
 export const MAX_IDLE = PATIENCE + DAWDLE_TIME * (MAX_HASTE - 1);
 
+// Quicken the foes again for each of these steps he strays from the path.
+export const STRAY_STEP = 12;
+export const MAX_STRAY_HASTE = 3;
+
 export const SIBLING_RADIUS = 0.55;
 export const SIBLING_REACH_HEIGHT = 0.85;
 export const PROWL_SPEED = 4;

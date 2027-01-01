@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { angleTo, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
-import { goalOf, halfWidthAt, isOutside, keepInside, middleAt, spotAround, stretchAt } from '../src/logic/path.js';
+import { goalOf, halfWidthAt, isOutside, keepInside, middleAt, spotAround, strayFrom, stretchAt } from '../src/logic/path.js';
 import { assertClose, BRIDGE, FORWARD, HALF_WIDTH, hold, movePuppy, quietWorld } from './helpers.js';
 
 const [LEVEL] = Object.values(LEVELS);
@@ -39,6 +39,16 @@ test('the path runs straight at the fence, the bridge, the goal, and Mother', ()
     assert.equal(middleAt(LEVEL, y), 0);
   }
   for (const y of [-5, 5, 10, 50]) assert.equal(middleAt(LEVELS[4], y), 0);
+});
+
+test('he strays only past the edge of the bent path', () => {
+  for (const y of [30, 78, 110, MIDDLE, 250]) {
+    const [middle, halfWidth] = [middleAt(LEVEL, y), halfWidthAt(LEVEL, y)];
+    for (const side of [-1, 1]) {
+      assertClose(strayFrom(LEVEL, { x: middle + side * halfWidth, y }), 0);
+      assertClose(strayFrom(LEVEL, { x: middle + side * (halfWidth + 5), y }), 5);
+    }
+  }
 });
 
 test('a spot in the open lies at its angle and distance', () => {
