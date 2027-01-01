@@ -135,12 +135,19 @@ export const SEED_COUNT = 7;
 export const SEED_SPEED = 3;
 export const SLICK_PUSH = 1;
 
-export const CREAM_COUNT = 9;
-export const CREAM_GAP = 0.08;
+export const CREAM_COUNT = 6;
+export const CREAM_WINDUP = 0.7;
 export const CREAM_FAN = 1.2;
-export const CREAM_SPEED = 5;
+// Hang each puff this share of the way to him.
+export const CREAM_REACH = { least: 0.3, most: 0.8 };
+export const CREAM_OUT_TIME = 0.4;
+export const CREAM_HANG_TIME = 0.7;
+export const CREAM_LIFE = 2.9;
+export const CREAM_GUST = 9;
 export const CREAM_RADIUS = 0.15;
 export const CREAM_TIME = 1.5;
+// Spray cream again after this share of sprays.
+export const ENCORE_CHANCE = 0.1;
 
 export const BLANKET_WINDUP = 0.7;
 export const BLANKET_SPEED = 6;
