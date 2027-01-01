@@ -355,21 +355,24 @@ test('a tap on Poky spends one letter', async ({ page }) => {
 });
 
 test('an eye marks a foe behind, above the controls', async ({ page }) => {
-  await open(page);
+  await open(page, '?god');
   await start(page);
-  await page.evaluate(async () => {
+  const controls = await page.locator('#controls').boundingBox();
+  // Measure in the same call, since the snake soon crawls into view.
+  const spans = await page.evaluate(async () => {
     const { createSnake } = await import(new URL('src/logic/snake.js', location));
     const { puppy, foes } = window.pellMell.run.world;
     puppy.y = 30;
-    foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
+    // Clear any foe he left behind, or it earns an eye too.
+    foes.splice(0, foes.length, createSnake({ x: 0, y: puppy.y - 20 }, puppy));
+    const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
+    await nextFrame();
+    await nextFrame();
+    return [...document.querySelectorAll('.alert:not(#notice):not([hidden])')]
+      .map((eye) => eye.getBoundingClientRect())
+      .map(({ top, bottom }) => ({ top, bottom }));
   });
-  const eye = page.locator('.alert:not(#notice):visible');
-  const controls = await page.locator('#controls').boundingBox();
-  // Measure at once, since the snake soon crawls into view.
-  const spans = () => eye.evaluateAll((eyes) => eyes.map((one) => one.getBoundingClientRect())
-    .map(({ top, bottom }) => ({ top, bottom })));
-  await expect.poll(async () => (await spans())
-    .map(({ top, bottom }) => top > controls.y / 2 && bottom <= controls.y)).toEqual([true]);
+  expect(spans.map(({ top, bottom }) => top > controls.y / 2 && bottom <= controls.y)).toEqual([true]);
 });
 
 test('the first press starts, and already counts', async ({ page }) => {
