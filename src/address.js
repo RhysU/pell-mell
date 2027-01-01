@@ -8,7 +8,6 @@ const COUNTS = {
   music: { usual: 50, least: 0, most: 100 },
   effects: { usual: 100, least: 0, most: 100 },
   seed: { usual: null, least: 0, most: 2 ** 32 - 1 },
-  shots: { usual: 0, least: 0, most: 5000 },
 };
 const SWITCHES = ['god', 'boss'];
 const ALWAYS_SHOWN = ['level', 'lives'];

@@ -31,8 +31,6 @@ npm test
 npm run smoke
 ```
 
-Check the frame rate on the phone at https://rhysu.github.io/pell-mell/?shots=300.
-
 Add `?god` to take hits without harm.
 Add `?boss` to start at the boss.
 Change `level=1` in the address to pick a level. Mother is level 4.

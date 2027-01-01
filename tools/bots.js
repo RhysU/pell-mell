@@ -3,7 +3,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { TICK_RATE } from '../src/logic/config.js';
 import { stretchAt } from '../src/logic/path.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { createCompetent, createDodger, createTypist, runner, turret } from '../test/bots.js';
+import { createCompetent, createDodger, createSprinter, createTypist, runner, turret } from '../test/bots.js';
 
 // Fail when a bot that stands for a fair player wins less often than this.
 const FAIR_SHARES = { competent: 0.9, typist: 0.75 };
@@ -20,11 +20,12 @@ const placeOf = ({ level, progress, atBoss, mother }) => {
 const play = (createBot, seed) => {
   const world = createWorld({ seed, level });
   const bot = createBot();
-  const game = { falls: [], slow: 0, hill: 0, boss: 0 };
+  const game = { falls: [], hits: 0, slow: 0, hill: 0, boss: 0 };
   let begun = 0;
   while (!world.over && world.tick < LONGEST) {
-    const { lives, atBoss } = world;
+    const { lives, atBoss, puppy: { health } } = world;
     stepWorld(world, bot(world));
+    if (!atBoss && world.puppy.health < health) game.hits += 1;
     if (world.slow) game.slow += 1 / TICK_RATE;
     if (world.lives < lives) {
       game.falls.push([placeOf(world), world.puppy.hurtBy]);
@@ -54,12 +55,13 @@ const report = (name, played) => {
   console.log(`${name}: won ${wins} of ${games}`);
   console.log(`  without a fall: ${played.filter((game) => game.won && !game.falls.length).length}`);
   console.log(`  median seconds: game ${spent('seconds')}, path ${spent('hill')}, boss ${spent('boss')}, slowed ${spent('slow')}`);
+  console.log(`  hits on the path, per game: ${(played.reduce((sum, { hits }) => sum + hits, 0) / games).toFixed(1)}`);
   console.log(`  falls by place: ${tally(falls.map(([place]) => place))}`);
   console.log(`  falls by cause: ${tally(falls.map(([, cause]) => cause))}`);
   return wins;
 };
 
-const BOTS = { runner: () => runner, turret: () => turret, dodger: createDodger, competent: createCompetent, typist: createTypist };
+const BOTS = { runner: () => runner, turret: () => turret, dodger: createDodger, competent: createCompetent, typist: createTypist, sprinter: createSprinter };
 
 const NAMES = Object.keys(BOTS);
 const deals = NAMES.flatMap((name) => Array.from({ length: games }, (_, index) => ({ name, seed: index + 1 })));

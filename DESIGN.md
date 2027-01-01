@@ -108,7 +108,8 @@ Slow time while it drains. Tap again to spend another.
 Pat the button with a paw once a letter lights, in each life, until he first taps it.
 His own shots keep their speed.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
-Forward progress, kills, and near misses charge it too.
+Kills, near misses, and forward progress charge it too.
+Pay well for kills and little for progress, so he cannot run through on Poky alone.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Only shots hurt. Touching an enemy nudges him back without harm.
@@ -376,6 +377,7 @@ Build a no-install web game that loads straight from GitHub:
 - Swell Poky's head, body, and limbs into half ellipsoids. Turn his head first as he steers.
 - Letter everything in Grandstander, kept in the repository under its open license.
 - Show the build ID and frame rate in the lower left as a faint monospace overlay, such as "a3763e7 vibing at 60 fps".
+- Link to the repository in the lower right of the title screen, in the same lettering.
 - Use no build step. Serve plain HTML and JavaScript modules as committed, but for a build ID stamped on publishing.
 - Cap the controls at the width of a phone, and center them on a larger screen.
 - Support current Android Chrome and Firefox. Test on a Samsung Galaxy S25.

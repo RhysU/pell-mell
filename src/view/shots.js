@@ -110,9 +110,8 @@ export const createShots = ({ bark, cream, quilt, ...art }) => {
   const blankets = createBlankets(quilt);
   group.add(...pellets.map(({ swarm }) => swarm.object), barks.object, creams.object, blankets.object);
 
-  const place = ({ shots, barks: fired, tick }, drift, alpha, camera) => {
-    const flying = [...shots, ...drift];
-    const ofKind = (...names) => flying.filter(({ kind }) => names.includes(kind));
+  const place = ({ shots, barks: fired, tick }, alpha, camera) => {
+    const ofKind = (...names) => shots.filter(({ kind }) => names.includes(kind));
     for (const { kinds, swarm } of pellets) swarm.place(ofKind(...kinds), alpha, camera, tick);
     creams.place(ofKind('cream'), alpha, camera);
     blankets.place(ofKind('blanket'), alpha);
