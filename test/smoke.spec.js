@@ -8,7 +8,9 @@ const curtain = (page) => page.locator('#curtain');
 const message = (page) => page.locator('#message');
 const puppy = async (page) => (await world(page)).puppy;
 
+// Draw seed 1 on every visit, so each test repeats.
 const open = async (page, query = '') => {
+  await page.addInitScript(() => { crypto.getRandomValues = (values) => values.fill(1); });
   await page.goto(`./${query}`);
   await page.waitForFunction(() => window.pellMell);
 };
@@ -512,6 +514,16 @@ test('the address shows the level and the lives, and honors them', async ({ page
   await expect(page.locator('#lives img')).toHaveCount(5);
   await open(page, '?level=9&lives=-2&seed=x&shots=lots&god=maybe');
   expect(search()).toBe('?level=1&lives=3');
+});
+
+test('each visit draws a fresh seed, unless the address names one', async ({ page }) => {
+  const seedAt = async (query) => {
+    await page.goto(`./${query}`);
+    await page.waitForFunction(() => window.pellMell);
+    return (await recordingOf(page)).options.seed;
+  };
+  expect(await seedAt('')).not.toBe(await seedAt(''));
+  expect(await seedAt('?seed=9')).toBe(9);
 });
 
 test('the address keeps its lives as he falls', async ({ page }) => {

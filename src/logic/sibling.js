@@ -12,6 +12,7 @@ import {
   POUNCE_TIME,
   PROWL_DISTANCE,
   PROWL_SPEED,
+  PROWL_SWING,
   PROWL_TIME,
   SIBLING_RADIUS,
   SIBLING_REACH_HEIGHT,
@@ -33,9 +34,11 @@ export const sibling = {
   bump: shove,
 };
 
-export function createSibling({ level, puppy }) {
+// Start him across the puppy's aim, so standing to shoot misses.
+export function createSibling(world) {
+  const { level, puppy } = world;
   const spot = { x: puppy.x, y: goalOf(level) + BOSS_DISTANCE };
-  return {
+  const sibling = {
     kind: 'sibling',
     ...placeAt(spot),
     facing: Math.PI,
@@ -48,8 +51,9 @@ export function createSibling({ level, puppy }) {
     phase: 'prowl',
     clock: 0,
     round: 0,
-    prowlTo: spot,
   };
+  pickProwl(world, sibling);
+  return sibling;
 }
 
 function step(world, sibling, elapsed) {
@@ -91,13 +95,17 @@ function stroll(world, sibling, elapsed) {
   Object.assign(sibling, spotToward(sibling, sibling.facing, stride));
 }
 
+// Circle the puppy either way, so his aim must follow.
 function pickProwl({ random, puppy }, sibling) {
-  const angle = nextRandom(random) * 2 * Math.PI;
-  sibling.prowlTo = spotToward(puppy, angle, PROWL_DISTANCE);
+  const side = nextRandom(random) < 0.5 ? -1 : 1;
+  const swing = PROWL_SWING.least + nextRandom(random) * (PROWL_SWING.most - PROWL_SWING.least);
+  sibling.prowlTo = spotToward(puppy, angleTo(puppy, sibling) + side * swing, PROWL_DISTANCE);
 }
 
-function volley(world, sibling) {
+// Keep moving as he shoots and throws.
+function volley(world, sibling, elapsed) {
   const { count, gap, launch } = DESSERTS[sibling.dessert].volleys[sibling.attack];
+  stroll(world, sibling, elapsed);
   if (sibling.clock < gap) return;
   sibling.clock -= gap;
   launch(world, sibling, sibling.thrown);

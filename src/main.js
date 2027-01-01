@@ -23,14 +23,16 @@ const copyButton = element('copy');
 const replaying = element('replaying');
 const rate = element('rate');
 
-const { shots, ...options } = readAddress(location.search);
+const { shots, ...asked } = readAddress(location.search);
+// Draw a fresh seed, so no two visits play alike.
+const options = { ...asked, seed: asked.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
 const level = LEVELS[options.level];
 let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
 
 // Show the level and the lives in the address, so anyone can see how to change them.
-history.replaceState(history.state, '', writeAddress({ ...options, shots }));
+history.replaceState(history.state, '', writeAddress({ ...asked, shots }));
 
 const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(), level);
@@ -115,13 +117,13 @@ const startReplay = () => {
 
 // Load the next level afresh, sign and all.
 const goOn = () => {
-  location.replace(writeAddress({ ...options, shots, level: options.level + 1, boss: false }));
+  location.replace(writeAddress({ ...asked, shots, level: asked.level + 1, boss: false }));
 };
 
 // Try again at the boss once he has reached it.
 const startNext = () => {
   const { options: { seed }, world: { won, atBoss } } = recording;
-  run = createRun({ ...options, seed: seed + 1, boss: won ? options.boss : atBoss });
+  run = createRun({ ...options, seed: (seed + 1) >>> 0, boss: won ? options.boss : atBoss });
   recording = run;
   play();
 };

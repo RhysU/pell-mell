@@ -1,11 +1,11 @@
 import { LIVES } from './logic/config.js';
 import { LEVELS } from './logic/levels.js';
 
-// Each count has a default and a range.
+// Each count has a default and a range. Without a seed, the game draws one.
 const COUNTS = {
   level: { usual: 1, least: 1, most: Object.keys(LEVELS).length },
   lives: { usual: LIVES, least: 1, most: 9 },
-  seed: { usual: 1, least: 0, most: 2 ** 32 - 1 },
+  seed: { usual: null, least: 0, most: 2 ** 32 - 1 },
   shots: { usual: 0, least: 0, most: 5000 },
 };
 const SWITCHES = ['god', 'boss'];
