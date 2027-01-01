@@ -31,11 +31,17 @@ const fillTo = ({ style }, share) => {
   style.transform = `scaleX(${share})`;
 };
 
-// Name the stretch until the boss, whose health then fills the bar.
-const journeyOf = ({ level, progress, atBoss, foes }) => {
-  if (!atBoss) return { name: stretchAt(level, progress).name, share: progress / goalOf(level) };
-  const left = foes.reduce((sum, { health }) => sum + health, 0);
-  return { name: level.taunt, share: left / (level.siblings.length * level.bossHealth) };
+// Fill the bar with his progress until the boss, then split it by sibling.
+const sharesOf = ({ level, progress, atBoss, foes }) => {
+  if (!atBoss) return [progress / goalOf(level)];
+  return level.siblings.map((name) => (foes.find((foe) => foe.name === name)?.health ?? 0) / level.bossHealth);
+};
+
+const createTrack = (name) => {
+  const track = document.createElement('div');
+  track.className = `track ${name}`;
+  track.append(document.createElement('div'));
+  return track;
 };
 
 // Name each hindrance's cue, and the share of its ring to close.
@@ -56,7 +62,7 @@ const bannerOf = ({ lull, won, lives }) => {
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
-export const createHud = ({ sense, dessert }, lives) => {
+export const createHud = ({ sense, dessert, siblings }, lives) => {
   const controls = element('controls');
   const health = element('health');
   const lost = element('lost');
@@ -64,7 +70,7 @@ export const createHud = ({ sense, dessert }, lives) => {
   const letters = [...pokiness.parentElement.querySelectorAll('b')];
   const paw = element('paw');
   const journey = element('journey');
-  const journeyFill = element('journey-fill');
+  const tracks = siblings.map(createTrack);
   const stretch = element('stretch');
   const banner = element('banner');
   const heads = element('lives');
@@ -75,11 +81,16 @@ export const createHud = ({ sense, dessert }, lives) => {
   const edgeAlerts = Array.from({ length: EDGE_ALERTS }, () => headAlert.cloneNode(true));
   headAlert.id = 'notice';
   headAlert.after(...edgeAlerts);
+  journey.prepend(...tracks);
   while (heads.childElementCount < lives) heads.append(head.cloneNode(true));
 
   const showJourney = (world) => {
-    const { name, share } = journeyOf(world);
-    fillTo(journeyFill, share);
+    const name = world.atBoss ? world.level.taunt : stretchAt(world.level, world.progress).name;
+    const shares = sharesOf(world);
+    tracks.forEach((track, index) => {
+      track.toggleAttribute('hidden', index >= shares.length);
+      fillTo(track.firstElementChild, shares[index] ?? 0);
+    });
     journey.classList.toggle('boss', world.atBoss);
     if (stretch.textContent === name) return;
     stretch.textContent = name;
