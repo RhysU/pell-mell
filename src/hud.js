@@ -87,7 +87,7 @@ const bannerOf = ({ lull, won, lives }) => {
 // Coax him to try Poky, until he first does in each life.
 const isCoaxing = ({ puppy, lull, over }) => !puppy.poked && lettersOf(puppy) > 0 && lull <= 0 && !over;
 
-export const createHud = ({ sense, dessert, phases, siblings = ['mother'] }, lives) => {
+export const createHud = ({ sense, dessert, phases, scolding, siblings = ['mother'] }, lives) => {
   const controls = element('controls');
   const health = element('health');
   const lost = element('lost');
@@ -108,6 +108,7 @@ export const createHud = ({ sense, dessert, phases, siblings = ['mother'] }, liv
     if (!senses.some((name) => icon.classList.contains(name))) icon.remove();
   }
   love.hidden = !phases;
+  if (scolding) element('shove').querySelector('p').textContent = scolding;
   element('mire').querySelector('p').textContent = MIRES[dessert];
   const edgeAlerts = Array.from({ length: EDGE_ALERTS }, () => headAlert.cloneNode(true));
   headAlert.id = 'notice';

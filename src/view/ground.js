@@ -198,18 +198,19 @@ export const createGround = (art, level) => {
     createTurf(art.meadow, 4 * REACH),
     ...PLANTS.map((plant) => createPlants(random, art[plant.name], plant)),
   );
+  const fence = createFence(art.fence, level.phases ? FENCE.longer : FENCE.width);
   const object = new Group().add(
     endless,
     ...level.stretches.flatMap((stretch) => createStretch(art, level, random, stretch)),
     ...createEdges(art.verge, level),
     createPosts(art.board, level),
-    createFence(art.fence, level.phases ? FENCE.longer : FENCE.width),
-    ...createHoles(art.hole),
+    fence,
+    ...(level.phases ? [] : createHoles(art.hole)),
     ...(level.dessert ? [createDessert(art[level.dessert], level)] : []),
   );
   // Jump by whole periods, so the endless ground looks still.
   const follow = (y) => {
     endless.position.z = -Math.round(y / PERIOD) * PERIOD;
   };
-  return { object, follow };
+  return { object, fence, follow };
 };

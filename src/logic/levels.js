@@ -72,8 +72,9 @@ const LEVEL_THREE = {
 const LEVEL_FOUR = {
   sign: 'No dessert.',
   farewell: 'Dear me.',
+  scolding: 'So you’re the little puppies!',
   prelude: 20,
-  stretches: [{ look: 'yard', name: 'Home', start: 0, length: 15, halfWidth: 6, clumps: { path: 0, sides: 12 } }],
+  stretches: [{ look: 'yard', name: 'Home', start: 0, length: 20, halfWidth: 6, clumps: { path: 0, sides: 16 } }],
   phases: [
     {
       sign: 'No dessert.',

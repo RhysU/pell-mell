@@ -272,9 +272,10 @@ Her weapon is love.
 
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
+Darken his whole side as it grows, and leave hers in the sun. The light comes back only as she goes.
 Pour her attacks from off screen. Print her words on fence signs.
 Open on the first phase's sign.
-Start him facing the fence he left by. The four siblings' prints lead in ahead of him.
+Start him well back, facing the fence he left by. Leave no hole under it. The four siblings' prints lead in ahead of him.
 
 As the fight starts, the puppy realizes that he needs her love.
 Show an empty meter of mother's love in the upper portion of the screen to suggest capturing hearts.
@@ -295,7 +296,8 @@ Fling each monster over the fence in an arc, and mark where it will land. It the
 Drop blankets and bowls from straight above, marked too. Hold off as he spins free of a blanket.
 In the first phase, she dangles the heart, then yanks it away.
 Grow her shadow and make her taunts crueler with each phase.
-Hold the fight still after each heart, and turn him to her new sign.
+After each heart, tumble him back to where he began, so he cannot camp on her shadow.
+Say "So you're the little puppies!" as he flies. Then hold still, so he can read her new sign.
 
 He must shoot her shadow before she will dangle the heart.
 Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
@@ -308,7 +310,7 @@ If he takes too long, she snatches it back until he wears down her shadow again.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to recharge Pokiness, then slow her enough to reach it.
 
-End in silence once the meter fills:
+Tumble him back after the last heart too, then end in silence:
 
 1. Every shot vanishes.
 2. Her shadow slowly pulls back behind the fence without a word.

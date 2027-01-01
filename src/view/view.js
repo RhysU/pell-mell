@@ -3,6 +3,7 @@ import { WIN_TIME } from '../logic/config.js';
 import { distanceBetween, turnBetween } from '../logic/geometry.js';
 import { patchUnder } from '../logic/hindrance.js';
 import { headOf } from '../logic/mother.js';
+import { createDusk } from './dusk.js';
 import { createLobs } from './lobs.js';
 import { createFoes } from './foes.js';
 import { createGrass } from './grass.js';
@@ -59,6 +60,7 @@ export const createView = (canvas, art, level) => {
   const puffs = createPuffs(art);
   const leaving = createLeaving(art);
   const mother = level.phases && createMother(art, level);
+  const dusk = level.phases && createDusk([ground.fence, grass.object]);
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();
   const hint = { angle: 0 };
@@ -79,7 +81,7 @@ export const createView = (canvas, art, level) => {
     puffs.object,
     leaving.object,
   );
-  if (mother) scene.add(mother.object);
+  if (mother) scene.add(mother.object, dusk.object);
   drawAlways(scene);
   camera.rotation.order = 'YXZ';
 
@@ -111,6 +113,7 @@ export const createView = (canvas, art, level) => {
     puffs.place(world.puffs, camera);
     leaving.place(world.leaving, camera, pose.facing);
     mother?.place(world, pose, alpha, camera);
+    dusk?.place(world, pose, alpha);
     puppy.object.visible = !isTucked(world);
     renderer.render(scene, camera);
   };

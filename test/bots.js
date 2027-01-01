@@ -32,6 +32,8 @@ const THREAT_RANGE = 6;
 const WEB_RANGE = 5;
 // Spend Pokiness this close to the heart.
 const HEART_RANGE = 7;
+// Close in on Mother's shadow until this near, since she paces.
+const BARK_NEAR = 12;
 const CROWDED = { range: 3, shots: 3 };
 
 // Head for the goal and ignore foes.
@@ -85,7 +87,7 @@ function safestChoice(world, aim) {
   return choices[costs.indexOf(Math.min(...costs))];
 }
 
-function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing, aim, heart }) {
+function costOf({ level, puppy, atBoss, mother }, { turn, forward }, { dangers, bearing, aim, heart }) {
   const spot = { x: puppy.x, y: puppy.y, facing: puppy.facing };
   let cost = 0;
   let before = 0;
@@ -101,6 +103,7 @@ function costOf({ level, puppy, atBoss }, { turn, forward }, { dangers, bearing,
   const facing = puppy.facing + turn * TURN_SPEED * AIM_AT;
   cost += Math.abs(turnBetween(facing, bearing)) * (aim || 1);
   if (heart) cost += distanceBetween(spot, heart) * HEART_PULL;
+  else if (aim && mother) cost += Math.max(0, distanceBetween(spot, headOf(mother)) - BARK_NEAR);
   return atBoss ? cost : cost - (spot.y - puppy.y) + strayFrom(level, spot);
 }
 

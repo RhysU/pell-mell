@@ -282,10 +282,11 @@ body {
   right: 16px;
 }
 
+/* Keep left, clear of Mother's sign. */
 #love {
   position: absolute;
   top: calc(40px + env(safe-area-inset-top));
-  left: 50%;
+  left: 12px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -293,7 +294,6 @@ body {
   border: 3px solid var(--umber);
   border-radius: 18px;
   background: rgb(241 239 230 / 80%);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
