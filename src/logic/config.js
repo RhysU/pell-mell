@@ -43,7 +43,7 @@ export const BARK_RANGE = 20;
 
 export const FOE_SHOT_LIFE = 2.5;
 // Shots from behind outrun him.
-export const CHASE_SHOT = { speed: 9, life: 4.5 };
+export const CHASE_SHOT = { kind: 'chase', speed: 9, life: 4.5 };
 export const FOE_RANGE = 30;
 export const HURT_TIME = 0.12;
 export const PUFF_TIME = 0.35;
@@ -142,21 +142,21 @@ export const CHARGE_TIME = 1.2;
 export const SHOVE_SPEED = 18;
 export const SHOVE_TIME = 1;
 
-export const TOAD_HEALTH = 2;
+export const TOAD_HEALTH = 1;
 export const TOAD_RADIUS = 0.55;
 export const TOAD_DISTANCE = 17;
 export const TOAD_NEAR_RANGE = 5;
 export const HOP_DISTANCE = 5;
 export const HOP_HEIGHT = 1.5;
 export const HOP_TIME = 0.7;
-export const CROAKS = 2;
 export const CROAK_RANGE = 10;
 export const CROAK_GAP = 1.3;
-export const CROAK_COUNT = 20;
+export const CROAK_BEATS = 16;
+export const CROAK_BEAT = 0.09;
+export const CROAK_ARMS = 2;
+export const CROAK_TURN = 0.2;
 export const CROAK_SPEED = 3;
 export const CROAK_LIFE = 3;
-export const CROAK_OPENING = 1.1;
-export const CROAK_SWING = 0.7;
 
 export const SPIDER_HEALTH = 3;
 export const SPIDER_RADIUS = 0.5;
@@ -166,7 +166,7 @@ export const DROP_HEIGHT = 8;
 export const DROP_NEAR = 6;
 export const DROP_FAR = 8;
 export const DROP_VEER = { least: 0.2, most: 0.6 };
-export const SPIT_GAP = 1.4;
+export const SPIT_GAP = 1.9;
 export const SPIT_RANGE = 12;
 export const SPIT_COUNT = 3;
 export const SPIT_FAN = 0.9;

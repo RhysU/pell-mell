@@ -12,13 +12,20 @@ import { chargePokiness, hurtPuppy } from './puppy.js';
 import { nextRandom } from './random.js';
 import { hypot } from './trig.js';
 
+const STING = { radius: 0, land: (world, { from }) => hurtPuppy(world, from) };
+
+// Name each kind for how it moves, so each can look its own way.
 const KINDS = {
-  shot: { radius: 0, land: (world, { from }) => hurtPuppy(world, from) },
+  ring: STING,
+  stream: STING,
+  fan: STING,
+  spiral: STING,
+  chase: STING,
   cream: { radius: CREAM_RADIUS, land: creamPuppy },
   blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
 };
 
-export function fireShot(world, foe, angle, { speed, life = FOE_SHOT_LIFE, kind = 'shot' }) {
+export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE }) {
   const flight = launch(foe, angle, speed);
   world.shots.push({ kind, from: foe.kind, ...flight, life, missed: false });
 }
@@ -26,7 +33,7 @@ export function fireShot(world, foe, angle, { speed, life = FOE_SHOT_LIFE, kind 
 export function fireRing(world, foe, count, flight) {
   const phase = nextRandom(world.random);
   for (let index = 0; index < count; index += 1) {
-    fireShot(world, foe, ((index + phase) / count) * 2 * Math.PI, flight);
+    fireShot(world, foe, ((index + phase) / count) * 2 * Math.PI, { kind: 'ring', ...flight });
   }
 }
 

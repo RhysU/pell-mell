@@ -6,7 +6,8 @@ import { layFlat, lerp, oval, SHADOW_HEIGHT, shadowMaterial } from './shapes.js'
 
 const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
-const SIZES = { shot: 0.49, bark: 0.44, cream: 0.8 };
+const SIZES = { ring: 0.49, stream: 0.55, fan: 0.62, spiral: 0.49, chase: 0.7, bark: 0.44, cream: 0.8 };
+const UPRIGHT = ['ring', 'stream', 'fan', 'spiral'];
 const BLANKET = { height: 0.7, tilt: 0.5, spin: 6 };
 
 const createLayer = (geometry, material, capacity) => {
@@ -25,6 +26,18 @@ const setAxes = (mesh, source, count) => {
   }
 };
 
+// Point a sprite's top the way its shot flies, as the camera sees it.
+const point = (mesh, i, { vx, vy }, source) => {
+  const { array } = mesh.instanceMatrix;
+  const across = vx * source[0] - vy * source[2];
+  const up = vx * source[4] - vy * source[6];
+  const length = Math.hypot(across, up) || 1;
+  for (let k = 0; k < 3; k++) {
+    array[i * 16 + k] = (source[k] * up - source[k + 4] * across) / length;
+    array[i * 16 + k + 4] = (source[k] * across + source[k + 4] * up) / length;
+  }
+};
+
 const setPlace = (mesh, i, x, height, y) => {
   const { array } = mesh.instanceMatrix;
   array[i * 16 + 12] = x;
@@ -37,7 +50,7 @@ const publish = (mesh, count) => {
   mesh.instanceMatrix.needsUpdate = true;
 };
 
-const createSwarm = (texture, size, shadowSize) => {
+const createSwarm = (texture, size, shadowSize, pointed = false) => {
   const group = new Group();
   const shadowGeometry = layFlat(oval(0, 0, shadowSize, shadowSize));
   const orbGeometry = new PlaneGeometry(size, size);
@@ -72,6 +85,7 @@ const createSwarm = (texture, size, shadowSize) => {
     const count = shots.length;
     if (count > capacity) grow(count);
     setAxes(orbs, camera.matrixWorld.elements, count);
+    if (pointed) shots.forEach((shot, i) => point(orbs, i, shot, camera.matrixWorld.elements));
     fill(shots, alpha);
     publish(orbs, count);
     publish(shadows, count);
@@ -97,17 +111,20 @@ const createBlankets = (texture) => {
   return { object: pool.object, place };
 };
 
-export const createShots = ({ shot, bark, cream, quilt }) => {
+export const createShots = ({ bark, cream, quilt, ...art }) => {
   const group = new Group();
-  const orbs = createSwarm(shot, SIZES.shot, 0.32);
+  const upright = UPRIGHT.map((kind) => [kind, createSwarm(art[`shot-${kind}`], SIZES[kind], 0.32)]);
+  const chases = createSwarm(art['shot-chase'], SIZES.chase, 0.32, true);
   const barks = createSwarm(bark, SIZES.bark, 0.22);
   const creams = createSwarm(cream, SIZES.cream, 0.4);
   const blankets = createBlankets(quilt);
-  group.add(orbs.object, barks.object, creams.object, blankets.object);
+  group.add(...upright.map(([, { object }]) => object), chases.object, barks.object, creams.object, blankets.object);
 
   const place = ({ shots, barks: fired }, drift, alpha, camera) => {
-    const ofKind = (name) => shots.filter(({ kind }) => kind === name);
-    orbs.place([...ofKind('shot'), ...drift], alpha, camera);
+    const flying = [...shots, ...drift];
+    const ofKind = (name) => flying.filter(({ kind }) => kind === name);
+    for (const [kind, swarm] of upright) swarm.place(ofKind(kind), alpha, camera);
+    chases.place(ofKind('chase'), alpha, camera);
     creams.place(ofKind('cream'), alpha, camera);
     blankets.place(ofKind('blanket'), alpha);
     barks.place(fired, alpha, camera);

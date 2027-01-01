@@ -72,7 +72,7 @@ function hang(world, spider) {
 // Spit faster from behind, so he cannot outrun it.
 function spit(world, spider) {
   const { puppy } = world;
-  const flight = isBehind(puppy, spider) ? CHASE_SHOT : { speed: SPIT_SPEED };
+  const flight = isBehind(puppy, spider) ? CHASE_SHOT : { kind: 'fan', speed: SPIT_SPEED };
   for (let index = 0; index < SPIT_COUNT; index += 1) {
     const sweep = (index / (SPIT_COUNT - 1) - 0.5) * SPIT_FAN;
     fireShot(world, spider, angleTo(spider, puppy) + sweep, flight);

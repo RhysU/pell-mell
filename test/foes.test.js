@@ -286,7 +286,7 @@ test('a grasshopper leads a running puppy', () => {
 
 test('a shot dies of age, more slowly under Poky', () => {
   const world = quietWorld();
-  fireShot(world, { x: 0, y: 30 }, 0, { speed: 0 });
+  fireShot(world, { x: 0, y: 30 }, 0, { kind: 'ring', speed: 0 });
   hold(world, IDLE, FOE_SHOT_LIFE - 0.1);
   assert.equal(world.shots.length, 1);
   world.puppy.pokiness = MAX_POKINESS;

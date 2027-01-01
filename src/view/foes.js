@@ -74,7 +74,7 @@ const createHoppers = (art) => createLeapers(art, {
   landsAfter: 'leap',
 });
 
-// Swell a toad's throat to warn of the croak.
+// Swell a toad's throat before the croak and through it.
 const createToads = (art) => createLeapers(art, {
   looks: {
     hop: { image: 'toad-hop', width: 1.67, height: 1.39 },

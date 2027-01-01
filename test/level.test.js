@@ -144,8 +144,8 @@ test('felling the boss wins the run', () => {
 });
 
 const WEAPONS = {
-  1: ['blanket', 'cream', 'pounce', 'prowl', 'shot', 'strawberry', 'volley'],
-  2: ['bowl', 'brace', 'charge', 'dollop', 'prowl', 'shot', 'volley'],
+  1: ['blanket', 'cream', 'pounce', 'prowl', 'ring', 'strawberry', 'volley'],
+  2: ['bowl', 'brace', 'charge', 'dollop', 'prowl', 'ring', 'volley'],
 };
 
 for (const [level, weapons] of Object.entries(WEAPONS)) {

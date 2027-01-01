@@ -30,7 +30,7 @@ function createShot(random, center) {
     x: center.x + sin(angle) * distance,
     y: center.y + cos(angle) * distance,
   };
-  return launch(spot, direction, SPEED);
+  return { kind: 'ring', ...launch(spot, direction, SPEED) };
 }
 
 function areaCenter({ x, y, facing }) {
