@@ -1,5 +1,6 @@
+import { BERCEUSE } from './berceuse.js';
 import { cuesOf } from './cues.js';
-import { renderPrelude, SAMPLE_RATE } from './piano.js';
+import { renderPiece, SAMPLE_RATE } from './piano.js';
 import { PRELUDES } from './preludes.js';
 import { strike } from './tone.js';
 
@@ -22,27 +23,42 @@ const EFFECTS = {
   ],
 };
 
-export const createSound = ({ prelude }) => {
+const fillBuffer = (piece) => {
+  const samples = renderPiece(piece);
+  const buffer = new AudioBuffer({ length: samples.length, sampleRate: SAMPLE_RATE });
+  buffer.copyToChannel(samples, 0);
+  return buffer;
+};
+
+export const createSound = ({ prelude, lullaby }) => {
   const context = new AudioContext();
   context.suspend();
   const outputs = { music: new GainNode(context), effects: new GainNode(context) };
   for (const output of Object.values(outputs)) output.connect(context.destination);
-  const samples = renderPrelude(PRELUDES[prelude]);
-  const buffer = new AudioBuffer({ length: samples.length, sampleRate: SAMPLE_RATE });
-  buffer.copyToChannel(samples, 0);
+  const opening = fillBuffer(PRELUDES[prelude]);
+  const closing = lullaby && fillBuffer(BERCEUSE);
   let music;
+  let closed;
 
-  const hush = () => {
+  const perform = (buffer, loop) => {
     music?.disconnect();
-    music = undefined;
+    music = new AudioBufferSourceNode(context, { buffer, loop });
+    music.connect(outputs.music);
+    music.start();
   };
 
   // Start the prelude over. A suspended context holds it until play.
   const restart = () => {
-    hush();
-    music = new AudioBufferSourceNode(context, { buffer, loop: true });
-    music.connect(outputs.music);
-    music.start();
+    closed = false;
+    perform(opening, true);
+  };
+
+  // End the prelude. Sing him to sleep once if the level has a lullaby.
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    if (closing) perform(closing, false);
+    else music.disconnect();
   };
 
   const sound = (name) => {
@@ -59,10 +75,10 @@ export const createSound = ({ prelude }) => {
     setVolume(name, share) { outputs[name].gain.value = share; },
     play: () => context.resume(),
     pause: () => context.suspend(),
-    // Sound out the last tick, and end the music with a win.
+    // Sound out the last tick, and close the music with a win.
     follow(world) {
       cuesOf(world).forEach(sound);
-      if (world.won) hush();
+      if (world.won) close();
     },
   };
 };

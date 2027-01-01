@@ -328,7 +328,7 @@ If he takes too long, she snatches it back until he wears down her shadow again.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to recharge Pokiness, then slow her enough to reach it.
 
-Tumble him back after the last heart too, then end in silence:
+Tumble him back after the last heart too, then end to a lullaby:
 
 1. Every shot vanishes.
 2. One last sign goes up at once: DEAR ME.
@@ -358,7 +358,8 @@ Play one of Chopin's Opus 28 preludes under each level, pared down for a soft, w
 | Mother | No. 20 in C minor |
 
 Write the notes in code, so no recording needs a license.
-Stop the music at a win, and leave Mother's ending silent.
+Stop the music at a win.
+At Mother's ending, play the theme of his Berceuse, Opus 57, once through. Let it finish behind the curtain.
 
 Keep the sounds short and soft:
 
