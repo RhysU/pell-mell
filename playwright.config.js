@@ -10,7 +10,8 @@ export default defineConfig({
   use: {
     baseURL: URL,
     viewport: { width: 360, height: 780 },
-    deviceScaleFactor: 3,
+    // Draw few pixels, since a software renderer spends most of each test on them.
+    deviceScaleFactor: 1,
     hasTouch: true,
     isMobile: true,
     contextOptions: { reducedMotion: 'reduce' },

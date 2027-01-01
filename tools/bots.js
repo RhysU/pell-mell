@@ -1,3 +1,5 @@
+import { availableParallelism } from 'node:os';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { TICK_RATE } from '../src/logic/config.js';
 import { stretchAt } from '../src/logic/path.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -59,6 +61,28 @@ const report = (name, played) => {
 
 const BOTS = { runner: () => runner, turret: () => turret, dodger: createDodger, competent: createCompetent };
 
-const wins = Object.entries(BOTS).map(([name, createBot]) =>
-  report(name, Array.from({ length: games }, (_, seed) => play(createBot, seed + 1))));
-if (wins.at(-1) < FAIR_SHARE * games) process.exitCode = 1;
+const NAMES = Object.keys(BOTS);
+const deals = NAMES.flatMap((name) => Array.from({ length: games }, (_, index) => ({ name, seed: index + 1 })));
+
+// Deal the games out in turn, so each thread gets its share of every bot.
+const playShare = ({ share, threads }) => deals
+  .filter((_, index) => index % threads === share)
+  .map(({ name, seed }) => play(BOTS[name], seed));
+
+const playAll = async () => {
+  const threads = availableParallelism();
+  const shares = await Promise.all(Array.from({ length: threads }, (_, share) => new Promise((resolve, reject) => {
+    new Worker(new URL(import.meta.url), { argv: process.argv.slice(2), workerData: { share, threads } })
+      .once('message', resolve)
+      .once('error', reject);
+  })));
+  return deals.map((_, index) => shares[index % threads][Math.floor(index / threads)]);
+};
+
+if (isMainThread) {
+  const played = await playAll();
+  const wins = NAMES.map((name, index) => report(name, played.slice(index * games, (index + 1) * games)));
+  if (wins.at(-1) < FAIR_SHARE * games) process.exitCode = 1;
+} else {
+  parentPort.postMessage(playShare(workerData));
+}

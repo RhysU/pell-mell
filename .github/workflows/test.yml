@@ -45,8 +45,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run smoke -- --workers=1 --shard=${{ matrix.shard }}/3
+      - run: npx playwright install --only-shell chromium
+      - run: npm run smoke -- --workers=2 --shard=${{ matrix.shard }}/3
 
   publish:
     if: github.event_name == 'push'
