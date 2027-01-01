@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'test',
   testMatch: '*.spec.js',
   forbidOnly: !!process.env.CI,
+  fullyParallel: true,
   use: {
     baseURL: URL,
     viewport: { width: 360, height: 780 },
