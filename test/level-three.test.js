@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  BRISTLE_LIFE,
+  CRAWL_SPEED,
+  LIZARD_DISTANCE,
+  POISE_TIME,
+  PUPPY_RADIUS,
+  RUN_SPEED,
+  SHED_COUNT,
+  SHED_GAP,
+  SHED_SPEED,
+  SNAP_COUNT,
+  TICK,
+} from '../src/logic/config.js';
+import { createCaterpillar } from '../src/logic/caterpillar.js';
+import { distanceBetween, isBehind } from '../src/logic/geometry.js';
+import { createLizard } from '../src/logic/lizard.js';
+import { halfWidthAt, isOutside } from '../src/logic/path.js';
+import { hypot } from '../src/logic/trig.js';
+import { createWorld, stepWorld } from '../src/logic/world.js';
+import { BRIDGE, FORWARD, hold, hushPuppy, IDLE, movePuppy, quietWorld } from './helpers.js';
+
+const BRIDGE_Y = BRIDGE.start + BRIDGE.length / 2;
+
+function worldWith(createFoe, y = 50, seed = 1) {
+  const world = quietWorld({ level: 3, seed });
+  movePuppy(world, { x: 0, y });
+  hushPuppy(world);
+  const foe = createFoe(world);
+  world.foes.push(foe);
+  return { world, foe };
+}
+
+const caterpillarAt = (spot, y) => worldWith((world) => createCaterpillar(spot, world.puppy), y);
+const lizardAt = (spot, y, seed) => worldWith((world) => createLizard(world, spot), y, seed);
+
+function untilShots(world) {
+  while (world.shots.length === 0) stepWorld(world, IDLE);
+  return world.shots;
+}
+
+test('a caterpillar crawls to and fro across his way, on the bridge too', () => {
+  for (const y of [50, BRIDGE_Y]) {
+    const { world, foe } = caterpillarAt({ x: 2, y: y + 20 }, y);
+    const sides = new Set();
+    hold(world, IDLE, 30, () => {
+      sides.add(Math.sign(foe.facing));
+      assert.ok(Math.abs(foe.x) <= halfWidthAt(world.level, foe.y) + CRAWL_SPEED * TICK);
+      assert.ok(!isOutside(world.level, foe));
+    });
+    assert.equal(sides.size, 2);
+  }
+});
+
+test('bristles drift to a stop and linger', () => {
+  const { world, foe } = caterpillarAt({ x: 0, y: 60 });
+  const bristles = [...untilShots(world)];
+  foe.health = 0;
+  const { x, y } = foe;
+  assert.equal(bristles.length, SHED_COUNT);
+  hold(world, IDLE, BRISTLE_LIFE - 1);
+  for (const bristle of bristles) {
+    assert.equal(bristle.kind, 'bristle');
+    assert.ok(hypot(bristle.vx, bristle.vy) < 0.1);
+    assert.ok(distanceBetween(bristle, { x, y }) <= SHED_SPEED + 0.1);
+  }
+  assert.equal(world.shots.length, SHED_COUNT);
+  hold(world, IDLE, 1 + 2 * TICK);
+  assert.deepEqual(world.shots, []);
+});
+
+test('a gap opens in every ring of bristles', () => {
+  for (let seed = 0; seed < 20; seed += 1) {
+    const { world } = worldWith((world) => createCaterpillar({ x: 0, y: 60 }, world.puppy), 50, seed);
+    const shots = [...untilShots(world)];
+    hold(world, IDLE, SHED_GAP / 2);
+    const gaps = shots.map((shot, index) => distanceBetween(shot, shots[(index + 1) % shots.length]));
+    assert.ok(Math.max(...gaps) > 2 * PUPPY_RADIUS);
+  }
+});
+
+test('a lizard circles behind him, either way, and its snap outruns him', () => {
+  const sides = new Set();
+  for (let seed = 0; seed < 20; seed += 1) {
+    const { world, foe } = lizardAt({ x: 0, y: 62 }, 50, seed);
+    sides.add(foe.side);
+    hold(world, FORWARD, 1);
+    const shots = untilShots(world);
+    assert.equal(shots.length, SNAP_COUNT);
+    assert.ok(isBehind(world.puppy, foe));
+    for (const { kind, vx, vy, life } of shots) {
+      assert.equal(kind, 'chase');
+      assert.ok((hypot(vx, vy) - RUN_SPEED) * life > LIZARD_DISTANCE + 1);
+    }
+  }
+  assert.equal(sides.size, 2);
+});
+
+test('a lizard holds still after its snap, then darts again', () => {
+  const { world, foe } = lizardAt({ x: 0, y: 62 });
+  untilShots(world);
+  const { x, y } = foe;
+  hold(world, IDLE, POISE_TIME / 2);
+  assert.deepEqual([foe.phase, foe.x, foe.y], ['poise', x, y]);
+  hold(world, IDLE, POISE_TIME / 2);
+  assert.equal(foe.phase, 'dart');
+});
+
+test('a lizard met head on fans its shots', () => {
+  const { world, foe } = lizardAt({ x: 0, y: 56 });
+  Object.assign(foe, { phase: 'poise', clock: 0 });
+  assert.equal(untilShots(world)[0].kind, 'fan');
+});
+
+test('a lizard keeps clear of the first fence and the water', () => {
+  for (let seed = 0; seed < 10; seed += 1) {
+    for (const y of [0, 5, BRIDGE.start - 4, BRIDGE_Y, BRIDGE.start + BRIDGE.length + 4]) {
+      const { world, foe } = lizardAt({ x: 0, y: y + 12 }, y, seed);
+      hold(world, IDLE, 8, () => assert.ok(!isOutside(world.level, foe)));
+    }
+  }
+});
+
+function pairWorld(seed = 1) {
+  const world = createWorld({ seed, boss: true, level: 3, god: true });
+  hushPuppy(world);
+  const [cook, bully] = world.foes;
+  return { world, cook, bully };
+}
+
+test('he must fell both siblings to win', () => {
+  const { world, cook, bully } = pairWorld();
+  assert.deepEqual([cook.name, bully.name], ['cook', 'bully']);
+  cook.health = 0;
+  stepWorld(world, IDLE);
+  assert.deepEqual([world.foes, world.won], [[bully], false]);
+  bully.health = 0;
+  stepWorld(world, IDLE);
+  assert.equal(world.won, true);
+});
+
+test('the pair stays apart as he runs away', () => {
+  const { world, cook, bully } = pairWorld();
+  let together = 0;
+  hold(world, { ...IDLE, forward: 1 }, 12, () => { together += distanceBetween(cook, bully) < 1 ? TICK : 0; });
+  assert.ok(together < 1);
+});
+
+test('the bully bends his shove toward the pudding', () => {
+  const driftWith = (x) => {
+    const { world, bully } = pairWorld();
+    const { y } = world.puppy;
+    world.patches.push({ kind: 'mire', x, y: y - 5, age: 0 });
+    Object.assign(bully, { x: 0, y: y + 1, facing: Math.PI, phase: 'charge', clock: 0 });
+    hold(world, IDLE, 0.5);
+    return world.puppy.x;
+  };
+  assert.ok(driftWith(-4) < -1);
+  assert.ok(driftWith(4) > 1);
+});

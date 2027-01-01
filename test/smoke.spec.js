@@ -438,15 +438,15 @@ test('a win leads to the next level, with every life back', async ({ page }) => 
 });
 
 test('the last level offers itself again', async ({ page }) => {
-  await open(page, '?level=2&boss');
+  await open(page, '?level=3&boss');
   await start(page);
-  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await page.evaluate(() => { for (const foe of window.pellMell.run.world.foes) foe.health = 0; });
   await expect(message(page)).toHaveText('Tap to play again');
-  await expect(page.locator('#dessert')).toHaveAttribute('src', /custard/);
+  await expect(page.locator('#dessert')).toHaveAttribute('src', /pudding/);
 });
 
 test('each level alerts one sense', async ({ page }) => {
-  for (const [level, sense] of [[1, 'sight'], [2, 'hearing']]) {
+  for (const [level, sense] of [[1, 'sight'], [2, 'hearing'], [3, 'smell']]) {
     await open(page, `?level=${level}`);
     await expect(page.locator(`#notice .${sense}`)).toHaveCount(1);
     await expect(page.locator('#notice .sense')).toHaveCount(1);
@@ -460,17 +460,32 @@ test('custard and a shove show while they last', async ({ page }) => {
     const { puppy, patches } = window.pellMell.run.world;
     patches.push({ kind: 'mire', x: puppy.x, y: puppy.y, age: 0 });
   });
-  await expect(page.locator('#custard')).toBeVisible();
+  await expect(page.locator('#mire')).toBeVisible();
   await page.evaluate(() => { window.pellMell.run.world.puppy.shoved = 1e6; });
   await expect(page.locator('#shove')).toBeVisible();
-  await expect(page.locator('#custard')).toBeHidden();
+  await expect(page.locator('#mire')).toBeHidden();
   await page.evaluate(() => { window.pellMell.run.world.puppy.shoved = 0; });
-  await expect(page.locator('#custard')).toBeVisible();
+  await expect(page.locator('#mire')).toBeVisible();
   await page.evaluate(() => { window.pellMell.run.world.patches = []; });
-  await expect(page.locator('#custard')).toBeHidden();
+  await expect(page.locator('#mire')).toBeHidden();
   await page.evaluate(() => { window.pellMell.run.world.puppy.shoved = 1; });
   await expect(page.locator('#shove')).toBeVisible();
   await expect(page.locator('#shove')).toBeHidden();
+});
+
+test('the bar holds the health of both siblings, and the pudding names itself', async ({ page }) => {
+  await open(page, '?level=3&boss&god');
+  await start(page);
+  await page.evaluate(() => {
+    const { world } = window.pellMell.run;
+    const { x, y } = world.puppy;
+    world.patches.push({ kind: 'mire', x, y, age: 0 });
+    world.foes[0].health = 0;
+  });
+  await expect(page.locator('#mire')).toContainText('Rice pudding');
+  const share = async () => (await page.locator('#journey-fill').boundingBox()).width / 330;
+  await expect.poll(share).toBeLessThan(0.55);
+  expect(await share()).toBeGreaterThan(0.35);
 });
 
 test('a blanket covers the view until he spins free', async ({ page }) => {
@@ -561,11 +576,11 @@ test('trying again starts at the boss once he has reached it', async ({ page }) 
 });
 
 test('playing again after a win starts at the beginning', async ({ page }) => {
-  await open(page, '?level=2');
+  await open(page, '?level=3');
   await start(page);
   await page.evaluate(() => { window.pellMell.run.world.puppy.y = 1e4; });
   await page.waitForFunction(() => window.pellMell.run.world.atBoss);
-  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await page.evaluate(() => { window.pellMell.run.world.foes.forEach((foe) => { foe.health = 0; }); });
   await expect(message(page)).toHaveText('Tap to play again');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await start(page);

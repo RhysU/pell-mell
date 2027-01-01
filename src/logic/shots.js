@@ -1,5 +1,6 @@
 import {
   BLANKET_RADIUS,
+  BRISTLE_DRAG,
   CREAM_RADIUS,
   FOE_SHOT_LIFE,
   MISS_CHARGE,
@@ -21,6 +22,7 @@ const KINDS = {
   fan: STING,
   spiral: STING,
   chase: STING,
+  bristle: { ...STING, drag: BRISTLE_DRAG },
   cream: { radius: CREAM_RADIUS, land: creamPuppy },
   blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
 };
@@ -40,9 +42,16 @@ export function fireRing(world, foe, count, flight) {
 export function moveShots(world, elapsed) {
   for (const shot of world.shots) {
     fly(shot, elapsed);
+    slowDown(shot, elapsed);
     shot.life -= elapsed;
   }
   world.shots = world.shots.filter(({ life }) => life > 0);
+}
+
+function slowDown(shot, elapsed) {
+  const { drag = 0 } = KINDS[shot.kind];
+  shot.vx *= 1 - drag * elapsed;
+  shot.vy *= 1 - drag * elapsed;
 }
 
 export function landShots(world) {

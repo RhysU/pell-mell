@@ -34,26 +34,29 @@ const fillTo = ({ style }, share) => {
 // Name the stretch until the boss, whose health then fills the bar.
 const journeyOf = ({ level, progress, atBoss, foes }) => {
   if (!atBoss) return { name: stretchAt(level, progress).name, share: progress / goalOf(level) };
-  return { name: level.taunt, share: (foes[0]?.health ?? 0) / level.bossHealth };
+  const left = foes.reduce((sum, { health }) => sum + health, 0);
+  return { name: level.taunt, share: left / (level.siblings.length * level.bossHealth) };
 };
 
 // Name each hindrance's cue, and the share of its ring to close.
 const CUES = {
   blanket: ({ puppy: { blanketed, spun } }) => blanketed && Math.abs(spun) / (2 * Math.PI),
   cream: ({ puppy: { cream } }) => cream > 0 && cream / CREAM_TIME,
-  custard: (world) => {
+  mire: (world) => {
     const puddle = patchUnder(world, 'mire');
     return world.puppy.shoved === 0 && puddle !== undefined && 1 - puddle.age / PATCHES.mire.time;
   },
   shove: ({ puppy: { shoved } }) => shoved > 0 && shoved / SHOVE_TIME,
 };
 
+const MIRES = { custard: 'Chocolate custard!', pudding: 'Rice pudding!' };
+
 const bannerOf = ({ lull, won, lives }) => {
   if (lull <= 0 || won) return '';
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
-export const createHud = ({ sense }, lives) => {
+export const createHud = ({ sense, dessert }, lives) => {
   const controls = element('controls');
   const health = element('health');
   const lost = element('lost');
@@ -67,7 +70,8 @@ export const createHud = ({ sense }, lives) => {
   const heads = element('lives');
   const head = heads.firstElementChild;
   const headAlert = document.querySelector('.alert');
-  headAlert.querySelector(`.sense:not(.${sense})`).remove();
+  for (const other of headAlert.querySelectorAll(`.sense:not(.${sense})`)) other.remove();
+  element('mire').querySelector('p').textContent = MIRES[dessert];
   const edgeAlerts = Array.from({ length: EDGE_ALERTS }, () => headAlert.cloneNode(true));
   headAlert.id = 'notice';
   headAlert.after(...edgeAlerts);

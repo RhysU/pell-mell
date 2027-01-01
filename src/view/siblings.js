@@ -4,7 +4,7 @@ import { createLanding } from './landing.js';
 import { createPool } from './pool.js';
 import { createShadow, layFlat, lerp, oval } from './shapes.js';
 
-const NAMES = { shortcake: 'sibling', custard: 'shover' };
+const NAMES = ['thrower', 'shover', 'cook', 'bully'];
 // Draw him at 120% of the puppy's size.
 const SIZE = { width: 2, height: 1.74 };
 const TILT = 0.9;
@@ -16,8 +16,8 @@ const BOB = { rate: 14, share: 0.06 };
 export const createSiblings = (art) => {
   const geometry = new PlaneGeometry(SIZE.width, SIZE.height);
   const shadowGeometry = layFlat(oval(0, 0, 1.4, 1));
-  const coats = Object.fromEntries(Object.entries(NAMES).map(([dessert, name]) =>
-    [dessert, { stand: createSkin(art[`${name}-stand`]), leap: createSkin(art[`${name}-leap`]) }]));
+  const coats = Object.fromEntries(NAMES.map((name) =>
+    [name, { stand: createSkin(art[`${name}-stand`]), leap: createSkin(art[`${name}-leap`]) }]));
   const pool = createPool(() => {
     const body = new Mesh(geometry);
     const shadow = createShadow(shadowGeometry);
@@ -36,7 +36,7 @@ export const createSiblings = (art) => {
     body.rotation.set(TILT - Math.PI / 2, -cameraFacing, 0);
     const airborne = pouncing || foe.phase === 'charge';
     const stretch = foe.phase === 'brace' ? CROUCH : 1 + Math.sin(foe.age * BOB.rate) * BOB.share;
-    const { stand, leap } = coats[foe.dessert];
+    const { stand, leap } = coats[foe.name];
     // He is drawn facing left. He bobs as he prowls, and crouches before a charge.
     const flip = Math.sin(foe.facing - cameraFacing) > 0 ? -1 : 1;
     body.scale.set(flip, airborne ? 1 : stretch, 1);

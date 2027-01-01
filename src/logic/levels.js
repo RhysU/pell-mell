@@ -12,7 +12,7 @@ const LEVEL_ONE = {
   sign: 'No desserts ever unless puppies never dig holes under this fence again!',
   sense: 'sight',
   dessert: 'shortcake',
-  boss: 'sibling',
+  siblings: ['thrower'],
   bossHealth: 25,
   taunt: 'What in the world are you doing?',
   triumph: 'As happy as a lark',
@@ -31,7 +31,7 @@ const LEVEL_TWO = {
   sign: 'Don’t ever ever dig holes under this fence!',
   sense: 'hearing',
   dessert: 'custard',
-  boss: 'sibling',
+  siblings: ['shover'],
   bossHealth: 25,
   taunt: 'What in the world are you doing?',
   triumph: 'As happy as a lark',
@@ -46,7 +46,26 @@ const LEVEL_TWO = {
   }),
 };
 
-export const LEVELS = { 1: LEVEL_ONE, 2: LEVEL_TWO };
+const LEVEL_THREE = {
+  sign: 'Don’t ever dig holes under this fence!',
+  sense: 'smell',
+  dessert: 'pudding',
+  siblings: ['cook', 'bully'],
+  bossHealth: 28,
+  taunt: 'What in the world are you doing?',
+  triumph: 'As happy as a lark',
+  crowd: ['caterpillar', 'lizard', 'lizardBehind'],
+  stretches: layPath({
+    fence: { spawnGap: 3, maxFoes: 2, foes: ['caterpillar'] },
+    meadow: { spawnGap: 1.5, maxFoes: 5, foes: ['caterpillar'] },
+    road: { spawnGap: 1.8, maxFoes: 2, foes: ['lizard'] },
+    bridge: { spawnGap: 2.2, maxFoes: 3, foes: ['caterpillar'] },
+    grass: { spawnGap: 2, maxFoes: 3, foes: ['lizard', 'lizardBehind'] },
+    hill: { spawnGap: 1.5, maxFoes: 5, foes: ['caterpillar', 'caterpillar', 'lizard', 'lizardBehind'] },
+  }),
+};
+
+export const LEVELS = { 1: LEVEL_ONE, 2: LEVEL_TWO, 3: LEVEL_THREE };
 
 function layPath(patterns) {
   let start = 0;

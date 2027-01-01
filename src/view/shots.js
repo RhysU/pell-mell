@@ -8,7 +8,7 @@ const FIRST_CAPACITY = 512;
 const HEIGHT = 0.4;
 const SIZES = { pellet: 0.49, bark: 0.44, cream: 0.8 };
 // Color each pellet for how it moves.
-const PELLETS = { blue: ['ring', 'spiral'], orange: ['stream', 'fan'], pink: ['chase'] };
+const PELLETS = { blue: ['ring', 'spiral', 'bristle'], orange: ['stream', 'fan'], pink: ['chase'] };
 const FLICKER_TICKS = 5;
 const BLANKET = { height: 0.7, tilt: 0.5, spin: 6 };
 
