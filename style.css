@@ -686,6 +686,23 @@ body {
   appearance: none;
 }
 
+/* Repeat for Firefox, since one unknown selector voids a whole list. */
+#volumes input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--berry) var(--share), rgb(63 44 39 / 45%) var(--share));
+}
+
+#volumes input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid var(--umber);
+  border-radius: 50%;
+  background: var(--napkin);
+  box-shadow: 0 2px 3px rgb(63 44 39 / 50%);
+}
+
 #choices {
   display: flex;
   gap: 16px;
