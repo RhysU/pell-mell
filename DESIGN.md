@@ -258,7 +258,7 @@ Her weapon is love.
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
 Pour her attacks from off screen. Print her words on fence signs.
-Open on her kindest words in the book, from before it all began: "What good little puppies!"
+Open on the first phase's sign.
 Start him facing the fence he left by. The four siblings' prints lead in ahead of him.
 
 As the fight starts, the puppy realizes that he needs her love.

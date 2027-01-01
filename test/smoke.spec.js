@@ -466,7 +466,7 @@ test('each level alerts one sense', async ({ page }) => {
 
 test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
   await open(page, '?level=4&god');
-  await expect(page.locator('#sign')).toContainText('What good little puppies!');
+  await expect(page.locator('#sign')).toContainText('No dessert.');
   await start(page);
   await expect(page.locator('#stretch')).toHaveText('Greatly displeased');
   await expect(page.locator('#notice .sense:not([hidden])')).toHaveClass(/sight/);
