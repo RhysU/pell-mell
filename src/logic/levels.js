@@ -1,10 +1,10 @@
 const PATH = [
-  { look: 'fence', name: 'Digging under the fence', length: 60, halfWidth: 6 },
-  { look: 'meadow', name: 'Wandering the meadow', length: 60, halfWidth: 6 },
-  { look: 'road', name: 'Following the road', length: 60, halfWidth: 6 },
-  { look: 'bridge', name: 'Crossing the bridge', length: 60, halfWidth: 3 },
-  { look: 'grass', name: 'Cutting through the grass', length: 60, halfWidth: 6 },
-  { look: 'hill', name: 'Climbing the hill', length: 60, halfWidth: 6 },
+  { look: 'fence', name: 'Under the fence', length: 6, halfWidth: 6 },
+  { look: 'meadow', name: 'Through the meadow', length: 62, halfWidth: 6 },
+  { look: 'road', name: 'Down the road', length: 58, halfWidth: 6 },
+  { look: 'bridge', name: 'Over the bridge', length: 58, halfWidth: 3 },
+  { look: 'grass', name: 'Across the green grass', length: 58, halfWidth: 6 },
+  { look: 'hill', name: 'Up the hill', length: 58, halfWidth: 6 },
 ];
 
 // Draw each stretch's foes evenly from its list, so repeat a foe to favor it.
@@ -15,7 +15,7 @@ const LEVEL_ONE = {
   crowd: ['snakeAhead', 'snakeBehind', 'grasshopper'],
   stretches: layPath({
     fence: { spawnGap: 4, maxFoes: 2, foes: ['snakeAhead'] },
-    meadow: { spawnGap: 2.2, maxFoes: 4, foes: ['snakeAhead', 'snakeAhead', 'snakeBehind'] },
+    meadow: { spawnGap: 2.6, maxFoes: 3, foes: ['snakeAhead', 'snakeAhead', 'snakeBehind'] },
     road: { spawnGap: 3, maxFoes: 1, foes: ['grasshopper'] },
     bridge: { spawnGap: 2.5, maxFoes: 3, foes: ['snakeAhead'] },
     grass: { spawnGap: 2.2, maxFoes: 4, foes: ['snakeHidden', 'grasshopperBehind'] },

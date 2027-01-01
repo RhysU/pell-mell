@@ -27,7 +27,7 @@ Open on the final sign from the book:
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
-Give each level about 90 seconds of play and a 30-second boss fight.
+Give each level about 75 seconds of play and a 30-second boss fight.
 Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
@@ -55,6 +55,7 @@ Bound a corridor along the heading, so nobody walks around a web or a bridge.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
 
+Spend only a moment coming under the fence, then go straight into the meadow.
 Make each stretch look different.
 Change the enemies or their patterns where the look changes, after about 15 seconds of movement toward the heading.
 
@@ -69,14 +70,7 @@ Hold forward to walk. Slide up from it to go faster.
 Put the UI at the bottom of the screen to avoid obscuring the action.
 Allow two exceptions at the top: a slim level bar and the meter of mother's love.
 Fill the level bar as he nears the hill, so the player sees the end coming. Turn it into the boss's health bar at the boss.
-Name the stretch on the bar as he enters it:
-
-1. Digging under the fence
-2. Wandering the meadow
-3. Following the road
-4. Crossing the bridge
-5. Cutting through the grass
-6. Climbing the hill
+Name the stretch on the bar as he enters it, in the words of the path above.
 
 Fire automatically, straight ahead out of the puppy's body, like an old Gradius enemy.
 
@@ -140,8 +134,8 @@ Change the pattern at each stretch of the path:
 
 | Stretch | Pattern |
 | --- | --- |
-| Fence | A few snakes, to learn aiming |
-| Meadow | Snakes in numbers |
+| Fence | The first snake, far ahead |
+| Meadow | Snakes in numbers, to learn aiming |
 | Road | First grasshoppers, one at a time |
 | Bridge | Narrow, with snakes head on |
 | Green grass | Snakes hidden in tall clumps, with grasshoppers behind |
@@ -166,8 +160,8 @@ Change the pattern at each stretch of the path:
 
 | Stretch | Pattern |
 | --- | --- |
-| Fence | A few hop-toads, to learn the ring gaps |
-| Meadow | Hop-toads in numbers, with overlapping rings |
+| Fence | The first hop-toad, far ahead |
+| Meadow | Hop-toads in numbers, to learn the ring gaps |
 | Road | First spiders, one at a time |
 | Bridge | Web strands across the way |
 | Green grass | Spiders dropping behind |
@@ -191,8 +185,8 @@ Change the pattern at each stretch of the path:
 
 | Stretch | Pattern |
 | --- | --- |
-| Fence | A few caterpillars, with lingering bristles |
-| Meadow | Caterpillars in numbers, to find a path through |
+| Fence | The first caterpillar, far ahead |
+| Meadow | Caterpillars in numbers, to find a path through their bristles |
 | Road | First lizards, one at a time |
 | Bridge | Bristles narrowing the way |
 | Green grass | Lizards circling behind |
