@@ -24,6 +24,9 @@ Open on the final sign from the book:
 
 > No desserts ever unless puppies never dig holes under this fence again!
 
+Stand it in the open scene, and glow the forward arrow.
+Start on the first press of any control, and count that press.
+
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
@@ -91,6 +94,7 @@ Fill the button itself to show the charge.
 Latch a letter at each quarter, spelling P, O, K, Y.
 Tap to spend a letter. Drain to one quarter below the last letter latched, so 5/8 drains to 1/4.
 Slow time while it drains. Tap again to spend another.
+Pat the button with a paw once a letter lights, in each life, until he first taps it.
 His own shots keep their speed.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
 Forward progress, kills, and near misses charge it too.

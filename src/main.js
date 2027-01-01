@@ -37,7 +37,7 @@ history.replaceState(history.state, '', writeAddress({ ...asked, shots }));
 const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(level), level);
 const hud = createHud(level, options.lives);
-const input = createInput(element('controls'));
+const input = createInput(element('controls'), () => begin());
 
 const hasNextLevel = options.level + 1 in LEVELS;
 const winPrompt = hasNextLevel ? 'Tap to go on' : 'Tap to play again';
@@ -59,6 +59,8 @@ const showCurtain = (text) => {
   sign.hidden = true;
   dessert.hidden = true;
   choices.hidden = true;
+  message.hidden = false;
+  message.disabled = false;
   curtain.hidden = false;
 };
 
@@ -101,12 +103,26 @@ const pause = () => {
   if (curtain.hidden) showCurtain('Tap to resume');
 };
 
+const fillScreen = () => {
+  if (!history.state?.guard) history.pushState({ guard: true }, '');
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+};
+
 const play = () => {
   curtain.hidden = true;
   input.release();
   loop.start();
-  if (!history.state?.guard) history.pushState({ guard: true }, '');
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  fillScreen();
+};
+
+// Begin on the first press of a control, which already counts.
+// Fill the screen as the thumb lifts, since a browser allows that no sooner.
+const begin = () => {
+  if (!document.body.classList.contains('waiting')) return;
+  document.body.classList.remove('waiting');
+  curtain.hidden = true;
+  loop.start();
+  addEventListener('pointerup', fillScreen, { once: true });
 };
 
 const startReplay = () => {
@@ -161,8 +177,8 @@ resize();
 dessert.src = addressOf(level.dessert);
 sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
-message.textContent = 'Tap to start';
-message.disabled = false;
+message.hidden = true;
+document.body.classList.add('waiting');
 window.pellMell = {
   get run() { return run; },
   view,
