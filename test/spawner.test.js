@@ -4,7 +4,7 @@ import {
   FIRST_SPAWN_TIME, KILL_CHARGE, MAX_HASTE, PATIENCE, SNAKE_ROUSE_RANGE, TICK,
 } from '../src/logic/config.js';
 import { isOutside } from '../src/logic/path.js';
-import { createSnake } from '../src/logic/snake.js';
+import { createSnake, hideSnake } from '../src/logic/snake.js';
 import { stepSpawner } from '../src/logic/spawner.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { FORWARD, hold, hushPuppy, IDLE, movePuppy, quietWorld } from './helpers.js';
@@ -92,16 +92,53 @@ test('a kill pays nothing to a puppy who dawdles', () => {
   assert.equal(pokinessAfterKill(PATIENCE), 0);
 });
 
+function hideAt(world, spot) {
+  const snake = hideSnake(spot, world.puppy);
+  world.clumps = [spot];
+  world.foes.push(snake);
+  return snake;
+}
+
 test('a hidden snake waits, then strikes as he nears', () => {
   const world = quietWorld();
   hushPuppy(world);
   movePuppy(world, { x: 0, y: 50 });
-  const snake = { ...createSnake({ x: 0, y: 51 + SNAKE_ROUSE_RANGE }, world.puppy), hidden: true };
-  world.foes.push(snake);
+  const snake = hideAt(world, { x: 0, y: 51 + SNAKE_ROUSE_RANGE });
   hold(world, IDLE, 1);
   assert.deepEqual([snake.hidden, snake.y, snake.age], [true, 51 + SNAKE_ROUSE_RANGE, 0]);
   assert.deepEqual(world.shots, []);
   hold(world, FORWARD, 1);
   assert.equal(snake.hidden, false);
   assert.ok(snake.y < 51 + SNAKE_ROUSE_RANGE);
+});
+
+test('barks mow down grass and fly on', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: 0, y: 50 });
+  world.clumps = [{ x: 0, y: 53 }, { x: 0, y: 56 }, { x: 4, y: 53 }];
+  hold(world, IDLE, 1);
+  assert.deepEqual(world.clumps, [{ x: 4, y: 53 }]);
+  assert.equal(world.puppy.pokiness, 0);
+});
+
+test('a snake strikes once his grass is cut', () => {
+  const world = quietWorld();
+  hushPuppy(world);
+  movePuppy(world, { x: 0, y: 50 });
+  const snake = hideAt(world, { x: 0, y: 60 });
+  world.clumps = [];
+  stepWorld(world, IDLE);
+  assert.equal(snake.hidden, false);
+});
+
+test('grass grows on the path and far to either side, and hides snakes', () => {
+  const { clumps, level } = createWorld({ seed: 1 });
+  const { start, length, halfWidth } = level.stretches.find(({ look }) => look === 'grass');
+  const grown = clumps.filter(({ y }) => y >= start && y < start + length);
+  assert.ok(grown.filter(({ x }) => Math.abs(x) < halfWidth).length > 20);
+  assert.ok(grown.some(({ x }) => x < -25) && grown.some(({ x }) => x > 25));
+  const { met } = meetAt('grass', 60);
+  const hidden = met.filter((foe) => foe.hidden);
+  assert.ok(hidden.length > 0);
+  assert.ok(hidden.every(({ x, y }) => clumps.some((clump) => clump.x === x && clump.y === y)));
 });

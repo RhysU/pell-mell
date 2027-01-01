@@ -7,7 +7,7 @@ import { blendInOrder, layFlat, merge, oval } from './shapes.js';
 const RANGE = 64;
 const REFRESH = 8;
 const CAPACITY = 1024;
-const COLOR = 0x5a7a48;
+const COLOR = 0x35522c;
 const OPACITY = 0.45;
 const TRAIL_HALF_WIDTH = 6;
 

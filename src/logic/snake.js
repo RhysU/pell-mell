@@ -20,6 +20,7 @@ import {
   spotToward,
   turnBetween,
 } from './geometry.js';
+import { isInGrass } from './grass.js';
 import { isAtWall, keepInside } from './path.js';
 import { fireShot } from './shots.js';
 import { cos, sin } from './trig.js';
@@ -47,6 +48,12 @@ export function createSnake(spot, puppy) {
   };
 }
 
+// Lie across his way, so the tail sticks out of the grass.
+export function hideSnake(clump, puppy) {
+  const snake = createSnake(clump, puppy);
+  return { ...snake, facing: snake.course + Math.PI / 2, hidden: true };
+}
+
 function step(world, snake, elapsed) {
   if (snake.hidden) return wait(world, snake);
   // Slither straight on when near, or it circles him forever.
@@ -65,9 +72,10 @@ export function fireStream(world, foe, angle) {
   fireShot(world, foe, angle, flight);
 }
 
-// Lie in the grass until he comes near, then strike as new.
-function wait({ puppy }, snake) {
-  snake.hidden = distanceBetween(snake, puppy) > SNAKE_ROUSE_RANGE;
+// Lie in the grass until he comes near or cuts it, then strike as new.
+function wait(world, snake) {
+  const { puppy } = world;
+  snake.hidden = isInGrass(world, snake) && distanceBetween(snake, puppy) > SNAKE_ROUSE_RANGE;
   snake.course = angleTo(snake, puppy);
   snake.age = 0;
 }

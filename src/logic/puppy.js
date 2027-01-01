@@ -37,6 +37,7 @@ export function createPuppy(y = 0) {
     pokiness: 0,
     drainTo: 0,
     tapped: false,
+    poked: false,
     grace: 0,
     reload: 0,
     pushX: 0,
@@ -154,6 +155,7 @@ function spendLetter(world) {
   const latched = world.slow ? puppy.drainTo : lettersOf(puppy) * LETTER_POKINESS;
   if (latched === 0) return;
   puppy.drainTo = latched - LETTER_POKINESS;
+  puppy.poked = true;
   world.slow = true;
 }
 
