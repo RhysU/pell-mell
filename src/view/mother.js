@@ -7,7 +7,7 @@ import { cutout } from './art.js';
 import { createShadow, layFlat, lerp, oval } from './shapes.js';
 
 // Her head sits this far along the drawn shadow.
-const SHADOW = { head: 0.68, aspect: 1.25, height: 0.015, opacity: 0.6, struck: 0.3 };
+const SHADOW = { head: 0.55, aspect: 0.4, height: 0.015, opacity: 0.6, struck: 0.3 };
 const HEART = { size: 1.9, throb: 0.12, rate: 9 };
 const STRING = { width: 0.07, top: 16 };
 // Cut the post short, so the board stays in view.
