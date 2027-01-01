@@ -99,7 +99,7 @@ Give the player three lives, each shown as his face. Resume at the beginning of 
 Fade away every enemy, shot, and web strand as the boss arrives.
 Refill the damage bar at the boss, with each new life, and at each Mother phase.
 Keep collected hearts and boss checkpoints after losing a life.
-After the last life, restart the current level with three lives.
+After the last life, restart the current level with three lives, or its boss once reached.
 Mother counts as her own level. The last life clears hearts and checkpoints.
 Pause automatically when the player leaves the game.
 
