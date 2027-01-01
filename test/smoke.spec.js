@@ -370,7 +370,8 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
     const { world } = window.pellMell.run;
     const { puppy } = world;
     puppy.y = 30;
-    world.spawnClock = 1e6;
+    // Drop the barks in flight, since one would fell him.
+    Object.assign(world, { spawnClock: 1e6, barks: [] });
     // Pin him in place, since he would crawl into view.
     const pin = (value) => ({ get: () => value, set: () => {} });
     const snake = createSnake({ x: 0, y: puppy.y - 20 }, puppy);
