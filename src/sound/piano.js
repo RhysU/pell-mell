@@ -64,9 +64,9 @@ const press = (samples, key, { at, length }, level) => {
   }
 };
 
-// Render a prelude once, and each key once, so playing it costs the game nothing.
-export const renderPrelude = (prelude) => {
-  const { length, voices } = readScore(prelude);
+// Render a piece once, and each key once, so playing it costs the game nothing.
+export const renderPiece = (piece) => {
+  const { length, voices } = readScore(piece);
   const samples = new Float32Array(Math.ceil(length * SAMPLE_RATE));
   const frequencies = new Set(voices.flat().map(({ frequency }) => frequency));
   const keys = new Map([...frequencies].map((frequency) => [frequency, strikeKey(frequency)]));

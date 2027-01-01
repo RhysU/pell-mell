@@ -107,7 +107,7 @@ Fill the button itself to show the charge.
 Latch a letter at each quarter, spelling P, O, K, Y.
 Tap to spend a letter. Drain to one quarter below the last letter latched, so 5/8 drains to 1/4.
 Slow time while it drains. Tap again to spend another.
-Pat the button with a paw once a letter lights, in each life, until he first taps it.
+Pat the button with a paw once a letter lights, in each life, until he first taps it. Reach up just right of center, clear of the link.
 His own shots keep their speed.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
 Kills, near misses, and forward progress charge it too.
@@ -328,7 +328,7 @@ If he takes too long, she snatches it back until he wears down her shadow again.
 He must navigate her bullet hell to collect it.
 Often, he must take damage to recharge Pokiness, then slow her enough to reach it.
 
-Tumble him back after the last heart too, then end in silence:
+Tumble him back after the last heart too, then end to a lullaby:
 
 1. Every shot vanishes.
 2. One last sign goes up at once: DEAR ME.
@@ -358,7 +358,8 @@ Play one of Chopin's Opus 28 preludes under each level, pared down for a soft, w
 | Mother | No. 20 in C minor |
 
 Write the notes in code, so no recording needs a license.
-Stop the music at a win, and leave Mother's ending silent.
+Stop the music at a win.
+At Mother's ending, play the theme of his Berceuse, Opus 57, once through. Let it finish behind the curtain.
 
 Keep the sounds short and soft:
 

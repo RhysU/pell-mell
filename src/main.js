@@ -74,7 +74,6 @@ const judgeReplay = () => {
 
 const showCurtain = (text) => {
   loop.stop();
-  sound.pause();
   input.release();
   message.textContent = text;
   verdict.textContent = '';
@@ -89,6 +88,8 @@ const showCurtain = (text) => {
 
 const finish = () => {
   const { won } = run.world;
+  // Let a lullaby play on.
+  if (!won) sound.pause();
   showCurtain(won ? winPrompt : 'Tap to try again');
   dessert.hidden = !won || !level.dessert;
   if (won) verdict.textContent = level.triumph ?? '';
