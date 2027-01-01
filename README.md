@@ -1,7 +1,7 @@
 # pell-mell
 Vibe-coded game based upon The Poky Little Puppy
 
-The beloved book admits a different reading.
+The [beloved book](https://en.wikipedia.org/wiki/The_Poky_Little_Puppy) admits a different reading.
 
 - Mother sends her puppies to bed hungry.
 - Mother goes to sleep without knowing where one of them is.
