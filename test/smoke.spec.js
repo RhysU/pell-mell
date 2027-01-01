@@ -473,6 +473,104 @@ test('a key starts', async ({ page }) => {
   await expect(curtain(page)).toBeHidden();
 });
 
+test('keys run, turn, and spend a letter', async ({ page }) => {
+  await open(page);
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction((speed) => window.pellMell.run.world.puppy.speed === speed, RUN_SPEED);
+  await page.keyboard.down('KeyD');
+  await page.waitForFunction((rate) => window.pellMell.run.world.puppy.turnRate === rate, TURN_SPEED);
+  await expect(page.locator('.held')).toHaveCount(2);
+  await page.keyboard.up('KeyD');
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction((rate) => window.pellMell.run.world.puppy.turnRate === rate, -TURN_SPEED);
+  await page.evaluate(() => { window.pellMell.run.world.puppy.pokiness = 40; });
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => window.pellMell.run.world.slow);
+  for (const key of ['KeyW', 'ArrowLeft', 'Space']) await page.keyboard.up(key);
+  await expect(page.locator('.held')).toHaveCount(0);
+});
+
+test('a shortcut leaves him be', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('Control+KeyD');
+  await expect(page.locator('body')).toHaveClass(/waiting/);
+});
+
+test('Space resumes, and a held key does not', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await page.keyboard.down('Space');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.keyboard.down('Space');
+  await expectPaused(page);
+  await page.keyboard.up('Space');
+  await page.keyboard.press('Space');
+  await expect(curtain(page)).toBeHidden();
+  await waitTicks(page, 5);
+});
+
+test('keys replay and retry, but not just after the end', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await playUntilLeft(page, 10);
+  await page.waitForFunction(() => document.querySelector('#curtain').inert);
+  await page.keyboard.press('Space');
+  await expectEnded(page);
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await page.locator('#replay').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#replaying')).toBeVisible();
+  await playUntilLeft(page, 10);
+  await expectEnded(page);
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await page.keyboard.press('Space');
+  await expect(curtain(page)).toBeHidden();
+  expect((await recordingOf(page)).options.seed).toBe(2);
+});
+
+const hintOn = (page, name) => page.locator(`[data-button=${name}]`)
+  .evaluate((button) => getComputedStyle(button, '::after').content);
+
+test('a phone shows no keys', async ({ page }) => {
+  await open(page);
+  expect(await hintOn(page, 'forward')).toBe('none');
+});
+
+test.describe('on a computer', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
+
+  test('the buttons name their keys', async ({ page }) => {
+    await open(page);
+    expect(await hintOn(page, 'forward')).toBe('"W"');
+    expect(await hintOn(page, 'poky')).toBe('"Space"');
+  });
+
+  test('a mouse runs and turns at once, and resumes', async ({ page }) => {
+    await open(page);
+    const { x, y, width, height } = await page.locator('[data-button=forward]').boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + 100, y + height / 2 - 100);
+    await page.waitForFunction(([speed, rate]) => {
+      const { puppy } = window.pellMell.run.world;
+      return puppy.speed === speed && puppy.turnRate === rate;
+    }, [RUN_SPEED, TURN_SPEED]);
+    await page.mouse.up();
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expectPaused(page);
+    await message(page).click();
+    await expect(curtain(page)).toBeHidden();
+    await waitTicks(page, 5);
+  });
+
+  test('keys still start after a click on a volume', async ({ page }) => {
+    await open(page);
+    await page.locator('#music button').click();
+    await page.keyboard.press('KeyW');
+    await expect(curtain(page)).toBeHidden();
+  });
+});
+
 test('a paw pats Poky until he first tries it in each life', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);

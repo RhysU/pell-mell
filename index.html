@@ -86,12 +86,12 @@
     <div id="lives"><img src="./art/life.webp" alt=""></div>
     <div id="damage"><div id="lost"></div><div id="health"></div></div>
     <div id="pad">
-      <div data-button="forward"><svg viewBox="0 0 24 24"><path d="M12 3l8 10h-5v8h-6v-8h-5z"/></svg></div>
+      <div data-button="forward" data-key="W"><svg viewBox="0 0 24 24"><path d="M12 3l8 10h-5v8h-6v-8h-5z"/></svg></div>
       <div data-button="turn">
-        <svg viewBox="0 0 24 24"><path d="M3 12l10-8v5h8v6h-8v5z"/></svg>
-        <svg viewBox="0 0 24 24"><path d="M21 12l-10-8v5h-8v6h8v5z"/></svg>
+        <div data-key="A"><svg viewBox="0 0 24 24"><path d="M3 12l10-8v5h8v6h-8v5z"/></svg></div>
+        <div data-key="D"><svg viewBox="0 0 24 24"><path d="M21 12l-10-8v5h-8v6h8v5z"/></svg></div>
       </div>
-      <div data-button="poky">
+      <div data-button="poky" data-key="Space">
         <div id="pokiness"></div>
         <b>P</b><b>O</b><b>K</b><b>Y</b>
       </div>
@@ -104,7 +104,7 @@
     <div id="sign" hidden><img src="./art/sign.webp" alt=""><p></p></div>
     <img id="dessert" alt="" hidden>
     <div id="verdict"></div>
-    <button id="message" disabled>Loading</button>
+    <button id="message" data-key="Space" disabled>Loading</button>
     <div id="volumes" hidden>
       <div id="music">
         <button aria-label="Mute music">

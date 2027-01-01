@@ -2,6 +2,7 @@
 Vibe-coded game based upon The Poky Little Puppy
 
 Play it on a phone at https://rhysu.github.io/pell-mell/.
+On a computer, press W, A, D, and Space, or the arrow keys.
 
 ## Test
 

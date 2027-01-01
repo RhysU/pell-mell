@@ -20,6 +20,8 @@ import { nearestOn } from '../src/logic/webs.js';
 import { IDLE } from './helpers.js';
 
 const REACTION_TICKS = 10;
+// Time a tap to a fourth of a reaction, and no finer.
+const TAPS = 4;
 const LOOK_AHEAD = [0.15, 0.3, 0.45, 0.6, 0.8, 1];
 const AIM_AT = 0.3;
 const TURNS = [-1, -0.5, 0, 0.5, 1];
@@ -50,38 +52,58 @@ export function turret({ puppy, foes }) {
 
 // Avoid every shot and never aim.
 export function createDodger() {
-  return createPlanner('dodger', { aim: 0, spends: false });
+  return createPlanner('dodger', { aim: 0, spends: false, choicesAt: slides });
 }
 
 // Aim, dodge, press on, and spend Pokiness when crowded or creamed.
 export function createCompetent() {
-  return createPlanner('competent', { aim: 6, spends: true });
+  return createPlanner('competent', { aim: 6, spends: true, choicesAt: slides });
+}
+
+// Play like the competent bot, but with keys, which turn and run all or nothing.
+export function createTypist() {
+  return createPlanner('typist', { aim: 6, spends: true, choicesAt: taps, press: typed });
+}
+
+function slides(puppy, bearing) {
+  const turns = [...TURNS, turnToward(puppy, bearing)];
+  return FORWARDS.flatMap((forward) => turns.map((turn) => ({ ...IDLE, turn, forward })));
+}
+
+// Tap a turn key for part of each reaction, and run or stand.
+function taps(puppy, bearing) {
+  const turns = [...TURNS, Math.round(turnToward(puppy, bearing) * TAPS) / TAPS];
+  return [0, 1].flatMap((forward) => turns.map((turn) => ({ ...IDLE, turn, forward })));
+}
+
+function typed({ turn, forward }, tick) {
+  const isDown = tick % REACTION_TICKS < Math.abs(turn) * REACTION_TICKS;
+  return { turn: isDown ? Math.sign(turn) : 0, forward };
 }
 
 // Look ahead along a few choices, and act on the safest one reaction late.
-function createPlanner(name, { aim, spends }) {
+function createPlanner(name, { aim, spends, choicesAt, press = (choice) => choice }) {
   let choice = IDLE;
   let next = IDLE;
   const plan = (world) => {
     const { puppy, tick } = world;
     if (tick % REACTION_TICKS === 0) {
       choice = next;
-      next = safestChoice(world, aim);
+      next = safestChoice(world, aim, choicesAt);
     }
-    return { ...choice, poky: spends && !puppy.tapped && isCrowded(world) };
+    return { ...press(choice, tick), poky: spends && !puppy.tapped && isCrowded(world) };
   };
   Object.defineProperty(plan, 'name', { value: name });
   return plan;
 }
 
-function safestChoice(world, aim) {
+function safestChoice(world, aim, choicesAt) {
   const { puppy } = world;
   if (puppy.blanketed) return { ...IDLE, turn: puppy.spun < 0 ? -1 : 1 };
   const heart = aim > 0 && world.mother?.act === 'dangle' ? world.mother.heart : null;
   const target = heart ?? nearestTo(puppy, targetsOf(world));
   const bearing = aim && target ? angleTo(puppy, target) : 0;
-  const turns = [...TURNS, turnToward(puppy, bearing)];
-  const choices = FORWARDS.flatMap((forward) => turns.map((turn) => ({ ...IDLE, turn, forward })));
+  const choices = choicesAt(puppy, bearing);
   const dangers = dangersNear(world);
   const costs = choices.map((choice) => costOf(world, choice, { dangers, bearing, aim, heart }));
   return choices[costs.indexOf(Math.min(...costs))];

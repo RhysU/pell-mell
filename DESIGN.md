@@ -84,6 +84,8 @@ Place the puppy high on the screen, so thumbs do not hide threats from behind.
 Keep the controls very minimal: slide to turn, forward, and Poky.
 Center forward, with room to slide a thumb on either side and Poky as a bar below.
 Hold forward to walk. Slide up from it to go faster, and pull back to stop.
+Take keys too: W or up runs, A and D or left and right turn, and Space spends Pokiness.
+Let Space or Enter resume and retry. Print the keys on the buttons beside a mouse, never on a phone.
 Walk him by his joints, not by frames. Sway his hips, flop his ears, wag his tail, and sit him down as he stops.
 Put the UI at the bottom of the screen to avoid obscuring the action.
 Allow two exceptions at the top: a slim level bar and the meter of mother's love.
@@ -279,7 +281,7 @@ Her weapon is love.
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
 Cast it from the puppy's own figure, grown huge.
-Darken his whole side as it grows, and leave hers in the sun. The light comes back only as she goes.
+Darken her side of the fence as it grows, land and sky, and leave his in the sun. The light comes back only as she goes.
 Pour her attacks from off screen. Print her words on fence signs.
 Open on a sign of its own: YOUR MOTHER IS GREATLY DISPLEASED. Take that one liberty with the book.
 Start him well back, facing the fence he left by. Leave no hole under it. The four siblings' prints lead in ahead of him.

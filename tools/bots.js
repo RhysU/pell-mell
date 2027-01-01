@@ -3,10 +3,10 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { TICK_RATE } from '../src/logic/config.js';
 import { stretchAt } from '../src/logic/path.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
-import { createCompetent, createDodger, runner, turret } from '../test/bots.js';
+import { createCompetent, createDodger, createTypist, runner, turret } from '../test/bots.js';
 
-// Fail when the competent bot, which stands for a fair player, wins less often than this.
-const FAIR_SHARE = 0.9;
+// Fail when a bot that stands for a fair player wins less often than this.
+const FAIR_SHARES = { competent: 0.9, typist: 0.75 };
 const LONGEST = 600 * TICK_RATE;
 const games = Number(process.argv[2] ?? 100);
 const level = Number(process.argv[3] ?? 1);
@@ -59,7 +59,7 @@ const report = (name, played) => {
   return wins;
 };
 
-const BOTS = { runner: () => runner, turret: () => turret, dodger: createDodger, competent: createCompetent };
+const BOTS = { runner: () => runner, turret: () => turret, dodger: createDodger, competent: createCompetent, typist: createTypist };
 
 const NAMES = Object.keys(BOTS);
 const deals = NAMES.flatMap((name) => Array.from({ length: games }, (_, index) => ({ name, seed: index + 1 })));
@@ -81,8 +81,10 @@ const playAll = async () => {
 
 if (isMainThread) {
   const played = await playAll();
-  const wins = NAMES.map((name, index) => report(name, played.slice(index * games, (index + 1) * games)));
-  if (wins.at(-1) < FAIR_SHARE * games) process.exitCode = 1;
+  for (const [index, name] of NAMES.entries()) {
+    const wins = report(name, played.slice(index * games, (index + 1) * games));
+    if (wins < (FAIR_SHARES[name] ?? 0) * games) process.exitCode = 1;
+  }
 } else {
   parentPort.postMessage(playShare(workerData));
 }

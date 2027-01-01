@@ -7,7 +7,10 @@ const PULL = 2 * DEAD_ZONE;
 const KEYS = {
   ArrowLeft: { turn: -1 },
   ArrowRight: { turn: 1 },
-  ArrowUp: { forward: WALK_SHARE },
+  ArrowUp: { forward: 1 },
+  KeyA: { turn: -1 },
+  KeyD: { turn: 1 },
+  KeyW: { forward: 1 },
   Space: { poky: true },
 };
 
@@ -86,8 +89,10 @@ export const createInput = (controls, onPress) => {
   addEventListener('pointerup', (event) => drop(event.pointerId));
   addEventListener('pointercancel', (event) => drop(event.pointerId));
 
+  // Leave shortcuts such as Ctrl+D to the browser.
+  const isShortcut = ({ ctrlKey, metaKey, altKey }) => ctrlKey || metaKey || altKey;
   addEventListener('keydown', (event) => {
-    if (KEYS[event.code] && !event.repeat) hold(event.code, KEYS[event.code]);
+    if (KEYS[event.code] && !event.repeat && !isShortcut(event)) hold(event.code, KEYS[event.code]);
   });
   addEventListener('keyup', (event) => drop(event.code));
 
