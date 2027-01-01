@@ -6,16 +6,18 @@ import {
   LIZARD_AHEAD_DISTANCE,
   LIZARD_BEHIND_DISTANCE,
   MAX_HASTE,
+  MAX_STRAY_HASTE,
   PATIENCE,
   SNAKE_AHEAD_DISTANCE,
   SNAKE_BEHIND_DISTANCE,
+  STRAY_STEP,
   TOAD_DISTANCE,
 } from './config.js';
 import { clamp } from './geometry.js';
 import { nearestClump } from './grass.js';
 import { createGrasshopper } from './grasshopper.js';
 import { createLizard } from './lizard.js';
-import { halfWidthAt, keepInside, stretchAt } from './path.js';
+import { halfWidthAt, keepInside, strayFrom, stretchAt } from './path.js';
 import { nextRandom } from './random.js';
 import { createSnake, hideSnake } from './snake.js';
 import { createSpider } from './spider.js';
@@ -37,19 +39,25 @@ const ENTRANCES = {
 
 export function stepSpawner(world, elapsed) {
   const { spawnGap, maxFoes, foes } = stretchAt(world.level, world.progress);
-  const haste = hasteOf(world);
+  const dawdle = dawdleOf(world);
+  const haste = Math.min(MAX_HASTE, dawdle * strayOf(world));
   world.spawnClock -= elapsed * haste;
   if (world.spawnClock > 0) return;
   world.spawnClock += spawnGap;
   if (world.foes.length >= Math.floor(maxFoes * haste)) return;
-  const entrances = haste > 1 ? world.level.crowd : foes;
+  const entrances = dawdle > 1 ? world.level.crowd : foes;
   const entrance = entrances[Math.floor(nextRandom(world.random) * entrances.length)];
   world.foes.push(ENTRANCES[entrance](world));
 }
 
 // Crowd a puppy who dawdles, from both sides.
-function hasteOf({ idle }) {
+function dawdleOf({ idle }) {
   return clamp(1 + (idle - PATIENCE) / DAWDLE_TIME, 1, MAX_HASTE);
+}
+
+// Send more of the same foes the farther he strays from the path.
+function strayOf({ level, puppy }) {
+  return Math.min(MAX_STRAY_HASTE, 1 + strayFrom(level, puppy) / STRAY_STEP);
 }
 
 // Send a foe ahead when the first fence leaves no room behind.

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  FIRST_SPAWN_TIME, KILL_CHARGE, MAX_HASTE, PATIENCE, SNAKE_ROUSE_RANGE, TICK,
+  FIRST_SPAWN_TIME, KILL_CHARGE, MAX_HASTE, MAX_STRAY_HASTE, PATIENCE, SNAKE_ROUSE_RANGE, STRAY_STEP, TICK,
 } from '../src/logic/config.js';
-import { isOutside } from '../src/logic/path.js';
+import { halfWidthAt, isOutside, middleAt } from '../src/logic/path.js';
 import { createSnake, hideSnake } from '../src/logic/snake.js';
 import { stepSpawner } from '../src/logic/spawner.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -69,6 +69,22 @@ test('dawdling brings more foes, sooner, and from behind', () => {
   assert.ok(crowdAfter(100) <= MAX_HASTE * crowdAfter(0));
   const { met, y } = meetAt('bridge', 60, 100);
   assert.ok(met.some((foe) => foe.y < y));
+});
+
+test('straying brings more of the same foes, sooner', () => {
+  const y = 40;
+  const meetOff = (stray) => {
+    const world = quietWorld();
+    movePuppy(world, { x: middleAt(world.level, y) + halfWidthAt(world.level, y) + stray, y });
+    world.spawnClock = 0;
+    for (let second = 0; second < 60; second += 1) stepSpawner(world, 1);
+    return world.foes;
+  };
+  const { maxFoes } = createWorld({ seed: 1 }).level.stretches[1];
+  assert.equal(meetOff(0).length, maxFoes);
+  assert.equal(meetOff(STRAY_STEP).length, 2 * maxFoes);
+  assert.equal(meetOff(50).length, MAX_STRAY_HASTE * maxFoes);
+  assert.ok(meetOff(50).every(isSnake));
 });
 
 test('walking soon wins back the time he stalled', () => {

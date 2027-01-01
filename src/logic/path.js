@@ -34,12 +34,16 @@ export function halfWidthAt({ stretches }, spotY) {
 }
 
 // Wander left and right as drawn. Run straight at the fence, the bridge, and the goal.
-// Nothing in play follows the bends.
 export function middleAt(level, y) {
   const straight = level.stretches.filter(({ wanders }) => !wanders);
   const gaps = straight.map(({ start, length }) => Math.max(start - y, y - start - length));
   const clear = clamp(Math.min(y, goalOf(level) - y, ...gaps) / WANDER.taper, 0, 1);
   return clear === 0 ? 0 : WANDER.most * ease(clear) * bendAt(y / WANDER.gap);
+}
+
+// Measure how far a spot lies beyond the edge of the path.
+export function strayFrom(level, { x, y }) {
+  return Math.max(0, Math.abs(x - middleAt(level, y)) - halfWidthAt(level, y));
 }
 
 function bendAt(place) {

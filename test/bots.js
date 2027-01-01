@@ -12,7 +12,7 @@ import {
 } from '../src/logic/config.js';
 import { angleTo, clamp, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { paceOf } from '../src/logic/hindrance.js';
-import { halfWidthAt, keepInside } from '../src/logic/path.js';
+import { keepInside, strayFrom } from '../src/logic/path.js';
 import { isHarmful } from '../src/logic/lobs.js';
 import { headOf } from '../src/logic/mother.js';
 import { lettersOf } from '../src/logic/puppy.js';
@@ -143,12 +143,8 @@ function costOf({ level, puppy, atBoss, mother }, { turn, forward }, { dangers, 
   cost += Math.abs(turnBetween(facing, bearing)) * (aim || 1);
   if (heart) cost += distanceBetween(spot, heart) * HEART_PULL;
   else if (aim && mother && mother.act !== 'away') cost += Math.max(0, distanceBetween(spot, headOf(mother)) - BARK_NEAR);
+  // Follow the path as a player would, or a bot idles at the water.
   return atBoss ? cost : cost - (spot.y - puppy.y) + strayFrom(level, spot);
-}
-
-// Follow the path as a player would, or a bot idles at the water.
-function strayFrom(level, { x, y }) {
-  return Math.max(0, Math.abs(x) - halfWidthAt(level, y));
 }
 
 // Price each danger by how close he comes to it between two times.
