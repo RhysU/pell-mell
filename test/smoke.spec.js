@@ -519,24 +519,34 @@ test('cream shows until it wears off, and its words until Poky cancels it', asyn
   await expect(page.locator('#cream')).toBeHidden();
 });
 
-test('the mute button works before he starts, and lasts into the next level', async ({ page }) => {
+test('the start screen sets each volume, and the next level keeps them', async ({ page }) => {
   await open(page, '?boss');
-  const button = page.locator('#mute');
-  await expect(button).not.toHaveClass(/muted/);
-  await button.tap();
-  await expect(button).toHaveClass(/muted/);
+  const volumes = page.locator('#volumes');
+  const [music, effects] = [page.locator('#music input'), page.locator('#effects input')];
+  await expect(music).toHaveValue('50');
+  const { width, height } = await music.boundingBox();
+  await music.tap({ position: { x: width - 2, y: height / 2 } });
+  await expect(music).toHaveValue('100');
+  await page.locator('#music button').tap();
+  await expect(music).toHaveValue('0');
+  await page.locator('#music button').tap();
+  await expect(music).toHaveValue('100');
+  await page.locator('#effects button').tap();
+  await expect(page.locator('#effects')).toHaveClass(/muted/);
   await expect(curtain(page)).toBeVisible();
   await start(page);
-  await button.tap();
-  await expect(button).not.toHaveClass(/muted/);
-  await expect(page.locator('.held')).toHaveCount(0);
-  await button.tap();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectPaused(page);
+  await expect(volumes).toBeHidden();
+  await start(page);
   await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
   await expect(message(page)).toHaveText('Tap to go on');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await curtain(page).tap();
-  await page.waitForURL(/level=2.*&mute$/);
-  await expect(button).toHaveClass(/muted/);
+  await page.waitForURL(/level=2.*&music=100&effects=0$/);
+  await expect(volumes).toBeVisible();
+  await expect(music).toHaveValue('100');
+  await expect(effects).toHaveValue('0');
 });
 
 test('the address shows the level and the lives, and honors them', async ({ page }) => {

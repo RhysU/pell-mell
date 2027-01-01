@@ -83,13 +83,6 @@
   <div id="replaying" hidden>Replay</div>
   <footer id="controls">
     <div id="lives"><img src="./art/life.webp" alt=""></div>
-    <button id="mute" aria-label="Mute">
-      <svg viewBox="0 0 24 24">
-        <path class="horn" d="M3 9h4l6-5v16l-6-5H3z"/>
-        <path class="waves" d="M16 9Q18 12 16 15M19 6Q23 12 19 18"/>
-        <path class="cross" d="M16 9l6 6M22 9l-6 6"/>
-      </svg>
-    </button>
     <div id="damage"><div id="lost"></div><div id="health"></div></div>
     <div id="pad">
       <div data-button="forward"><svg viewBox="0 0 24 24"><path d="M12 3l8 10h-5v8h-6v-8h-5z"/></svg></div>
@@ -109,6 +102,29 @@
     <img id="dessert" alt="" hidden>
     <div id="verdict"></div>
     <button id="message" disabled>Loading</button>
+    <div id="volumes" hidden>
+      <div id="music">
+        <button aria-label="Mute music">
+          <svg viewBox="0 0 24 24">
+            <path d="M8 18V5l11-2v13"/>
+            <ellipse cx="5.5" cy="18" rx="3" ry="2.5"/>
+            <ellipse cx="16.5" cy="16" rx="3" ry="2.5"/>
+            <path class="cross" d="M3 3l18 18"/>
+          </svg>
+        </button>
+        <input type="range" max="100" aria-label="Music volume">
+      </div>
+      <div id="effects">
+        <button aria-label="Mute effects">
+          <svg viewBox="0 0 24 24">
+            <path class="horn" d="M3 9h4l6-5v16l-6-5H3z"/>
+            <path d="M16 9Q18 12 16 15M19 6Q23 12 19 18"/>
+            <path class="cross" d="M3 3l18 18"/>
+          </svg>
+        </button>
+        <input type="range" max="100" aria-label="Effects volume">
+      </div>
+    </div>
     <div id="choices" hidden>
       <button id="replay">Replay</button>
       <button id="copy">Copy run</button>

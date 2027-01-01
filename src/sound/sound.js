@@ -1,5 +1,5 @@
 import { cuesOf } from './cues.js';
-import { renderPrelude, SAMPLE_RATE } from './music-box.js';
+import { renderPrelude, SAMPLE_RATE } from './piano.js';
 import { PRELUDES } from './preludes.js';
 import { strike } from './tone.js';
 
@@ -18,21 +18,15 @@ const EFFECTS = {
   ],
 };
 
-export const createSound = ({ prelude }, button, muted) => {
+export const createSound = ({ prelude }) => {
   const context = new AudioContext();
   context.suspend();
-  const output = new GainNode(context);
-  output.connect(context.destination);
+  const outputs = { music: new GainNode(context), effects: new GainNode(context) };
+  for (const output of Object.values(outputs)) output.connect(context.destination);
   const samples = renderPrelude(PRELUDES[prelude]);
   const buffer = new AudioBuffer({ length: samples.length, sampleRate: SAMPLE_RATE });
   buffer.copyToChannel(samples, 0);
   let music;
-
-  const mute = (isMuted) => {
-    muted = isMuted;
-    output.gain.value = muted ? 0 : 1;
-    button.classList.toggle('muted', muted);
-  };
 
   const hush = () => {
     music?.disconnect();
@@ -43,27 +37,22 @@ export const createSound = ({ prelude }, button, muted) => {
   const restart = () => {
     hush();
     music = new AudioBufferSourceNode(context, { buffer, loop: true });
-    music.connect(output);
+    music.connect(outputs.music);
     music.start();
   };
 
   const sound = (name) => {
     for (const { delay = 0, ...tone } of EFFECTS[name]) {
-      strike(context, output, { ...tone, at: context.currentTime + delay });
+      strike(context, outputs.effects, { ...tone, at: context.currentTime + delay });
     }
   };
 
-  // Keep this press from the pad beneath.
-  button.addEventListener('pointerdown', (event) => {
-    event.stopPropagation();
-    mute(!muted);
-  });
-  mute(muted);
   restart();
 
   return {
-    get muted() { return muted; },
     restart,
+    sound,
+    setVolume(name, share) { outputs[name].gain.value = share; },
     play: () => context.resume(),
     pause: () => context.suspend(),
     // Sound out the last tick, and end the music with a win.

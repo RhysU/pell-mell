@@ -300,7 +300,7 @@ Have a lawyer read the design now, and the game before release.
 
 ## Sound
 
-Play one of Chopin's Opus 28 preludes under each level, pared down for a soft music box:
+Play one of Chopin's Opus 28 preludes under each level, pared down for a soft, worn old piano:
 
 | Level | Prelude |
 | --- | --- |
@@ -318,7 +318,8 @@ Keep the sounds short and soft:
 - A bark that lands is a light wooden tick, the quietest since it comes often.
 - A foe felled is a quick pop of two rising notes.
 
-Mute it all with a button by the lives. Show it before he starts, too.
+Give the music and the sounds each a mute button and a slider, on the start screen of each level alone.
+Start the music's slider halfway. Play each change aloud, and carry both into the next level.
 
 ## Technology
 
