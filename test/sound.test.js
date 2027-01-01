@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HURT_TIME } from '../src/logic/config.js';
+import { BRACE_TIME, HURT_TIME } from '../src/logic/config.js';
 import { LEVELS } from '../src/logic/levels.js';
 import { hurtPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
@@ -90,4 +90,14 @@ test('a foe ticks when hit and pops when felled', () => {
   assert.deepEqual(cuesOf(world), ['tick']);
   snake.health = 0;
   assert.deepEqual(cuesOver(world, 1), ['pop']);
+});
+
+test('a charge whooshes once, as it starts', () => {
+  const world = createWorld({ seed: 1, boss: true, level: 2 });
+  hushPuppy(world);
+  const [sibling] = world.foes;
+  Object.assign(sibling, { phase: 'brace', clock: 0 });
+  assert.deepEqual(cuesOver(world, BRACE_TIME / 2), []);
+  assert.deepEqual(cuesOver(world, BRACE_TIME), ['dash']);
+  assert.equal(sibling.phase, 'charge');
 });

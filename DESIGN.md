@@ -225,7 +225,7 @@ The boss is one sibling, the size of Level 1's and armed with chocolate custard:
   Show custard about his legs, a ring that empties as the puddle dries, and a few words.
   Throw a bowl with each puddle, so bowls come in every batch and outnumber the puddles.
 - Shove the puppy. Introduce the shove here.
-  Crouch first, then charge in a straight line, so he can step aside. A shove throws him far without harm.
+  Crouch first, then charge far in a straight line, so he can step aside. A shove throws him far without harm.
   Tumble him for a second. He cannot steer or bark, and lands facing any way at all.
   Fling him flat, roll him curled up through lower and lower bounces, then sit him up under dizzy stars.
 
@@ -348,6 +348,7 @@ Keep the sounds short and soft:
 - A hit on the puppy is a low, muffled thud with a tiny yip.
 - A bark that lands is a light wooden tick, the quietest since it comes often.
 - A foe felled is a quick pop of two rising notes.
+- A sibling's charge is a rising whoosh as he springs from his crouch.
 
 Give the music and the sounds each a mute button and a slider, on the start screen of each level alone.
 Start the music's slider halfway, well under every sound. Play each change aloud, and carry both into the next level.
