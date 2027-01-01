@@ -108,7 +108,8 @@ Slow time while it drains. Tap again to spend another.
 Pat the button with a paw once a letter lights, in each life, until he first taps it.
 His own shots keep their speed.
 Pokiness charges as the puppy takes hits, like FF7's Limit gauge.
-Forward progress, kills, and near misses charge it too.
+Kills, near misses, and forward progress charge it too.
+Pay well for kills and little for progress, so he cannot run through on Poky alone.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Only shots hurt. Touching an enemy nudges him back without harm.

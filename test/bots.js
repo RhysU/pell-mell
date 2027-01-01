@@ -52,17 +52,34 @@ export function turret({ puppy, foes }) {
 
 // Avoid every shot and never aim.
 export function createDodger() {
-  return createPlanner('dodger', { aim: 0, spends: false, choicesAt: slides });
+  return createPlanner('dodger', { aim: 0, choicesAt: slides, spends: () => false });
 }
 
 // Aim, dodge, press on, and spend Pokiness when crowded or creamed.
 export function createCompetent() {
-  return createPlanner('competent', { aim: 6, spends: true, choicesAt: slides });
+  return createPlanner('competent', { aim: 6, choicesAt: slides, spends: isCrowded });
 }
 
 // Play like the competent bot, but with keys, which turn and run all or nothing.
 export function createTypist() {
-  return createPlanner('typist', { aim: 6, spends: true, choicesAt: taps, press: typed });
+  return createPlanner('typist', { aim: 6, choicesAt: taps, spends: isCrowded, press: typed });
+}
+
+// Run flat out and tap Poky at every letter until the boss, then play like the competent bot.
+export function createSprinter() {
+  const sprint = createPlanner('sprint', { aim: 0, choicesAt: sprints, spends: hasLetter });
+  const fight = createCompetent();
+  return function sprinter(world) {
+    return world.atBoss ? fight(world) : sprint(world);
+  };
+}
+
+function sprints(puppy, bearing) {
+  return slides(puppy, bearing).filter(({ forward }) => forward === 1);
+}
+
+function hasLetter({ puppy, slow }) {
+  return !slow && lettersOf(puppy) > 0;
 }
 
 function slides(puppy, bearing) {
@@ -82,7 +99,7 @@ function typed({ turn, forward }, tick) {
 }
 
 // Look ahead along a few choices, and act on the safest one reaction late.
-function createPlanner(name, { aim, spends, choicesAt, press = (choice) => choice }) {
+function createPlanner(name, { aim, choicesAt, spends, press = (choice) => choice }) {
   let choice = IDLE;
   let next = IDLE;
   const plan = (world) => {
@@ -91,7 +108,7 @@ function createPlanner(name, { aim, spends, choicesAt, press = (choice) => choic
       choice = next;
       next = safestChoice(world, aim, choicesAt);
     }
-    return { ...press(choice, tick), poky: spends && !puppy.tapped && isCrowded(world) };
+    return { ...press(choice, tick), poky: !puppy.tapped && spends(world) };
   };
   Object.defineProperty(plan, 'name', { value: name });
   return plan;
