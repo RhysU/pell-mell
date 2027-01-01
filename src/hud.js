@@ -56,7 +56,6 @@ export const createHud = (lives) => {
   const spunRing = element('spun');
   const cream = element('cream');
   const creamRing = element('rushed');
-  const creamCry = element('cry');
   const kerchiefs = element('lives');
   const kerchief = kerchiefs.firstElementChild;
   const headEye = document.querySelector('.eye');
@@ -87,9 +86,6 @@ export const createHud = (lives) => {
   const showCream = ({ lull, puppy }) => {
     const rushed = puppy.cream > 0 && lull <= 0;
     cream.toggleAttribute('hidden', !rushed);
-    const curable = lettersOf(puppy) > 0;
-    document.body.classList.toggle('creamed', rushed && curable);
-    creamCry.textContent = curable ? 'Sugar rush! Tap Poky!' : 'Sugar rush!';
     creamRing.style.strokeDashoffset = 1 - puppy.cream / CREAM_TIME;
   };
 
