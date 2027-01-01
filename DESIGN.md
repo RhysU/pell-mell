@@ -84,6 +84,8 @@ Place the puppy high on the screen, so thumbs do not hide threats from behind.
 Keep the controls very minimal: slide to turn, forward, and Poky.
 Center forward, with room to slide a thumb on either side and Poky as a bar below.
 Hold forward to walk. Slide up from it to go faster, and pull back to stop.
+Take keys too: W or up runs, A and D or left and right turn, and Space spends Pokiness.
+Let Space or Enter resume and retry. Print the keys on the buttons beside a mouse, never on a phone.
 Walk him by his joints, not by frames. Sway his hips, flop his ears, wag his tail, and sit him down as he stops.
 Put the UI at the bottom of the screen to avoid obscuring the action.
 Allow two exceptions at the top: a slim level bar and the meter of mother's love.
