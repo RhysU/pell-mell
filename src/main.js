@@ -29,12 +29,8 @@ let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
 
-// Show the level and the lives left in the address, so anyone can see how to change them.
-const showAddress = () => {
-  const address = writeAddress({ ...options, shots, lives: run.world.lives });
-  if (address !== location.search) history.replaceState(history.state, '', address);
-};
-showAddress();
+// Show the level and the lives in the address, so anyone can see how to change them.
+history.replaceState(history.state, '', writeAddress({ ...options, shots }));
 
 const drift = createDrift(shots, run.world.puppy);
 const view = createView(canvas, await loadArt(), level);
@@ -84,7 +80,6 @@ const step = () => {
   if (isDone()) finish();
 };
 const draw = (alpha) => {
-  showAddress();
   // Hold the last step once play stops, rather than blend toward it again.
   const { lull, over } = run.world;
   view.draw(run.world, lull > 0 || over ? 1 : alpha, drift.shots);
@@ -151,7 +146,6 @@ addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);
 addEventListener('popstate', pause);
-addEventListener('popstate', showAddress);
 addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();

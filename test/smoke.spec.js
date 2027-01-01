@@ -503,23 +503,15 @@ test('the address shows the level and the lives, and honors them', async ({ page
   expect(search()).toBe('?level=1&lives=3');
 });
 
-test('the address counts down the lives, and a new game refills them', async ({ page }) => {
-  const livesShown = () => new URL(page.url()).searchParams.get('lives');
-  const fall = () => page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { health: 0 }));
+test('the address keeps its lives as he falls', async ({ page }) => {
   await open(page, '?lives=2');
   await start(page);
-  await fall();
-  await expect.poll(livesShown).toBe('1');
+  await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { health: 0 }));
+  await expect.poll(async () => (await world(page)).lives).toBe(1);
+  const livesShown = () => new URL(page.url()).searchParams.get('lives');
+  expect(livesShown()).toBe('2');
   await page.goBack();
-  await expect.poll(livesShown).toBe('1');
-  await start(page);
-  await page.waitForFunction(() => window.pellMell.run.world.lull === 0);
-  await fall();
-  await expectEnded(page);
-  expect(livesShown()).toBe('0');
-  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
-  await start(page);
-  await expect.poll(livesShown).toBe('2');
+  expect(livesShown()).toBe('2');
 });
 
 test('the end offers choices, then a tap starts the next seed', async ({ page }) => {
