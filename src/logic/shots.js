@@ -1,6 +1,9 @@
 import {
   BLANKET_RADIUS,
   BRISTLE_DRAG,
+  CREAM_HANG_TIME,
+  CREAM_LIFE,
+  CREAM_OUT_TIME,
   CREAM_RADIUS,
   FOE_SHOT_LIFE,
   MISS_CHARGE,
@@ -22,14 +25,14 @@ const KINDS = {
   fan: STING,
   spiral: STING,
   chase: STING,
-  bristle: { ...STING, drag: BRISTLE_DRAG },
-  cream: { radius: CREAM_RADIUS, land: creamPuppy },
-  blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
+  bristle: { ...STING, steer: slowDown },
+  cream: { radius: CREAM_RADIUS, land: creamPuppy, steer: billow },
+  blanket: { radius: BLANKET_RADIUS, land: blanketPuppy, steer: circle },
 };
 
-export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE, bend = 0 }) {
+export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE, ...traits }) {
   const flight = launch(foe, angle, speed);
-  world.shots.push({ kind, from: foe.kind, ...flight, life, bend, missed: false });
+  world.shots.push({ kind, from: foe.kind, ...flight, life, missed: false, ...traits });
 }
 
 export function fireRing(world, foe, count, flight) {
@@ -41,18 +44,29 @@ export function fireRing(world, foe, count, flight) {
 
 export function moveShots(world, elapsed) {
   for (const shot of world.shots) {
+    KINDS[shot.kind].steer?.(shot, elapsed);
     fly(shot, elapsed);
-    slowDown(shot, elapsed);
-    if (shot.bend) steer(shot, shot.bend * elapsed);
     shot.life -= elapsed;
   }
   world.shots = world.shots.filter(({ life }) => life > 0);
 }
 
 function slowDown(shot, elapsed) {
-  const { drag = 0 } = KINDS[shot.kind];
-  shot.vx *= 1 - drag * elapsed;
-  shot.vy *= 1 - drag * elapsed;
+  shot.vx *= 1 - BRISTLE_DRAG * elapsed;
+  shot.vy *= 1 - BRISTLE_DRAG * elapsed;
+}
+
+function circle(shot, elapsed) {
+  steer(shot, shot.bend * elapsed);
+}
+
+// Sail out, hang, then blow off faster and faster.
+function billow(shot, elapsed) {
+  const hung = CREAM_LIFE - shot.life - CREAM_OUT_TIME;
+  if (hung < 0) return;
+  const push = hung < CREAM_HANG_TIME ? 0 : hung - CREAM_HANG_TIME + elapsed;
+  shot.vx = shot.gust.x * push;
+  shot.vy = shot.gust.y * push;
 }
 
 export function landShots(world) {
