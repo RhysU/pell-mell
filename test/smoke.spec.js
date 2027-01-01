@@ -111,10 +111,12 @@ const problems = [];
 
 test.beforeEach(({ page }) => {
   problems.length = 0;
+  // Firefox rejects whatever a page still awaits as it leaves.
+  const note = (text) => text.includes('Navigated away from page') || problems.push(text);
   page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
+    if (message.type() === 'error') note(message.text());
   });
-  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('pageerror', (error) => note(error.message));
   page.on('requestfailed', (request) => problems.push(request.url()));
   page.on('response', (response) => {
     if (!response.ok()) problems.push(`${response.status()} ${response.url()}`);
@@ -515,7 +517,7 @@ test('the title card names the level until he starts', async ({ page }) => {
   await expect(page.locator('#title')).toBeHidden();
 });
 
-test('the controls keep their place as the gesture bar goes', async ({ page }) => {
+test('the controls keep their place as the gesture bar goes', { tag: '@chromium' }, async ({ page }) => {
   const session = await page.context().newCDPSession(page);
   const setInset = (bottom) => session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
   const top = async () => (await page.locator('#pad').boundingBox()).y;

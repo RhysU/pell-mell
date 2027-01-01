@@ -22,10 +22,10 @@ export default defineConfig({
     },
     {
       name: 'firefox',
-      // Playwright drives several fingers and the clipboard in Chromium alone.
+      // Playwright drives several fingers, the clipboard, and the safe area in Chromium alone.
       grepInvert: /@chromium/,
-      // Open a window, since Firefox draws no WebGL without one.
-      use: { browserName: 'firefox', headless: false },
+      // Allow a software renderer. Firefox draws no WebGL without a display, even when headless.
+      use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } },
     },
   ],
   webServer: { command: 'node tools/serve.js', url: URL },
