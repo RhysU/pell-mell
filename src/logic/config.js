@@ -60,6 +60,9 @@ export const SNAKE_SHOT_GAP = 0.4;
 export const SNAKE_SHOT_SPEED = 3.5;
 export const SNAKE_ROUSE_RANGE = 8;
 
+export const CLUMP_RADIUS = 0.8;
+export const CLUMP_SPREAD = 32;
+
 export const GRASSHOPPER_HEALTH = 1;
 export const GRASSHOPPER_RADIUS = 0.45;
 export const GRASSHOPPER_REACH_HEIGHT = 1;

@@ -55,6 +55,8 @@ Set one heading per level. Count only movement toward it as progress, whether or
 Do not make the player navigate a course.
 Fence only the start and the bridge. Leave the rest open.
 Keep him out of the water. Slide him along the bank to the bridge.
+Grow tall grass over the green grass, thinly through the meadow, and far to either side. Let barks mow it down without stopping.
+Paint the hill as in the book: deep green, with daisies, thistles, dead trees, and a bare rosy trail.
 Leave the hilltop open on every side for the boss fight. Have the boss head off a puppy who runs away.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
@@ -158,7 +160,7 @@ Change the pattern at each stretch of the path:
 | Meadow | Snakes in numbers, to learn aiming |
 | Road | First grasshoppers, one at a time |
 | Bridge | Narrow, with snakes head on |
-| Green grass | Snakes hidden in tall clumps, with grasshoppers behind |
+| Green grass | Snakes hidden in a few of the tall clumps, with grasshoppers behind |
 | Hill | Both together, with the thickest fire |
 
 The boss is one sibling, a fifth larger than the puppy and armed with strawberry shortcake:

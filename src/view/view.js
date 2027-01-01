@@ -3,6 +3,7 @@ import { distanceBetween, turnBetween } from '../logic/geometry.js';
 import { patchUnder } from '../logic/hindrance.js';
 import { createLobs } from './lobs.js';
 import { createFoes } from './foes.js';
+import { createGrass } from './grass.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
 import { createLeaving } from './leaving.js';
@@ -31,6 +32,7 @@ export const createView = (canvas, art, level) => {
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
   const ground = createGround(art, level);
+  const grass = createGrass(art, level);
   const horizon = createHorizon(art);
   const prints = createPrints(level);
   const puppy = createPuppy(art);
@@ -48,6 +50,7 @@ export const createView = (canvas, art, level) => {
   scene.fog = new Fog(HAZE, FOG.near, FOG.far);
   scene.add(
     ground.object,
+    grass.object,
     horizon.object,
     prints.object,
     puppy.object,
@@ -77,6 +80,7 @@ export const createView = (canvas, art, level) => {
     pose.facing = lerpAngle(world.puppy.lastFacing, world.puppy.facing, alpha);
     aimCamera();
     ground.follow(pose.y);
+    grass.place(world.clumps);
     horizon.follow(pose);
     prints.follow(pose.y);
     puppy.place(pose, world.puppy, patchUnder(world, 'mire'));

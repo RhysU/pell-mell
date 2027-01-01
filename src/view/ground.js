@@ -1,11 +1,12 @@
 import {
-  BoxGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
+  BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { OPEN_REACH } from '../logic/config.js';
 import { goalOf, halfWidthAt } from '../logic/path.js';
 import { createRandom, nextRandom } from '../logic/random.js';
 import { cutout, tile } from './art.js';
 import { createRibbon } from './ribbon.js';
+import { scatter, scatterCrossed } from './scatter.js';
 import { layFlat } from './shapes.js';
 
 const REACH = 108;
@@ -23,14 +24,22 @@ const PLANTS = [
 const PATH_HALF_WIDTH = 6;
 const LOOKS = {
   fence: { path: 'path' },
-  meadow: { path: 'path', flowers: 120 },
+  meadow: { path: 'path', flowers: { names: ['daisy', 'marigold'], count: 120, spread: 6 } },
   road: { path: 'road' },
   bridge: { path: 'planks', water: 'water' },
-  grass: { path: 'lush', sides: 'lush', clumps: 60 },
-  hill: { path: 'gold', sides: 'gold' },
+  grass: { path: 'lush', sides: 'lush' },
+  hill: {
+    path: 'slope',
+    sides: 'slope',
+    trail: 'clay',
+    flowers: { names: ['daisy', 'daisy', 'thistle', 'aster', 'marigold'], count: 110, spread: 32 },
+    trees: 9,
+  },
 };
-const ORDER = { turf: 0, sides: 1, path: 2, plants: 3, water: 3.2, planks: 3.4, edges: 4, props: 6 };
-const CLUMP_SIZE = 1.7;
+const ORDER = { turf: 0, sides: 1, path: 2, plants: 3, trail: 3.1, water: 3.2, planks: 3.4, flowers: 3.6, edges: 4, props: 6 };
+const TREE = { width: 4.5, height: 5.5, least: 13, most: 34 };
+const TRAIL = { period: 24, short: 9 };
+const HILLTOP = 40;
 const FENCE = { y: -3.6, width: 72, height: 1.7, aspect: 4 };
 const HOLE = { y: -2.9, width: 2.6, height: 1.3 };
 const DESSERT = { beyond: 20, size: 5 };
@@ -49,19 +58,6 @@ const strip = (width, length, material, order) => {
 const createTurf = (texture, width) => {
   const map = tile(texture, width / PERIOD, (2 * REACH) / PERIOD);
   return strip(width, 2 * REACH, new MeshBasicMaterial({ map, ...FLAT }), ORDER.turf);
-};
-
-const scatter = (geometry, material, places) => {
-  const mesh = new InstancedMesh(geometry, material, places.length);
-  const spot = new Object3D();
-  places.forEach(({ x, y, height = 0, size = 1 }, i) => {
-    spot.position.set(x, height, -y);
-    spot.scale.setScalar(size);
-    spot.updateMatrix();
-    mesh.setMatrixAt(i, spot.matrix);
-  });
-  mesh.frustumCulled = false;
-  return mesh;
 };
 
 const steps = (gap, from, to) =>
@@ -83,35 +79,42 @@ const createPlants = (random, texture, { count, size, margin }) => {
   return mesh;
 };
 
-const createFlowers = (random, texture, count, { start, length, halfWidth }) => {
+const createFlowers = (random, texture, { count, spread }, from, to) => {
   const places = Array.from({ length: count }, () => ({
-    x: (2 * nextRandom(random) - 1) * halfWidth,
-    y: start + nextRandom(random) * length,
+    x: (2 * nextRandom(random) - 1) * spread,
+    y: from + nextRandom(random) * (to - from),
     size: 0.7 + nextRandom(random) * 0.6,
   }));
   const mesh = scatter(flowerGeometry(0.55), cutout(texture, FLAT), places);
-  mesh.renderOrder = ORDER.plants;
+  mesh.renderOrder = ORDER.flowers;
   return mesh;
 };
 
-// Cross two planes, so a clump shows from any side.
-const createClumps = (random, texture, count, { start, length, halfWidth }) => {
-  const places = Array.from({ length: count }, (_, i) => ({
-    x: (i % 2 ? 1 : -1) * (halfWidth + 1 + nextRandom(random) * 6),
-    y: start + nextRandom(random) * length,
-    height: CLUMP_SIZE / 2,
-    size: 0.8 + nextRandom(random) * 0.6,
-  }));
-  return [-1, 1].map((side) => {
-    const geometry = new PlaneGeometry(CLUMP_SIZE, CLUMP_SIZE).rotateY((side * Math.PI) / 4);
-    const mesh = scatter(geometry, cutout(texture, { side: DoubleSide }), places);
-    mesh.renderOrder = ORDER.props;
-    return mesh;
+const createTrees = (random, texture, count, { start, length }) =>
+  scatterCrossed(texture, TREE, Array.from({ length: count }, (_, i) => ({
+    x: (i % 2 ? 1 : -1) * (TREE.least + nextRandom(random) * (TREE.most - TREE.least)),
+    y: start + ((i + nextRandom(random)) / count) * length,
+  })));
+
+// Wind a bare trail up the hill, narrowing to a point near the top.
+const createTrail = (texture, { start, length }) => {
+  const middle = (y) => 1.8 * Math.sin((y - start) / 7) + 0.9 * Math.sin((y - start) / 3.1);
+  const top = start + length - TRAIL.short;
+  const reach = (y) => 3 * Math.sqrt((top - y) / (top - start));
+  return createRibbon(texture, {
+    from: start,
+    to: top,
+    left: (y) => middle(y) - reach(y),
+    right: (y) => middle(y) + reach(y),
+    order: ORDER.trail,
+    period: TRAIL.period,
+    across: 'edge',
+    fade: FADE,
   });
 };
 
 const createStretch = (art, level, random, stretch) => {
-  const { path, sides, water, flowers, clumps } = LOOKS[stretch.look];
+  const { path, sides, water, trail, flowers, trees } = LOOKS[stretch.look];
   const last = stretch === level.stretches.at(-1);
   const from = stretch.start;
   const end = from + stretch.length;
@@ -125,9 +128,10 @@ const createStretch = (art, level, random, stretch) => {
     sides && lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE),
     water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE),
     water && lay(water, far, ORDER.water, end, 0),
-    flowers && createFlowers(random, art.daisy, flowers, stretch),
-    flowers && createFlowers(random, art.marigold, flowers, stretch),
-    ...(clumps ? createClumps(random, art.clump, clumps, stretch) : []),
+    trail && createTrail(art[trail], stretch),
+    ...(flowers?.names ?? []).map((name) =>
+      createFlowers(random, art[name], flowers, from, last ? end + HILLTOP : end)),
+    ...(trees ? createTrees(random, art.tree, trees, stretch) : []),
   ].filter(Boolean);
 };
 

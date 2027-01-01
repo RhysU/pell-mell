@@ -1,7 +1,7 @@
 import { Group, Mesh, PlaneGeometry } from 'three';
 import { CROAK_GAP } from '../logic/config.js';
-import { createSkin, cutout, wear } from './art.js';
-import { createLeapers, TILT } from './leapers.js';
+import { createSkin, wear } from './art.js';
+import { createLeapers } from './leapers.js';
 import { createLizards } from './lizards.js';
 import { createPool } from './pool.js';
 import { createShadow, layFlat, lerp, shadowMaterial } from './shapes.js';
@@ -15,7 +15,6 @@ const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
 const SWELL_TIME = 0.6;
 const SPIDER = { size: 2.9, joints: 12, height: 0.06, arch: 0.42, stepRate: 40 };
 const CRAWL_STEPS = 2.5;
-const CLUMP = { size: 1.9, lift: 0.6 };
 
 const createSnakes = (art) => {
   const length = SNAKE.joints * SNAKE.gap;
@@ -23,26 +22,20 @@ const createSnakes = (art) => {
   const skins = { head: createSkin(art['snake-head']), body: createSkin(art['snake-body']) };
   const shade = shadowMaterial.clone();
   shade.map = art['snake-body'];
-  const clumpGeometry = new PlaneGeometry(CLUMP.size, CLUMP.size);
-  const clumpMaterial = cutout(art.clump);
   const pool = createPool(() => {
     const head = new Mesh(headGeometry);
     const ribbon = new PlaneGeometry(SNAKE.width, length, 2, SNAKE.joints).translate(0, -length / 2, 0);
     const body = new Mesh(layFlat(ribbon));
     const shadow = createShadow(ribbon, shade);
     const figure = new Group().add(shadow, body, head);
-    const clump = new Mesh(clumpGeometry, clumpMaterial);
     figure.scale.setScalar(SNAKE.scale);
-    clump.rotation.order = 'YXZ';
-    clump.position.y = CLUMP.lift;
-    clump.renderOrder = 7;
     head.position.set(0, SNAKE.height + 0.05, -SNAKE_HEAD.ahead);
     body.position.y = SNAKE.height;
     shadow.scale.y = 0;
     head.renderOrder = 7;
     body.renderOrder = 7;
     for (const mesh of figure.children) mesh.frustumCulled = false;
-    return { object: new Group().add(figure, clump), figure, clump, head, body };
+    return { object: figure, head, body };
   });
   return { ...pool, pose: (parts, ...rest) => poseSnake(parts, skins, ...rest) };
 };
@@ -59,13 +52,10 @@ const bend = ({ attributes: { position } }, age) => {
   position.needsUpdate = true;
 };
 
-// Let the tail stick out of the grass that hides a snake.
-const poseSnake = ({ object, figure, clump, head, body }, skins, foe, alpha, cameraFacing) => {
+const poseSnake = ({ object, head, body }, skins, foe, alpha) => {
   object.position.x = lerp(foe.lastX, foe.x, alpha);
   object.position.z = -lerp(foe.lastY, foe.y, alpha);
-  figure.rotation.y = -foe.facing;
-  clump.visible = foe.hidden;
-  clump.rotation.set(TILT - Math.PI / 2, -cameraFacing, 0);
+  object.rotation.y = -foe.facing;
   bend(body.geometry, foe.age);
   wear(head, skins.head, foe);
   wear(body, skins.body, foe);
