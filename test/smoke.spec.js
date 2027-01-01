@@ -666,6 +666,35 @@ test('?boss starts at the boss, and felling him wins the dessert', async ({ page
   await expect(page.locator('#dessert')).toBeVisible();
 });
 
+test('each boss alerts him from beyond the screen, then runs into view', async ({ page }) => {
+  const edge = page.locator('.alert:not(#notice):visible');
+  for (const [level, count] of [[1, 1], [2, 1], [3, 2]]) {
+    await open(page, `?level=${level}&boss&god`);
+    await expect(edge).toHaveCount(count);
+    await expect(page.locator('#notice')).toBeVisible();
+    await start(page);
+    await expect(edge).toHaveCount(0);
+  }
+});
+
+test('the dessert alerts him as he nears it, and from beyond the screen', async ({ page }) => {
+  await open(page, '?god');
+  await start(page);
+  const stand = (facing) => page.evaluate(async (facing) => {
+    const { dessertSpot } = await import(new URL('src/logic/path.js', location));
+    const { world } = window.pellMell.run;
+    Object.assign(world, { spawnClock: 1e6, foes: [] });
+    Object.assign(world.puppy, { x: 0, y: dessertSpot(world.level).y - 25, facing });
+  }, facing);
+  const edge = page.locator('.alert:not(#notice):visible');
+  await stand(0);
+  await expect(page.locator('#notice')).toBeVisible();
+  await expect(page.locator('#notice')).toBeHidden();
+  await expect(edge).toHaveCount(0);
+  await stand(Math.PI);
+  await expect(edge).toHaveCount(1);
+});
+
 test('a win leads to the next level, with every life back', async ({ page }) => {
   await open(page, '?boss&lives=4');
   await start(page);

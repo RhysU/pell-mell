@@ -127,6 +127,7 @@ Spinning free of a blanket takes one full turn, either way.
 Alert the player to danger with an icon, like a ! above a head.
 Draw an eye, an ear, or a nose to match the level's sense. Point it toward the danger.
 Mark threats beyond the screen at its edge. Keep the marks above the buttons.
+Alert him to the dessert the same way as he nears it, and mark it at the edge until he wins it.
 The senses come from the story: "I see something!", "I hear something!", "I smell something!"
 Do not quote the lines.
 
@@ -149,6 +150,7 @@ Keep the dessert weapons as desserts.
 
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
+Run each in from beyond the side of the screen, under the same alert as any enemy. Bring a pair from both sides at once.
 They fight with weapons based on the level's dessert.
 Each also shoots like both of his level's monsters, picking one by chance each time.
 Keep a small sanctuary around the dessert, where nothing they lob lands or spreads. Their shots still cross it.

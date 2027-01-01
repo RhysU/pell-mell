@@ -1,8 +1,9 @@
 import { stepBarks } from './barks.js';
 import {
-  ENDING_TIME, FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, MAX_POKINESS, TICK, WIN_TIME,
+  DESSERT_RANGE, ENDING_TIME, FIRST_SPAWN_TIME, LIVES, LULL_TIME, MAX_HEALTH, MAX_POKINESS, TICK, WIN_TIME,
 } from './config.js';
 import { agePuffs, landBarks, stepFoes, touchPuppy } from './foes.js';
+import { distanceBetween } from './geometry.js';
 import { cutGrass, growGrass } from './grass.js';
 import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
@@ -10,7 +11,7 @@ import { dryPatches, stepLobs } from './lobs.js';
 import {
   barkAtShadow, createMother, isHeartCaught, isLoved, rouseMother, startScold, stepEnding, stepMother, stepScold,
 } from './mother.js';
-import { goalOf } from './path.js';
+import { dessertSpot, goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
 import { createRandom } from './random.js';
 import { landShots, moveShots } from './shots.js';
@@ -27,6 +28,7 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
     lives,
     atBoss: boss || Boolean(phases),
     mother: phases ? createMother() : null,
+    dessert: null,
     won: false,
     over: false,
     god,
@@ -66,7 +68,17 @@ function play(world, input) {
   landShots(world);
   touchPuppy(world);
   blockPuppy(world);
+  senseDessert(world);
   settle(world);
+}
+
+// Sense the dessert once he nears it, and keep track of it through the fight.
+function senseDessert(world) {
+  const { level, puppy, atBoss, dessert } = world;
+  if (!level.dessert) return;
+  const spot = dessertSpot(level);
+  const isSensed = atBoss || distanceBetween(spot, puppy) <= DESSERT_RANGE;
+  world.dessert = isSensed ? { ...spot, age: (dessert?.age ?? 0) + TICK } : null;
 }
 
 function settle(world) {

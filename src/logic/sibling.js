@@ -1,6 +1,8 @@
 import { ARMS } from './arms.js';
 import {
-  BOSS_DISTANCE,
+  APPROACH_ANGLE,
+  APPROACH_DISTANCE,
+  APPROACH_SPEED,
   BRACE_TIME,
   CHARGE_SPEED,
   CHARGE_TIME,
@@ -15,6 +17,7 @@ import {
   PAIR_PROWL_TIME,
   POUNCE_HEIGHT,
   POUNCE_TIME,
+  PROWL_DISTANCE,
   PROWL_SPEED,
   PROWL_SWING,
   PROWL_TIME,
@@ -24,11 +27,10 @@ import {
 import { angleTo, clamp, distanceBetween, placeAt, spotToward, turnBetween } from './geometry.js';
 import { shovePuppy } from './hindrance.js';
 import { followArc, startLeap } from './leap.js';
-import { goalOf } from './path.js';
 import { nextRandom } from './random.js';
 import { fireRing } from './shots.js';
 
-const PHASES = { prowl, volley, pounce, brace, charge };
+const PHASES = { approach, prowl, volley, pounce, brace, charge };
 
 export const sibling = {
   radius: SIBLING_RADIUS,
@@ -37,7 +39,7 @@ export const sibling = {
   bump: shove,
 };
 
-// Start them across the puppy's aim, so standing to shoot misses.
+// Bring a lone one in from either side, and a pair from both.
 export function createSiblings(world) {
   const { siblings } = world.level;
   const hands = siblings.length > 1 ? dealPatterns(world) : siblings.map((name) => ARMS[name].patterns);
@@ -51,14 +53,15 @@ function dealPatterns({ level, random }) {
   return swap ? hands.reverse() : hands;
 }
 
-// Keep a pair apart by lane, and stagger their attacks.
+// Keep a pair apart by lane.
 function createSibling(world, name, lane, patterns) {
-  const { level, puppy } = world;
-  const spot = spotToward({ x: puppy.x, y: goalOf(level) }, lane * LANE_ANGLE, BOSS_DISTANCE - Math.abs(lane));
-  const sibling = {
+  const { level, puppy, random } = world;
+  const side = Math.sign(lane) || pickSide(random);
+  const spot = spotToward(puppy, puppy.facing + side * APPROACH_ANGLE, APPROACH_DISTANCE);
+  return {
     kind: 'sibling',
     ...placeAt(spot),
-    facing: Math.PI,
+    facing: angleTo(spot, puppy),
     name,
     lane,
     patterns,
@@ -67,17 +70,29 @@ function createSibling(world, name, lane, patterns) {
     hurt: 0,
     height: 0,
     lastHeight: 0,
-    phase: 'prowl',
-    clock: lane,
+    phase: 'approach',
+    clock: 0,
     round: 0,
   };
-  pickProwl(world, sibling);
-  return sibling;
+}
+
+function pickSide(random) {
+  return nextRandom(random) < 0.5 ? -1 : 1;
 }
 
 function step(world, sibling, elapsed) {
   sibling.clock += elapsed;
   PHASES[sibling.phase](world, sibling, elapsed);
+}
+
+// Run up to the puppy, then start to circle him. A pair arrives together, and staggers its attacks.
+function approach(world, sibling, elapsed) {
+  const { puppy } = world;
+  sibling.facing = angleTo(sibling, puppy);
+  Object.assign(sibling, spotToward(sibling, sibling.facing, APPROACH_SPEED * elapsed));
+  if (distanceBetween(sibling, puppy) > PROWL_DISTANCE) return;
+  startProwl(world, sibling);
+  sibling.clock = sibling.lane;
 }
 
 function prowl(world, sibling, elapsed) {
@@ -126,7 +141,7 @@ function stroll(world, sibling, elapsed) {
 
 // Circle the puppy either way, so his aim must follow.
 function pickProwl({ random, puppy }, sibling) {
-  const side = nextRandom(random) < 0.5 ? -1 : 1;
+  const side = pickSide(random);
   const swing = PROWL_SWING.least + nextRandom(random) * (PROWL_SWING.most - PROWL_SWING.least);
   sibling.prowlTo = spotToward(puppy, angleTo(puppy, sibling) + side * swing, ARMS[sibling.name].distance);
 }

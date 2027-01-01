@@ -173,7 +173,10 @@ export const createView = (canvas, art, level) => {
     return hint;
   };
 
-  const threats = () => world.foes
+  // Alert him to the dessert like a foe, until he wins it.
+  const sensed = () => (world.dessert && !world.won ? [world.dessert, ...world.foes] : world.foes);
+
+  const threats = () => sensed()
     .filter(({ x, y, height = 0, hidden }) => !hidden && !isInView(x, height, y))
     .sort((a, b) => distanceBetween(a, pose) - distanceBetween(b, pose))
     .map(({ x, y }) => ({ angle: angleTo(x, y) }));
@@ -181,7 +184,7 @@ export const createView = (canvas, art, level) => {
   // Leave the heart in plain sight.
   const notice = () => {
     if (world.mother?.act === 'dangle') return null;
-    const foe = world.foes.findLast(({ age, hidden }) => !hidden && age < NOTICE_TIME);
+    const foe = sensed().findLast(({ age, hidden }) => !hidden && age < NOTICE_TIME);
     if (!foe) return null;
     project(pose.x, NOTICE_HEIGHT, pose.y);
     return {
