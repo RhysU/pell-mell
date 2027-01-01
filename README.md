@@ -33,3 +33,9 @@ Run `npm start` to serve the game at http://localhost:8123/pell-mell/.
 
 GitHub Actions stamps the build ID and publishes `main` once its tests pass.
 Commit `index.html` unstamped.
+
+## Trademarks
+
+Pell-mell is an unofficial parody of The Poky Little Puppy.
+Penguin Random House LLC owns the book and the Golden Books marks.
+It neither made nor endorses this game.
