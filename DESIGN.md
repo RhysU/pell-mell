@@ -368,6 +368,7 @@ Build a no-install web game that loads straight from GitHub:
 - Letter everything in Grandstander, kept in the repository under its open license.
 - Show the build ID and frame rate in the lower left as a faint monospace overlay, such as "a3763e7 vibing at 60 fps".
 - Use no build step. Serve plain HTML and JavaScript modules as committed, but for a build ID stamped on publishing.
+- Cap the controls at the width of a phone, and center them on a larger screen.
 - Support current Android Chrome. Test on a Samsung Galaxy S25.
 - Describe levels as data. Share one path and one engine among them.
 - Keep browser gestures from ending a run.

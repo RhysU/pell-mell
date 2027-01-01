@@ -503,6 +503,28 @@ test('the title card names the level until he starts', async ({ page }) => {
   await expect(page.locator('#title')).toBeHidden();
 });
 
+test('the controls keep their place as the gesture bar goes', async ({ page }) => {
+  const session = await page.context().newCDPSession(page);
+  const setInset = (bottom) => session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
+  const top = async () => (await page.locator('#pad').boundingBox()).y;
+  await setInset(24);
+  await open(page);
+  const waiting = await top();
+  await setInset(0);
+  await start(page);
+  expect(await top()).toBe(waiting);
+});
+
+test('the controls stay phone-sized and centered on a larger screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await open(page);
+  for (const id of ['#pad', '#volumes']) {
+    const { x, width } = await page.locator(id).boundingBox();
+    expect(width).toBe(430);
+    expect(x + width / 2).toBe(590);
+  }
+});
+
 test('the bar names the stretch and fills', async ({ page }) => {
   await open(page);
   await start(page);
