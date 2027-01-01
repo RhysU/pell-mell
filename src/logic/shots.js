@@ -10,7 +10,7 @@ import {
   MISS_RADIUS,
   PUPPY_RADIUS,
 } from './config.js';
-import { distanceBetween, fly, launch } from './geometry.js';
+import { distanceBetween, fly, launch, steer } from './geometry.js';
 import { blanketPuppy, creamPuppy } from './hindrance.js';
 import { chargePokiness, hurtPuppy } from './puppy.js';
 import { nextRandom } from './random.js';
@@ -27,7 +27,7 @@ const KINDS = {
   chase: STING,
   bristle: { ...STING, steer: slowDown },
   cream: { radius: CREAM_RADIUS, land: creamPuppy, steer: billow },
-  blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
+  blanket: { radius: BLANKET_RADIUS, land: blanketPuppy, steer: circle },
 };
 
 export function fireShot(world, foe, angle, { kind, speed, life = FOE_SHOT_LIFE, ...traits }) {
@@ -54,6 +54,10 @@ export function moveShots(world, elapsed) {
 function slowDown(shot, elapsed) {
   shot.vx *= 1 - BRISTLE_DRAG * elapsed;
   shot.vy *= 1 - BRISTLE_DRAG * elapsed;
+}
+
+function circle(shot, elapsed) {
+  steer(shot, shot.bend * elapsed);
 }
 
 // Sail out, hang, then blow off faster and faster.

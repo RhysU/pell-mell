@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ARMS } from '../src/logic/arms.js';
-import { CREAM_COUNT, CREAM_HANG_TIME, CREAM_OUT_TIME, SNAKE_WEAVE_ANGLE, SNAP_FAN, SPIT_FAN } from '../src/logic/config.js';
-import { angleTo, turnBetween } from '../src/logic/geometry.js';
+import {
+  CREAM_COUNT,
+  CREAM_HANG_TIME,
+  CREAM_OUT_TIME,
+  SNAKE_WEAVE_ANGLE,
+  SNAP_FAN,
+  SPIT_FAN,
+  TICK,
+} from '../src/logic/config.js';
+import { angleTo, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { snap } from '../src/logic/lizard.js';
+import { moveShots } from '../src/logic/shots.js';
 import { spit } from '../src/logic/spider.js';
 import { assertClose, hold, IDLE, movePuppy, quietWorld } from './helpers.js';
 
@@ -37,8 +46,18 @@ test('the stream weaves to both sides of the puppy', () => {
   assert.ok(sweeps.every((sweep) => Math.abs(sweep) <= SNAKE_WEAVE_ANGLE + 1e-9));
 });
 
-test('the blanket flies straight at him', () => {
-  sweepsOf(blanket.launch).forEach((sweep) => assertClose(sweep, 0));
+test('the blanket circles through him and back to its thrower', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: -2, y: 50 });
+  blanket.launch(world, FOE, 0);
+  const [shot] = world.shots;
+  const gaps = [];
+  while (world.shots.length > 0) {
+    moveShots(world, TICK);
+    gaps.push(distanceBetween(shot, world.puppy));
+  }
+  assert.ok(Math.min(...gaps) < 0.1);
+  assert.ok(distanceBetween(shot, FOE) < 0.2);
 });
 
 test('the cream scatters, hangs, then blows his way all at once', () => {

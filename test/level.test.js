@@ -337,20 +337,16 @@ test('a slick lets a standing puppy set off the way he faces', () => {
   assert.ok(world.puppy.y < 50);
 });
 
-function addCream(world) {
-  addShot(world, world.puppy, 0, 0, 'cream').gust = { x: 0, y: 0 };
-}
-
 test('one hindrance at a time', () => {
   assert.ok(Math.abs(skidFrom({ blanketed: true })) < 0.01);
   const world = quietWorld();
-  addCream(world);
+  addShot(world, world.puppy, 0, 0, 'cream');
   stepWorld(world, IDLE);
   assert.ok(world.puppy.cream > 0);
   addShot(world, world.puppy, 0, 0, 'blanket');
   stepWorld(world, IDLE);
   assert.deepEqual([world.puppy.blanketed, world.puppy.cream], [true, 0]);
-  addCream(world);
+  addShot(world, world.puppy, 0, 0, 'cream');
   stepWorld(world, IDLE);
   assert.equal(world.puppy.cream, 0);
   assert.equal(world.puppy.health, MAX_HEALTH);
@@ -374,7 +370,7 @@ test('cream speeds up the world, and Poky more than makes up for it', () => {
 test('cream and Poky each run their own time', () => {
   const world = quietWorld();
   world.puppy.pokiness = LETTER_POKINESS;
-  addCream(world);
+  addShot(world, world.puppy, 0, 0, 'cream');
   stepWorld(world, POKY);
   hold(world, IDLE, CREAM_TIME + TICK);
   assert.deepEqual([world.puppy.cream, world.slow], [0, true]);
