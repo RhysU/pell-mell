@@ -260,7 +260,8 @@ export const TEASE_RANGE = 3;
 export const BEAT_GAP = 1.3;
 export const BEAT_SPEED = 3;
 export const HUSH_RANGE = 3;
-export const SCOLD_TIME = 1.6;
+export const HURL_TIME = 1.3;
+export const READ_TIME = 0.9;
 
 // End in silence. Count from the last heart.
 export const RETREAT_TIME = 1;

@@ -8,7 +8,7 @@ import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
 import { dryPatches, stepLobs } from './lobs.js';
 import {
-  barkAtShadow, createMother, isHeartCaught, rouseMother, startScold, stepEnding, stepMother, stepScold,
+  barkAtShadow, createMother, isHeartCaught, isLoved, rouseMother, startScold, stepEnding, stepMother, stepScold,
 } from './mother.js';
 import { goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
@@ -80,13 +80,13 @@ function settle(world) {
 // Each heart ends a phase and heals him. The last one wins her love.
 function settleHeart(world) {
   if (!isHeartCaught(world)) return;
-  const { mother, level, puffs } = world;
+  const { mother, puffs } = world;
   puffs.push({ x: mother.heart.x, y: mother.heart.y, age: 0 });
   mother.hearts += 1;
   world.puppy.blanketed = false;
   meetBoss(world);
-  if (mother.hearts < level.phases.length) startScold(world);
-  else endIt(world);
+  if (isLoved(world)) mother.health = 0;
+  startScold(world);
 }
 
 function endIt(world) {
@@ -94,11 +94,12 @@ function endIt(world) {
   world.lull = ENDING_TIME;
 }
 
-// Let him read her new sign.
+// Let her scold him, then go on or end.
 function heed(world) {
   agePuffs(world, TICK);
   world.leaving.age += TICK;
   stepScold(world);
+  if (world.mother.scold === 0 && isLoved(world)) endIt(world);
 }
 
 function fall(world) {

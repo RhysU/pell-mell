@@ -60,16 +60,16 @@ const createSign = ({ sign: { image } }, level) => {
   let shown;
   // Face into the yard.
   mesh.rotation.y = Math.PI;
+  mesh.position.z = -(FENCE_LINE + SIGN.ahead);
   mesh.renderOrder = 7;
   return {
     object: mesh,
-    place: (text, x, tick) => {
+    place: (text, tick) => {
       mesh.visible = text !== null;
       if (text !== shown) raisedAt = tick;
       shown = text;
       if (text === null) return;
       mesh.material = skins[text];
-      mesh.position.set(x, 0, -(FENCE_LINE + SIGN.ahead));
       mesh.scale.y = Math.min(1, (tick - raisedAt + 1) / SIGN.riseTicks);
     },
   };
@@ -147,7 +147,7 @@ export const createMother = (art, level) => {
 
   const place = (world, pose, alpha, camera) => {
     const { mother, tick } = world;
-    sign.place(wordsOf(world), mother.post, tick);
+    sign.place(wordsOf(world), tick);
     loom.place(mother, alpha);
     heart.place(mother, alpha, camera);
     bed.place(pose, isTucked(world));

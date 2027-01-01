@@ -9,6 +9,7 @@ import {
   FLING_FAR,
   FLING_NEAR,
   HEART_RADIUS,
+  HURL_TIME,
   HURT_TIME,
   HUSH_RANGE,
   LOB_TIME,
@@ -17,20 +18,21 @@ import {
   LOOM_SWING,
   LOWER_TIME,
   PUPPY_RADIUS,
+  READ_TIME,
   RETREAT_SPEED,
   RETREAT_TIME,
-  SCOLD_TIME,
   SHADOW_GROWTH,
   SHADOW_RADIUS,
+  SHOVE_TIME,
   STRING_HEIGHT,
   TEASE_RANGE,
   TICK,
-  TURN_SPEED,
   YANK_TIME,
 } from './config.js';
 import { angleTo, approach, distanceBetween, placeAt, rememberPlace, spotToward, turnBetween } from './geometry.js';
 import { landingSpot } from './leap.js';
 import { dropLob, lob } from './lobs.js';
+import { goalOf } from './path.js';
 import { nextRandom } from './random.js';
 import { fireRing } from './shots.js';
 import { sin } from './trig.js';
@@ -42,7 +44,7 @@ const FLIGHT = { time: LOB_TIME, near: FLING_NEAR, far: FLING_FAR };
 export function createMother() {
   return {
     hearts: 0, teased: false, x: 0, lastX: 0, reach: FENCE_LINE, lastReach: FENCE_LINE, pace: 0, hurt: 0,
-    scold: 0, ending: 0,
+    scold: 0, hurled: null, ending: 0,
   };
 }
 
@@ -52,8 +54,8 @@ export function phaseOf({ level: { phases }, mother: { hearts } }) {
 
 // Begin a phase, or begin it again after a fall.
 export function rouseMother(world) {
-  const { mother, puppy } = world;
-  Object.assign(mother, { post: puppy.x, flingClock: FIRST_FLING_TIME, dropClock: FIRST_FLING_TIME });
+  const { mother } = world;
+  Object.assign(mother, { flingClock: FIRST_FLING_TIME, dropClock: FIRST_FLING_TIME });
   guardWith(mother, phaseOf(world).health);
 }
 
@@ -191,32 +193,48 @@ function drop(world, kind) {
   dropLob(world, kind, spotToward(puppy, nextRandom(random) * 2 * Math.PI, distance));
 }
 
-function turnHome({ mother, puppy }, speed) {
-  const away = turnBetween(puppy.facing, angleTo(puppy, { x: mother.post, y: FENCE_LINE }));
-  puppy.facing += approach(0, away, speed * TICK);
+export function isLoved({ level, mother }) {
+  return mother.hearts === level.phases.length;
 }
 
-// Hold everything between phases.
-export function startScold({ mother, puppy }) {
-  mother.scold = SCOLD_TIME;
-  Object.assign(puppy, { speed: 0, turnRate: 0 });
-}
-
-// Turn him to her new sign as her shadow grows.
-export function stepScold(world) {
+// Hold everything between phases, and hurl him back from the fence.
+export function startScold(world) {
   const { mother, puppy } = world;
+  const { x, y, facing } = puppy;
+  mother.scold = HURL_TIME + pauseOf(world);
+  mother.hurled = { x, y };
+  Object.assign(puppy, { speed: 0, turnRate: 0, pushX: 0, pushY: 0, tumble: turnBetween(facing, Math.PI) });
+}
+
+// Let him read each new sign. No sign follows the last heart.
+function pauseOf(world) {
+  return isLoved(world) ? 0 : READ_TIME;
+}
+
+export function stepScold(world) {
+  const { mother } = world;
   mother.scold = Math.max(0, mother.scold - TICK);
-  rememberPlace(puppy);
-  puppy.lastFacing = puppy.facing;
-  turnHome(world, TURN_SPEED);
+  hurl(world, Math.max(0, mother.scold - pauseOf(world)) / HURL_TIME);
   loom(world, TICK);
 }
 
-// Turn him home, and pull her shadow back behind the fence.
-export function stepEnding(world) {
-  const { mother } = world;
+// Tumble him back to where he began, fast at first, to land facing her.
+function hurl({ mother: { hurled }, puppy, level }, left) {
+  const share = left * left;
+  const startY = goalOf(level);
+  rememberPlace(puppy);
+  puppy.lastFacing = puppy.facing;
+  Object.assign(puppy, {
+    x: hurled.x * share,
+    y: startY + (hurled.y - startY) * share,
+    facing: Math.PI - puppy.tumble * share,
+    shoved: SHOVE_TIME * left,
+  });
+}
+
+// Pull her shadow back behind the fence.
+export function stepEnding({ mother }) {
   mother.ending += TICK;
   rememberLoom(mother);
-  turnHome(world, TURN_SPEED / 2);
   if (mother.ending > RETREAT_TIME) mother.reach = approach(mother.reach, FENCE_LINE, RETREAT_SPEED * TICK);
 }

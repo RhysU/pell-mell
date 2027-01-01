@@ -551,6 +551,7 @@ test('the last level offers itself again', async ({ page }) => {
   await expect(page.locator('#love .won')).toHaveCount(0);
   await start(page);
   await winHerLove(page);
+  await expect(page.locator('#shove')).toContainText('So you’re the little puppies!');
   await expect(page.locator('#love .won')).toHaveCount(3);
   await expect(page.locator('#controls')).toHaveCSS('opacity', '0');
   await skipToEnd(page);

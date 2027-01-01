@@ -8,21 +8,23 @@ import {
   FENCE_LINE,
   FLING_FAR,
   FLING_NEAR,
+  HURL_TIME,
   HUSH_RANGE,
   LOB_TIME,
   LOOM_SWING,
   LOWER_TIME,
   MAX_HEALTH,
   MAX_POKINESS,
-  SCOLD_TIME,
+  READ_TIME,
   STRING_HEIGHT,
   TICK,
   TICK_RATE,
   YANK_TIME,
 } from '../src/logic/config.js';
-import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geometry.js';
+import { distanceBetween, launch } from '../src/logic/geometry.js';
 import { dropLob, lob } from '../src/logic/lobs.js';
 import { headOf, phaseOf } from '../src/logic/mother.js';
+import { goalOf } from '../src/logic/path.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { cuesOf } from '../src/sound/cues.js';
 import { hold, hushPuppy, IDLE, movePuppy } from './helpers.js';
@@ -205,22 +207,25 @@ test('the heart holds its fire while he is near', () => {
   assert.equal(world.mother.act, 'dangle');
 });
 
-test('a heart holds the fight still while he turns to her new sign', () => {
-  const world = calmWorld({ god: true });
-  world.mother.teased = true;
-  world.puppy.blanketed = true;
-  takeHeart(world);
-  const { puppy, mother } = world;
-  const { x, y } = puppy;
-  puppy.facing = 0;
-  assert.ok(!puppy.blanketed && mother.scold > 0);
-  hold(world, { ...IDLE, forward: 1, turn: 1 }, SCOLD_TIME - 2 * TICK, () => {
-    assert.deepEqual([puppy.x, puppy.y, world.barks, world.lobs, cuesOf(world)], [x, y, [], [], []]);
-  });
-  const sign = angleTo(puppy, { x: mother.post, y: FENCE_LINE });
-  assert.ok(Math.abs(turnBetween(puppy.facing, sign)) < 1e-9);
-  hold(world, { ...IDLE, forward: 1 }, 0.5);
-  assert.ok(puppy.y < y);
+test('each heart tumbles him back to the start, then lets him read her new sign', () => {
+  for (const hearts of [0, 1, 2]) {
+    const world = calmWorld({ god: true });
+    Object.assign(world.mother, { hearts, teased: true });
+    world.puppy.blanketed = true;
+    takeHeart(world);
+    const { puppy } = world;
+    const input = { ...IDLE, forward: 1, turn: 1 };
+    assert.ok(!puppy.blanketed);
+    hold(world, input, HURL_TIME - 2 * TICK, () => {
+      assert.ok(puppy.y > puppy.lastY && puppy.shoved > 0);
+      assert.deepEqual([world.barks, world.lobs, cuesOf(world)], [[], [], []]);
+    });
+    hold(world, input, 4 * TICK);
+    assert.deepEqual([puppy.x, puppy.y, puppy.facing, puppy.shoved], [0, goalOf(world.level), Math.PI, 0]);
+    assert.equal(world.won, hearts === 2);
+    hold(world, input, READ_TIME / 2);
+    assert.equal(puppy.y, goalOf(world.level));
+  }
 });
 
 test('she snatches the heart straight up', () => {
@@ -270,13 +275,10 @@ test('the third heart ends in silence', () => {
     calm(world);
   }
   assert.ok(world.won && !world.over);
-  world.puppy.facing = 0;
   hold(world, IDLE, ENDING_TIME - 1, () => {
     assert.deepEqual([world.foes, world.shots, world.lobs, cuesOf(world)], [[], [], [], []]);
   });
   assert.equal(world.mother.reach, FENCE_LINE);
-  const home = angleTo(world.puppy, { x: world.mother.post, y: FENCE_LINE });
-  assert.ok(Math.abs(turnBetween(world.puppy.facing, home)) < 1e-9);
   hold(world, IDLE, 1 + TICK);
   assert.ok(world.over);
 });
