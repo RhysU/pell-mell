@@ -91,8 +91,13 @@ export const SIBLING_REACH_HEIGHT = 0.85;
 export const PROWL_SPEED = 4;
 export const PROWL_SWING = { least: 0.8, most: 1.6 };
 export const PROWL_TIME = 1.4;
+export const PAIR_PROWL_TIME = 2.8;
 export const PROWL_DISTANCE = 8;
 export const BOSS_DISTANCE = 12;
+// Give a pair a lane each, and the cook a wider circle than the bully.
+export const LANE_ANGLE = 1;
+export const COOK_DISTANCE = 9;
+export const BULLY_DISTANCE = 6;
 export const CHASE_RANGE = 12;
 export const CHASE_LEAD = 3.5;
 export const MERCY_TIME = 4;
@@ -150,6 +155,16 @@ export const CHARGE_SPEED = 9;
 export const CHARGE_TIME = 1.2;
 export const SHOVE_SPEED = 18;
 export const SHOVE_TIME = 1;
+export const HERD_TURN = 1.2;
+
+export const PUDDINGS = 5;
+export const PUDDING_GAP = 0.3;
+export const PUDDING_BOWLS = 2;
+export const SHED_RINGS = 2;
+export const SHED_RING_GAP = 0.6;
+export const BOSS_SHED_SPEED = 8;
+export const SNAPS = 2;
+export const SNAP_GAP = 0.9;
 
 export const TOAD_HEALTH = 1;
 export const TOAD_RADIUS = 0.55;
@@ -184,3 +199,32 @@ export const WEB_RADIUS = 0.3;
 export const WEB_AHEAD = 1.3;
 export const WEB_REACH = 5.5;
 export const WEB_SLANT = 0.6;
+
+export const CATERPILLAR_HEALTH = 3;
+export const CATERPILLAR_RADIUS = 0.6;
+export const CATERPILLAR_DISTANCE = 17;
+export const CRAWL_SPEED = 1;
+export const CRAWL_SLANT = 2;
+export const SHED_GAP = 2.2;
+export const SHED_RANGE = 15;
+export const SHED_COUNT = 9;
+export const SHED_SPEED = 4;
+// Bristles drift to a stop and linger.
+export const BRISTLE_DRAG = 1;
+export const BRISTLE_LIFE = 7;
+
+export const LIZARD_HEALTH = 1;
+export const LIZARD_RADIUS = 0.5;
+export const LIZARD_AHEAD_DISTANCE = 15;
+export const LIZARD_BEHIND_DISTANCE = 12;
+export const LIZARD_DISTANCE = 6;
+export const LIZARD_BERTH = 0.9;
+export const LIZARD_STOP_ANGLE = 0.3;
+export const DART_SPEED = 9;
+export const DART_LEAD = 0.6;
+export const DART_TIME = 3;
+export const SNAP_TIME = 0.6;
+export const POISE_TIME = 2;
+export const SNAP_COUNT = 5;
+export const SNAP_FAN = 0.4;
+export const SNAP_SPEED = 4.5;

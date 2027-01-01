@@ -4,7 +4,13 @@ const NAMES = [
   'bark',
   'board',
   'bowl',
+  'bully-leap',
+  'bully-stand',
+  'caterpillar',
+  'caterpillar-hump',
   'clump',
+  'cook-leap',
+  'cook-stand',
   'cream',
   'custard',
   'daisy',
@@ -18,6 +24,7 @@ const NAMES = [
   'hopper-leap',
   'hopper-rest',
   'horizon',
+  'lizard',
   'lush',
   'marigold',
   'meadow',
@@ -30,6 +37,7 @@ const NAMES = [
   'pellet-pink',
   'pellet-pink-lit',
   'planks',
+  'pudding',
   'puddle',
   'puff',
   'puppy-curl',
@@ -42,14 +50,14 @@ const NAMES = [
   'shortcake',
   'shover-leap',
   'shover-stand',
-  'sibling-leap',
-  'sibling-stand',
   'snake-body',
   'snake-head',
   'spider',
   'splat',
   'strand',
   'strawberry',
+  'thrower-leap',
+  'thrower-stand',
   'toad-croak',
   'toad-hop',
   'toad-squat',
@@ -57,6 +65,8 @@ const NAMES = [
   'verge',
   'water',
 ];
+// Serve these from the level's own dish, if it has one.
+const DISHES = { pudding: ['bowl', 'dollop', 'mire', 'puddle'] };
 const FLASH = 8;
 
 // Pass on this script's version, so a new build misses the cache.
@@ -69,9 +79,11 @@ const loadTexture = async (loader, name) => {
   return texture;
 };
 
-export const loadArt = async () => {
+export const loadArt = async ({ dessert }) => {
   const loader = new TextureLoader();
-  const textures = await Promise.all(NAMES.map((name) => loadTexture(loader, name)));
+  const dish = DISHES[dessert] ?? [];
+  const imageOf = (name) => (dish.includes(name) ? `${dessert}-${name}` : name);
+  const textures = await Promise.all(NAMES.map((name) => loadTexture(loader, imageOf(name))));
   return Object.fromEntries(NAMES.map((name, i) => [name, textures[i]]));
 };
 

@@ -1,3 +1,4 @@
+import { caterpillar } from './caterpillar.js';
 import {
   FOE_RANGE,
   HURT_TIME,
@@ -9,13 +10,14 @@ import {
 } from './config.js';
 import { distanceBetween, rememberPlace } from './geometry.js';
 import { grasshopper } from './grasshopper.js';
+import { lizard } from './lizard.js';
 import { chargePokiness, pushPuppy } from './puppy.js';
 import { sibling } from './sibling.js';
 import { snake } from './snake.js';
 import { spider } from './spider.js';
 import { toad } from './toad.js';
 
-const KINDS = { snake, grasshopper, toad, spider, sibling };
+const KINDS = { snake, grasshopper, toad, spider, caterpillar, lizard, sibling };
 
 export function stepFoes(world, elapsed) {
   for (const foe of world.foes) {

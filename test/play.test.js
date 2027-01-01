@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import {
   FAST_SCALE,
   CHARGE_SPEED,
+  CRAWL_SPEED,
+  DART_SPEED,
   GRACE_TIME,
   HIT_DAMAGE,
   HOP_TIME,
@@ -38,6 +40,8 @@ const TOP_SPEEDS = {
   grasshopper: (leaper) => leapSpeed(leaper, LEAP_TIME),
   toad: (leaper) => leapSpeed(leaper, HOP_TIME),
   spider: (leaper) => leapSpeed(leaper, SCURRY_TIME),
+  caterpillar: () => CRAWL_SPEED,
+  lizard: () => DART_SPEED,
   sibling: (leaper) => Math.max(PROWL_SPEED, CHARGE_SPEED, leapSpeed(leaper, POUNCE_TIME)),
 };
 

@@ -2,6 +2,7 @@ import { Group, Mesh, PlaneGeometry } from 'three';
 import { CROAK_GAP } from '../logic/config.js';
 import { createSkin, cutout, wear } from './art.js';
 import { createLeapers, TILT } from './leapers.js';
+import { createLizards } from './lizards.js';
 import { createPool } from './pool.js';
 import { createShadow, layFlat, lerp, shadowMaterial } from './shapes.js';
 import { createSiblings } from './siblings.js';
@@ -12,6 +13,7 @@ const SNAKE = {
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
 const SWELL_TIME = 0.6;
+const CRAWL_STEPS = 2.5;
 const SCUTTLE = { rate: 40, sway: 0.14 };
 const CLUMP = { size: 1.9, lift: 0.6 };
 
@@ -98,12 +100,24 @@ const createSpiders = (art) => createLeapers(art, {
   swayOf: ({ phase, age }) => (phase === 'scurry' ? Math.sin(age * SCUTTLE.rate) * SCUTTLE.sway : 0),
 });
 
+// Hump a caterpillar's back at every other step.
+const createCaterpillars = (art) => createLeapers(art, {
+  looks: {
+    stretch: { image: 'caterpillar', width: 2.6, height: 1.31 },
+    hump: { image: 'caterpillar-hump', width: 2.6, height: 1.31 },
+  },
+  lookOf: ({ age }) => (Math.floor(age * CRAWL_STEPS) % 2 ? 'hump' : 'stretch'),
+  lift: 0.5,
+});
+
 export const createFoes = (art) => {
   const flocks = {
     snake: createSnakes(art),
     grasshopper: createHoppers(art),
     toad: createToads(art),
     spider: createSpiders(art),
+    caterpillar: createCaterpillars(art),
+    lizard: createLizards(art),
     sibling: createSiblings(art),
   };
   const webs = createWebs(art);

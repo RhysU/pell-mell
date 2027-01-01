@@ -8,11 +8,9 @@ import { goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
 import { createRandom } from './random.js';
 import { landShots, moveShots } from './shots.js';
-import { createSibling } from './sibling.js';
+import { createSiblings } from './sibling.js';
 import { stepSpawner } from './spawner.js';
 import { blockPuppy } from './webs.js';
-
-const BOSSES = { sibling: createSibling };
 
 export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss = false }) {
   const world = {
@@ -95,7 +93,7 @@ function meetBoss(world) {
   clearField(world);
   Object.assign(world, { atBoss: true, leaving: { foes, shots, age: 0 } });
   world.puppy.health = MAX_HEALTH;
-  world.foes.push(BOSSES[world.level.boss](world));
+  world.foes.push(...createSiblings(world));
 }
 
 function clearField(world) {
