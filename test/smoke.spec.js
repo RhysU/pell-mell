@@ -30,6 +30,10 @@ const waitTicks = async (page, count) => {
   await page.waitForFunction((goal) => window.pellMell.run.world.tick >= goal, tick + count);
 };
 
+const waitFrames = (page, count) => page.evaluate(async (left) => {
+  for (; left > 0; left -= 1) await new Promise(requestAnimationFrame);
+}, count);
+
 const expectPaused = async (page) => {
   await expect(message(page)).toHaveText('Tap to resume');
   await expect(page.locator('#choices')).toBeHidden();
@@ -430,6 +434,17 @@ test('he crawls in under the fence before play', async ({ page }) => {
   await open(page);
   await begin(page);
   await expect(curtain(page)).toBeHidden();
+  expect((await world(page)).tick).toBe(0);
+  await waitTicks(page, 5);
+});
+
+test('he crawls in again on a retry', async ({ page }) => {
+  await playToEnd(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction(() => !document.querySelector('#curtain').inert);
+  await curtain(page).tap();
+  await expect(curtain(page)).toBeHidden();
+  await waitFrames(page, 5);
   expect((await world(page)).tick).toBe(0);
   await waitTicks(page, 5);
 });

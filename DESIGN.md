@@ -27,7 +27,8 @@ Open on the final sign from the book:
 Stand it in the open scene, and glow the forward arrow.
 Start on the first press of any control, and count that press.
 Crawl in under the fence while the camera circles him, past his face and back behind.
-Skip the crawl on a retry, at the boss, at Mother’s fence, and for anyone who asks for less motion.
+Repeat the crawl on a retry.
+Skip it in a replay, at the boss, at Mother’s fence, and for anyone who asks for less motion.
 
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.

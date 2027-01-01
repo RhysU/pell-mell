@@ -36,8 +36,9 @@ let run = createRun(options);
 // A replay plays into a new run and leaves the recording as it was.
 let recording = run;
 // Crawl in under the fence, unless he starts at the boss, goes home to Mother, or asks for less motion.
-const isStill = options.boss || level.phases || matchMedia('(prefers-reduced-motion: reduce)').matches;
-let entered = isStill ? ENTRANCE_TIME : 0;
+const isStill = ({ boss }) => boss || level.phases || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const startEntrance = () => (isStill(run.options) ? ENTRANCE_TIME : 0);
+let entered = startEntrance();
 
 // Show the level and the lives in the address, so anyone can see how to change them.
 history.replaceState(history.state, '', writeAddress({ ...asked, shots, music, effects }));
@@ -180,6 +181,7 @@ const startNext = () => {
   const { options: { seed }, world: { won, atBoss } } = recording;
   run = createRun({ ...options, seed: (seed + 1) >>> 0, boss: won ? options.boss : atBoss });
   recording = run;
+  entered = startEntrance();
   sound.restart();
   play();
 };
