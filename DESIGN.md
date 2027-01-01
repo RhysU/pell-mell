@@ -94,7 +94,7 @@ Forward progress, kills, and near misses charge it too.
 
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Only shots hurt. Touching an enemy nudges him back without harm.
-Give the player three lives. Resume at the beginning of the level after losing one, or at the boss once reached.
+Give the player three lives, each shown as his face. Resume at the beginning of the level after losing one, or at the boss once reached.
 Refill the damage bar at the boss, with each new life, and at each Mother phase.
 Keep collected hearts and boss checkpoints after losing a life.
 After the last life, restart the current level with three lives.
