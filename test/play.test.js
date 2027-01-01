@@ -49,14 +49,9 @@ function checkStride(mover, before, topSpeed) {
   assert.ok(distanceBetween(mover, before) <= topSpeed * TICK + SLACK);
 }
 
-// A spider climbs out of sight, then drops elsewhere.
-function isRedropping({ phase, clock }) {
-  return phase === 'drop' && clock === 0;
-}
-
 function checkMoves({ puppy, foes, shots }, before) {
   checkStride(puppy, before.get(puppy), DETOUR * (RUN_SPEED + SHOVE_SPEED));
-  for (const foe of foes.filter((mover) => before.has(mover) && !isRedropping(mover))) {
+  for (const foe of foes.filter((mover) => before.has(mover))) {
     checkStride(foe, before.get(foe), FAST_SCALE * DETOUR * TOP_SPEEDS[foe.kind](foe));
   }
   for (const shot of shots.filter((mover) => before.has(mover))) {

@@ -10,7 +10,7 @@ import { createRandom } from './random.js';
 import { landShots, moveShots } from './shots.js';
 import { createSibling } from './sibling.js';
 import { stepSpawner } from './spawner.js';
-import { blockPuppy, fraySilk, stepWebs } from './webs.js';
+import { blockPuppy } from './webs.js';
 
 const BOSSES = { sibling: createSibling };
 
@@ -47,9 +47,7 @@ function play(world, input) {
   dryPatches(world, elapsed);
   stepFoes(world, elapsed);
   stepLobs(world, elapsed);
-  stepWebs(world, elapsed);
   if (!world.atBoss) stepSpawner(world, elapsed);
-  fraySilk(world);
   landBarks(world);
   landShots(world);
   touchPuppy(world);
@@ -91,11 +89,11 @@ function resume(world, { pokiness = 0, tapped = false } = {}) {
   if (world.atBoss) meetBoss(world);
 }
 
-// Send off every foe, shot, and strand as the boss arrives. They fade, and harm nobody.
+// Send off every foe and shot as the boss arrives. They fade, and harm nobody.
 function meetBoss(world) {
-  const { foes, shots, webs } = world;
+  const { foes, shots } = world;
   clearField(world);
-  Object.assign(world, { atBoss: true, leaving: { foes, shots, webs, age: 0 } });
+  Object.assign(world, { atBoss: true, leaving: { foes, shots, age: 0 } });
   world.puppy.health = MAX_HEALTH;
   world.foes.push(BOSSES[world.level.boss](world));
 }
@@ -110,7 +108,6 @@ function clearField(world) {
     barks: [],
     lobs: [],
     patches: [],
-    webs: [],
-    leaving: { foes: [], shots: [], webs: [], age: 0 },
+    leaving: { foes: [], shots: [], age: 0 },
   });
 }

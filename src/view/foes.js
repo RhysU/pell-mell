@@ -5,6 +5,7 @@ import { createLeapers, TILT } from './leapers.js';
 import { createPool } from './pool.js';
 import { createShadow, layFlat, lerp, shadowMaterial } from './shapes.js';
 import { createSiblings } from './siblings.js';
+import { createWebs } from './webs.js';
 
 const SNAKE = {
   scale: 1.05, joints: 16, gap: 0.16, width: 0.46, sway: 0.24, swaySpeed: 9, swayPhase: 0.48, height: 0.12,
@@ -102,9 +103,11 @@ export const createFoes = (art) => {
     spider: createSpiders(art),
     sibling: createSiblings(art),
   };
-  const object = new Group().add(...Object.values(flocks).map((flock) => flock.object));
+  const webs = createWebs(art);
+  const object = new Group().add(webs.object, ...Object.values(flocks).map((flock) => flock.object));
 
   const place = (foes, alpha, cameraFacing) => {
+    webs.place(foes.filter(({ web }) => web), cameraFacing);
     for (const [name, { show, pose }] of Object.entries(flocks)) {
       show(foes.filter(({ kind }) => kind === name), (figure, foe) => pose(figure, foe, alpha, cameraFacing));
     }

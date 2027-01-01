@@ -162,9 +162,10 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 ## Level 2
 
 The black spider teaches clearing a way.
-It drops in on silk and strings a web strand between itself and the puppy.
-The strand bars the way and stops barks until shot. On the bridge it spans rail to rail.
-The spider spits a small fan of shots, then climbs away and drops again.
+It drops in on silk, off to one side, and strings a wide, slanted web strand between itself and the puppy.
+The strand bars the way but lets barks through. Only felling the spider clears it.
+On the bridge it spans rail to rail. Keep its spider within reach of his bark, so no strand traps him.
+The spider hangs there and spits small fans of shots while he is near.
 From behind, its shots fly faster than the puppy runs.
 
 The hop-toad teaches timing and positioning.

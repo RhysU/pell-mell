@@ -103,7 +103,7 @@ function strayFrom(level, { x, y }) {
 
 // Price each danger by how close he comes to it between two times.
 function dangersNear(world) {
-  const { puppy, shots, lobs, foes, patches, webs } = world;
+  const { puppy, shots, lobs, foes, patches } = world;
   const pace = paceOf(world);
   const flying = shots.filter((shot) => distanceBetween(shot, puppy) < SIGHT).map((shot) => (spot, before, time) => {
     const middle = ((before + time) / 2) * pace;
@@ -120,17 +120,20 @@ function dangersNear(world) {
     ...flying,
     ...lobs.filter(isHarmful).map((thrown) => landing(thrown, LOB_TIME, SPLAT_RADIUS + 0.7)),
     ...patches.filter(({ kind }) => kind === 'mire').map((patch) => near(patch, PATCHES.mire.radius, 4)),
-    ...webs.map((web) => (spot) => near(nearestOn(web, spot), WEB_RADIUS + PUPPY_RADIUS, 4)(spot)),
+    ...foes.filter(({ web }) => web).map(({ web }) => (spot) => near(nearestOn(web, spot), WEB_RADIUS + PUPPY_RADIUS, 4)(spot)),
     ...leaping.map((foe) => landing(foe, LEAP_TIME, 1.5)),
   ];
 }
 
-// Clear a strand that bars the way before any foe.
-function targetsOf({ puppy, foes, webs, atBoss }) {
-  const barring = webs.map((web) => nearestOn(web, puppy))
-    .filter((spot) => spot.y > puppy.y && distanceBetween(spot, puppy) < WEB_RANGE);
-  if (barring.length > 0 && !atBoss) return barring;
-  return foes.filter((foe) => isWorthAiming(foe, puppy));
+// Fell the spider whose strand bars the way before any other foe.
+function targetsOf({ puppy, foes }) {
+  const isBarring = ({ web }) => {
+    if (!web) return false;
+    const spot = nearestOn(web, puppy);
+    return spot.y > puppy.y && distanceBetween(spot, puppy) < WEB_RANGE;
+  };
+  const barring = foes.filter(isBarring);
+  return barring.length > 0 ? barring : foes.filter((foe) => isWorthAiming(foe, puppy));
 }
 
 function isWorthAiming(foe, puppy) {
