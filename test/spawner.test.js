@@ -67,7 +67,7 @@ test('dawdling brings more foes, sooner, and from behind', () => {
   };
   assert.ok(crowdAfter(100) > 3 * crowdAfter(0));
   assert.ok(crowdAfter(100) <= MAX_HASTE * crowdAfter(0));
-  const { met, y } = meetAt('fence', 60, 100);
+  const { met, y } = meetAt('bridge', 60, 100);
   assert.ok(met.some((foe) => foe.y < y));
 });
 

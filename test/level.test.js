@@ -20,6 +20,7 @@ import {
 } from '../src/logic/config.js';
 import { lob } from '../src/logic/lobs.js';
 import { distanceBetween } from '../src/logic/geometry.js';
+import { LEVELS } from '../src/logic/levels.js';
 import { goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
 import { createSnake } from '../src/logic/snake.js';
@@ -320,3 +321,16 @@ test('one full turn throws off the blanket, and wobbling does not', () => {
   while (world.puppy.blanketed) stepWorld(world, RIGHT);
   assert.ok(Math.abs(world.puppy.facing - facing + spun - 2 * Math.PI) < TURN_SPEED * TICK + 1e-9);
 });
+
+for (const level of Object.keys(LEVELS)) {
+  test(`no foe of level ${level} gets behind the first fence`, () => {
+    for (let seed = 1; seed <= 10; seed += 1) {
+      const world = createWorld({ seed, level: Number(level), god: true });
+      hushPuppy(world);
+      hold(world, IDLE, 20, () => {
+        const nearest = Math.min(...world.foes.flatMap(({ y, landY = y }) => [y, landY]));
+        assert.ok(nearest >= 0, `seed ${seed}`);
+      });
+    }
+  });
+}
