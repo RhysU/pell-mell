@@ -288,9 +288,9 @@ Recall a level in each phase, with one attack, one taunt, and that level's alert
 
 | Phase | Attack | Sign |
 | --- | --- | --- |
-| 1 | Snakes and grasshoppers flung in | NO DESSERT. |
+| 1 | Snakes and grasshoppers flung in | NO DESSERTS EVER |
 | 2 | Spiders and hop-toads, with blankets dropping like a bedtime order | STRAIGHT TO BED. |
-| 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY. |
+| 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY! |
 
 Fling each monster over the fence in an arc, and mark where it will land. It then acts as it did in its level.
 Drop blankets and bowls from straight above, marked too. Hold off as he spins free of a blanket.
@@ -314,7 +314,7 @@ Tumble him back after the last heart too, then end in silence:
 
 1. Every shot vanishes.
 2. Her shadow slowly pulls back behind the fence without a word.
-3. One last sign goes up: DEAR ME.
+3. One last sign goes up: DEAR ME!
 4. The puppy curls under his patchwork quilt beside an empty dessert bowl, still feeling sorry for himself.
 
 He got her love, and she still left.
