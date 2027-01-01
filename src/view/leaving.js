@@ -32,7 +32,7 @@ export const createLeaving = (art) => {
     object.visible = age < FADE_TIME;
     if (!object.visible) return;
     foes.place(gone, 1, cameraFacing);
-    shots.place({ shots: spent, barks: [] }, [], 1, camera);
+    shots.place({ shots: spent, barks: [] }, 1, camera);
     fade(object, 1 - age / FADE_TIME);
   };
 
