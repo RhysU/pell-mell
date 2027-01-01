@@ -68,7 +68,55 @@ const LEVEL_THREE = {
   }),
 };
 
-export const LEVELS = { 1: LEVEL_ONE, 2: LEVEL_TWO, 3: LEVEL_THREE };
+// Mother has no stretches to cross. He meets her at the fence, and each heart ends a phase.
+const LEVEL_FOUR = {
+  sign: 'No dessert.',
+  farewell: 'Dear me.',
+  prelude: 20,
+  stretches: [{ look: 'yard', name: 'Home', start: 0, length: 15, halfWidth: 6, clumps: { path: 0, sides: 12 } }],
+  phases: [
+    {
+      sign: 'No dessert.',
+      sense: 'sight',
+      reach: 4.5,
+      health: 16,
+      flung: ['snake', 'snake', 'grasshopper'],
+      flingGap: 1.6,
+      maxFoes: 4,
+      teases: true,
+      swing: { width: 3, depth: 1, rate: 1, shy: 1.5, speed: 4.5 },
+      beat: 8,
+    },
+    {
+      sign: 'Straight to bed.',
+      sense: 'hearing',
+      reach: 6,
+      health: 26,
+      flung: ['toad', 'toad', 'spider'],
+      flingGap: 1.6,
+      maxFoes: 4,
+      dropped: 'blanket',
+      dropGap: 5,
+      swing: { width: 4, depth: 1.5, rate: 1.2, shy: 2.5, speed: 6 },
+      beat: 9,
+    },
+    {
+      sign: 'What a pity you’re so poky.',
+      sense: 'smell',
+      reach: 7.5,
+      health: 36,
+      flung: ['caterpillar', 'lizard'],
+      flingGap: 1.5,
+      maxFoes: 5,
+      dropped: 'empty',
+      dropGap: 0.8,
+      swing: { width: 5, depth: 2, rate: 1.4, shy: 3.5, speed: 7.5 },
+      beat: 10,
+    },
+  ],
+};
+
+export const LEVELS = { 1: LEVEL_ONE, 2: LEVEL_TWO, 3: LEVEL_THREE, 4: LEVEL_FOUR };
 
 function layPath(patterns) {
   let start = 0;
