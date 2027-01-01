@@ -3,7 +3,7 @@ import { createDrift, stepDrift } from './drift.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { TICK } from './logic/config.js';
-import { LEVELS } from './logic/levels.js';
+import { LEVELS, nameLevel } from './logic/levels.js';
 import { createRun, inputAt, packRun, stepRun } from './logic/run.js';
 import { createLoop } from './loop.js';
 import { createSound } from './sound/sound.js';
@@ -18,6 +18,7 @@ const element = (id) => document.getElementById(id);
 const canvas = element('game');
 const curtain = element('curtain');
 const message = element('message');
+const title = element('title');
 const sign = element('sign');
 const volumes = element('volumes');
 const dessert = element('dessert');
@@ -219,6 +220,7 @@ document.addEventListener('fullscreenchange', () => {
 
 resize();
 if (level.dessert) dessert.src = addressOf(level.dessert);
+title.querySelector('p').textContent = nameLevel(options.level);
 sign.querySelector('p').textContent = level.sign;
 sign.hidden = false;
 volumes.hidden = false;
