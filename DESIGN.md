@@ -258,7 +258,7 @@ Her weapon is love.
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
 Pour her attacks from off screen. Print her words on fence signs.
-Open on her mildest sign, from before it all began: "Be home in time for dinner."
+Open on her kindest words in the book, from before it all began: "What good little puppies!"
 Start him facing the fence he left by. The four siblings' prints lead in ahead of him.
 
 As the fight starts, the puppy realizes that he needs her love.
@@ -284,6 +284,7 @@ Grow her shadow and make her taunts crueler with each phase.
 He must shoot her shadow before she will dangle the heart.
 Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
 Show what is left of it in the top bar, then the time left to catch the heart.
+Name the bar in the book's words: "Greatly displeased", "Come have some!", and "All gone!".
 The heart swings on a string, draws away from him, and beats out rings of shots.
 In the last phase it outruns him. Poky slows it enough to catch.
 If he takes too long, she snatches it back until he wears down her shadow again.

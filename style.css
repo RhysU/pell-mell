@@ -280,9 +280,6 @@ body {
   border: 3px solid var(--umber);
   border-radius: 18px;
   background: rgb(241 239 230 / 80%);
-  color: var(--umber);
-  font-size: 14px;
-  white-space: nowrap;
   transform: translateX(-50%);
   pointer-events: none;
 }

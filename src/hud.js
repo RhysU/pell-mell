@@ -34,9 +34,9 @@ const fillTo = ({ style }, share) => {
 
 // Show what is left of her shadow, then of the time to catch the heart.
 const ordealOf = ({ act, health, fullHealth, clock }) => {
-  if (act === 'guard') return { name: 'Bark at her shadow!', share: health / fullHealth };
-  if (act === 'dangle') return { name: 'Catch her love!', share: 1 - clock / DANGLE_TIME };
-  return { name: 'She snatched it away!', share: 0 };
+  if (act === 'guard') return { name: 'Greatly displeased', share: health / fullHealth };
+  if (act === 'dangle') return { name: 'Come have some!', share: 1 - clock / DANGLE_TIME };
+  return { name: 'All gone!', share: 0 };
 };
 
 // Fill the bar with his progress until the boss, then split it by sibling.

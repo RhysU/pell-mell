@@ -466,9 +466,9 @@ test('each level alerts one sense', async ({ page }) => {
 
 test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
   await open(page, '?level=4&god');
-  await expect(page.locator('#sign')).toContainText('Be home in time');
+  await expect(page.locator('#sign')).toContainText('What good little puppies!');
   await start(page);
-  await expect(page.locator('#stretch')).toHaveText('Bark at her shadow!');
+  await expect(page.locator('#stretch')).toHaveText('Greatly displeased');
   await expect(page.locator('#notice .sense:not([hidden])')).toHaveClass(/sight/);
   await page.evaluate(() => Object.assign(window.pellMell.run.world.mother, { hearts: 1 }));
   await expect(page.locator('#notice .sense:not([hidden])')).toHaveClass(/hearing/);
@@ -477,7 +477,7 @@ test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
     const heart = { x: 30, y: 30, lastX: 30, lastY: 30, kind: 'heart', height: 12, lastHeight: 12 };
     Object.assign(mother, { act: 'dangle', clock: 0, heart });
   });
-  await expect(page.locator('#stretch')).toHaveText('Catch her love!');
+  await expect(page.locator('#stretch')).toHaveText('Come have some!');
   await expect(page.locator('#paw')).toBeVisible();
 });
 
