@@ -127,7 +127,8 @@ export const createHud = ({ sense }, lives) => {
     [...heads.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);
     placePaw(trail, top, bottom);
-    placeAlert(headAlert, notice);
+    // Clear the air above a tumbling puppy.
+    placeAlert(headAlert, world.puppy.shoved === 0 && notice);
     edgeAlerts.forEach((alert, index) => {
       const threat = threats[index];
       placeAlert(alert, threat && { ...edgePoint(threat.angle, top, bottom), angle: threat.angle });
