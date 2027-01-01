@@ -363,7 +363,9 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
 
 test('the opening sign shows until he starts', async ({ page }) => {
   await open(page);
+  await expect(page.locator('#sign')).toContainText('No desserts ever');
   await expect(page.locator('#sign')).toBeVisible();
+  expect(await page.evaluate(() => document.fonts.check('700 16px Grandstander'))).toBe(true);
   await start(page);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expect(page.locator('#sign')).toBeHidden();
@@ -380,7 +382,7 @@ test('the bar names the stretch and fills', async ({ page }) => {
   expect(await share()).toBeLessThan(0.65);
 });
 
-test('a fall costs a kerchief', async ({ page }) => {
+test('a fall costs a head', async ({ page }) => {
   await open(page);
   await start(page);
   await page.evaluate(() => { window.pellMell.run.world.puppy.health = 0; });
@@ -437,7 +439,7 @@ test('the address shows the level and the lives, and honors them', async ({ page
   await open(page, '?god&lives=5');
   expect(search()).toBe('?level=1&lives=5&god');
   expect((await world(page)).lives).toBe(5);
-  await expect(page.locator('#lives svg')).toHaveCount(5);
+  await expect(page.locator('#lives img')).toHaveCount(5);
   await open(page, '?level=9&lives=-2&seed=x&shots=lots&god=maybe');
   expect(search()).toBe('?level=1&lives=3');
 });

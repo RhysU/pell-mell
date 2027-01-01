@@ -46,7 +46,7 @@ export const createHud = (lives) => {
   const health = element('health');
   const lost = element('lost');
   const pokiness = element('pokiness');
-  const letters = [...pokiness.parentElement.querySelectorAll('svg')];
+  const letters = [...pokiness.parentElement.querySelectorAll('b')];
   const paw = element('paw');
   const journey = element('journey');
   const journeyFill = element('journey-fill');
@@ -56,13 +56,13 @@ export const createHud = (lives) => {
   const spunRing = element('spun');
   const cream = element('cream');
   const creamRing = element('rushed');
-  const kerchiefs = element('lives');
-  const kerchief = kerchiefs.firstElementChild;
+  const heads = element('lives');
+  const head = heads.firstElementChild;
   const headEye = document.querySelector('.eye');
   const edgeEyes = Array.from({ length: EDGE_EYES }, () => headEye.cloneNode(true));
   headEye.id = 'notice';
   headEye.after(...edgeEyes);
-  while (kerchiefs.childElementCount < lives) kerchiefs.append(kerchief.cloneNode(true));
+  while (heads.childElementCount < lives) heads.append(head.cloneNode(true));
 
   const showJourney = (world) => {
     const { name, share } = journeyOf(world);
@@ -121,7 +121,7 @@ export const createHud = (lives) => {
     showBlanket(world);
     showCream(world);
     banner.textContent = bannerOf(world);
-    [...kerchiefs.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
+    [...heads.children].forEach((life, index) => life.classList.toggle('lost', index >= world.lives));
     document.body.classList.toggle('slow', world.slow);
     placePaw(trail, top, bottom);
     placeEye(headEye, notice);

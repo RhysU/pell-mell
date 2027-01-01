@@ -149,6 +149,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 resize();
+sign.querySelector('p').textContent = LEVELS[options.level].sign;
 sign.hidden = false;
 message.textContent = 'Tap to start';
 window.pellMell = {
