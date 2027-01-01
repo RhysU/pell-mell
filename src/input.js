@@ -3,6 +3,7 @@ import { clamp } from './logic/geometry.js';
 
 const REACH = 66;
 const DEAD_ZONE = 14;
+const PULL = 2 * DEAD_ZONE;
 const KEYS = {
   ArrowLeft: { turn: -1 },
   ArrowRight: { turn: 1 },
@@ -19,11 +20,14 @@ const shareOf = (slide) => {
   return Math.sign(slide) * share;
 };
 
+// Walk from where the thumb landed, run above it, and stop below it.
+const paceOf = (rise) => (rise <= -DEAD_ZONE ? 0 : WALK_SHARE + (1 - WALK_SHARE) * Math.max(0, shareOf(rise)));
+
 const quantize = (share) => Math.round(share * INPUT_STEPS) / INPUT_STEPS;
 
 const holdOf = ({ name, fromX, fromY }, x, y) => ({
   turn: shareOf(x - fromX),
-  forward: name === 'forward' ? WALK_SHARE + (1 - WALK_SHARE) * Math.max(0, shareOf(fromY - y)) : 0,
+  forward: name === 'forward' ? paceOf(fromY - y) : 0,
   poky: name === 'poky',
 });
 
@@ -67,10 +71,10 @@ export const createInput = (controls, onPress) => {
     thumbs.set(event.pointerId, thumb);
     hold(event.pointerId, holdOf(thumb, event.clientX, event.clientY));
   };
-  // Drag the start along past full reach, so sliding back answers at once.
+  // Drag the start along past full reach or pull, so sliding back answers at once.
   const slide = (thumb, { pointerId, clientX, clientY }) => {
     thumb.fromX = clamp(thumb.fromX, clientX - REACH, clientX + REACH);
-    thumb.fromY = clamp(thumb.fromY, clientY, clientY + REACH);
+    thumb.fromY = clamp(thumb.fromY, clientY - PULL, clientY + REACH);
     hold(pointerId, holdOf(thumb, clientX, clientY));
   };
 

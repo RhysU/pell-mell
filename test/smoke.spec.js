@@ -190,7 +190,7 @@ test('a farther slide turns faster, and sliding back turns the other way', async
   await settled(0);
 });
 
-test('sliding up from forward runs, and back down walks', async ({ page }) => {
+test('sliding up from forward runs, back down walks, and farther stops', async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -201,6 +201,10 @@ test('sliding up from forward runs, and back down walks', async ({ page }) => {
   await fingers.slide(1, 0, -100);
   await reach(RUN_SPEED);
   await fingers.slide(1, 0, 70);
+  await reach(WALK_SPEED);
+  await fingers.slide(1, 0, 80);
+  await reach(0);
+  await fingers.slide(1, 0, -20);
   await reach(WALK_SPEED);
   await fingers.lift();
   await reach(0);

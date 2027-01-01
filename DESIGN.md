@@ -80,7 +80,7 @@ Raise the camera high enough to see shots coming.
 Place the puppy high on the screen, so thumbs do not hide threats from behind.
 Keep the controls very minimal: slide to turn, forward, and Poky.
 Center forward, with room to slide a thumb on either side and Poky as a bar below.
-Hold forward to walk. Slide up from it to go faster.
+Hold forward to walk. Slide up from it to go faster, and pull back to stop.
 Walk him by his joints, not by frames. Sway his hips, flop his ears, wag his tail, and sit him down as he stops.
 Put the UI at the bottom of the screen to avoid obscuring the action.
 Allow two exceptions at the top: a slim level bar and the meter of mother's love.
