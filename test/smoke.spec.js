@@ -351,6 +351,7 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
   await page.evaluate(async () => {
     const { createSnake } = await import(new URL('src/logic/snake.js', location));
     const { puppy, foes } = window.pellMell.run.world;
+    puppy.y = 30;
     foes.push(createSnake({ x: 0, y: puppy.y - 20 }, puppy));
   });
   const eye = page.locator('.alert:not(#notice):visible');
