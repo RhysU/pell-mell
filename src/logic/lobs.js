@@ -9,15 +9,17 @@ import {
   LOB_TIME,
   PATCHES,
   PUPPY_RADIUS,
+  SANCTUARY_RADIUS,
   SEED_COUNT,
   SEED_SPEED,
   SPLAT_RADIUS,
 } from './config.js';
-import { distanceBetween, placeAt, rememberPlace } from './geometry.js';
+import { angleTo, distanceBetween, placeAt, rememberPlace, spotToward } from './geometry.js';
 import { landGrasshopper } from './grasshopper.js';
 import { blanketPuppy } from './hindrance.js';
 import { followArc, startLeap } from './leap.js';
 import { createLizard } from './lizard.js';
+import { dessertSpot } from './path.js';
 import { hurtPuppy } from './puppy.js';
 import { fireRing } from './shots.js';
 import { createSnake } from './snake.js';
@@ -39,10 +41,19 @@ const KINDS = {
   lizard: { hatch: createLizard },
 };
 
-export function lob({ lobs }, kind, from, spot) {
+export function lob(world, kind, from, spot) {
   const thrown = { kind, ...placeAt(from), height: 0, lastHeight: 0 };
-  startLeap(thrown, spot);
-  lobs.push(thrown);
+  startLeap(thrown, spareDessert(world, kind, spot));
+  world.lobs.push(thrown);
+}
+
+// Keep the whole patch or splash off the dessert. Shots still reach it.
+function spareDessert({ level }, kind, spot) {
+  if (!level.dessert) return spot;
+  const dessert = dessertSpot(level);
+  const clearance = SANCTUARY_RADIUS + (PATCHES[KINDS[kind].patch]?.radius ?? SPLAT_RADIUS);
+  if (distanceBetween(dessert, spot) >= clearance) return spot;
+  return spotToward(dessert, angleTo(dessert, spot), clearance);
 }
 
 // Drop one from straight above.
