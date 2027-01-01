@@ -259,6 +259,8 @@ export const YANK_TIME = 0.6;
 export const TEASE_RANGE = 3;
 export const BEAT_GAP = 1.3;
 export const BEAT_SPEED = 3;
+export const HUSH_RANGE = 3;
+export const SCOLD_TIME = 1.6;
 
 // End in silence. Count from the last heart.
 export const RETREAT_TIME = 1;

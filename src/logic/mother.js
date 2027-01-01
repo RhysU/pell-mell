@@ -10,6 +10,7 @@ import {
   FLING_NEAR,
   HEART_RADIUS,
   HURT_TIME,
+  HUSH_RANGE,
   LOB_TIME,
   LOOM_RATE,
   LOOM_SPEED,
@@ -18,6 +19,7 @@ import {
   PUPPY_RADIUS,
   RETREAT_SPEED,
   RETREAT_TIME,
+  SCOLD_TIME,
   SHADOW_GROWTH,
   SHADOW_RADIUS,
   STRING_HEIGHT,
@@ -39,7 +41,8 @@ const FLIGHT = { time: LOB_TIME, near: FLING_NEAR, far: FLING_FAR };
 // Each heart he holds begins the next phase.
 export function createMother() {
   return {
-    hearts: 0, teased: false, x: 0, lastX: 0, reach: FENCE_LINE, lastReach: FENCE_LINE, pace: 0, hurt: 0, ending: 0,
+    hearts: 0, teased: false, x: 0, lastX: 0, reach: FENCE_LINE, lastReach: FENCE_LINE, pace: 0, hurt: 0,
+    scold: 0, ending: 0,
   };
 }
 
@@ -114,22 +117,24 @@ function swingSpot({ mother, puppy }, { width, depth, rate, shy }) {
   return { x: middle.x + sin(angle) * width, y: Math.max(0, middle.y + sin(2 * angle) * depth) };
 }
 
-// Draw the heart away from him. Poky slows it enough to catch. It beats out rings of shots.
+// Draw the heart away from him. Poky slows it enough to catch. It beats out rings of shots until he nears.
 function dangle(world, elapsed) {
   const { mother, puppy } = world;
   const { heart, clock } = mother;
   const { swing, teases, beat } = phaseOf(world);
   const lowered = Math.min(1, clock / LOWER_TIME);
   const spot = swingSpot(world, swing);
+  const distance = distanceBetween(heart, puppy);
   const stride = Math.min(swing.speed * elapsed, distanceBetween(heart, spot));
   moveHeart(heart, {
     ...spotToward(heart, angleTo(heart, spot), stride),
     height: STRING_HEIGHT + (DANGLE_HEIGHT - STRING_HEIGHT) * lowered,
   });
-  if (Math.floor(clock / BEAT_GAP) > Math.floor((clock - elapsed) / BEAT_GAP)) {
+  const beats = Math.floor(clock / BEAT_GAP) > Math.floor((clock - elapsed) / BEAT_GAP);
+  if (beats && distance > HUSH_RANGE) {
     fireRing(world, heart, beat, { speed: BEAT_SPEED });
   }
-  const teasing = teases && !mother.teased && lowered === 1 && distanceBetween(heart, puppy) < TEASE_RANGE;
+  const teasing = teases && !mother.teased && lowered === 1 && distance < TEASE_RANGE;
   if (teasing || clock >= DANGLE_TIME) startYank(mother, teasing);
 }
 
@@ -186,11 +191,32 @@ function drop(world, kind) {
   dropLob(world, kind, spotToward(puppy, nextRandom(random) * 2 * Math.PI, distance));
 }
 
+function turnHome({ mother, puppy }, speed) {
+  const away = turnBetween(puppy.facing, angleTo(puppy, { x: mother.post, y: FENCE_LINE }));
+  puppy.facing += approach(0, away, speed * TICK);
+}
+
+// Hold everything between phases.
+export function startScold({ mother, puppy }) {
+  mother.scold = SCOLD_TIME;
+  Object.assign(puppy, { speed: 0, turnRate: 0 });
+}
+
+// Turn him to her new sign as her shadow grows.
+export function stepScold(world) {
+  const { mother, puppy } = world;
+  mother.scold = Math.max(0, mother.scold - TICK);
+  rememberPlace(puppy);
+  puppy.lastFacing = puppy.facing;
+  turnHome(world, TURN_SPEED);
+  loom(world, TICK);
+}
+
 // Turn him home, and pull her shadow back behind the fence.
-export function stepEnding({ mother, puppy }) {
+export function stepEnding(world) {
+  const { mother } = world;
   mother.ending += TICK;
   rememberLoom(mother);
-  const away = turnBetween(puppy.facing, angleTo(puppy, { x: mother.post, y: FENCE_LINE }));
-  puppy.facing += approach(0, away, (TURN_SPEED / 2) * TICK);
+  turnHome(world, TURN_SPEED / 2);
   if (mother.ending > RETREAT_TIME) mother.reach = approach(mother.reach, FENCE_LINE, RETREAT_SPEED * TICK);
 }

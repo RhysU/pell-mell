@@ -8,7 +8,7 @@ import { paceOf } from './hindrance.js';
 import { LEVELS } from './levels.js';
 import { dryPatches, stepLobs } from './lobs.js';
 import {
-  barkAtShadow, createMother, isHeartCaught, rouseMother, stepEnding, stepMother,
+  barkAtShadow, createMother, isHeartCaught, rouseMother, startScold, stepEnding, stepMother, stepScold,
 } from './mother.js';
 import { goalOf } from './path.js';
 import { createPuppy, stepPuppy } from './puppy.js';
@@ -40,8 +40,10 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
 
 export function stepWorld(world, input) {
   if (world.over) return;
-  world.still = world.lull > 0;
-  if (world.still) rest(world);
+  const scolded = world.mother?.scold > 0;
+  world.still = world.lull > 0 || scolded;
+  if (world.lull > 0) rest(world);
+  else if (scolded) heed(world);
   else play(world, input);
   world.tick += 1;
 }
@@ -81,11 +83,22 @@ function settleHeart(world) {
   const { mother, level, puffs } = world;
   puffs.push({ x: mother.heart.x, y: mother.heart.y, age: 0 });
   mother.hearts += 1;
+  world.puppy.blanketed = false;
   meetBoss(world);
-  if (mother.hearts < level.phases.length) return;
+  if (mother.hearts < level.phases.length) startScold(world);
+  else endIt(world);
+}
+
+function endIt(world) {
   win(world);
   world.lull = ENDING_TIME;
-  world.puppy.blanketed = false;
+}
+
+// Let him read her new sign.
+function heed(world) {
+  agePuffs(world, TICK);
+  world.leaving.age += TICK;
+  stepScold(world);
 }
 
 function fall(world) {

@@ -295,12 +295,14 @@ Fling each monster over the fence in an arc, and mark where it will land. It the
 Drop blankets and bowls from straight above, marked too. Hold off as he spins free of a blanket.
 In the first phase, she dangles the heart, then yanks it away.
 Grow her shadow and make her taunts crueler with each phase.
+Hold the fight still after each heart, and turn him to her new sign.
 
 He must shoot her shadow before she will dangle the heart.
 Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
 Show what is left of it in the top bar, then the time left to catch the heart.
 Name the bar in the book's words: "Greatly displeased", "Come have some!", and "All gone!".
 The heart swings on a string, draws away from him, and beats out rings of shots.
+Hold its fire once he nears, and clear the alert over his head.
 In the last phase it outruns him. Poky slows it enough to catch.
 If he takes too long, she snatches it back until he wears down her shadow again.
 He must navigate her bullet hell to collect it.
