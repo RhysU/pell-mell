@@ -4,15 +4,16 @@ import { createLanding } from './landing.js';
 import { createPool } from './pool.js';
 import { createShadow, layFlat, lerp, oval } from './shapes.js';
 
-const SIZE = { width: 2.9, height: 2.52 };
+// Draw him at 120% of the puppy's size.
+const SIZE = { width: 2, height: 1.74 };
 const TILT = 0.9;
-const LIFT = 0.95;
-const LANDING_SIZE = 2.4;
+const LIFT = 0.65;
+const LANDING_SIZE = 1.8;
 const BOB = { rate: 14, share: 0.06 };
 
 export const createSiblings = (art) => {
   const geometry = new PlaneGeometry(SIZE.width, SIZE.height);
-  const shadowGeometry = layFlat(oval(0, 0, 2, 1.4));
+  const shadowGeometry = layFlat(oval(0, 0, 1.4, 1));
   const skins = { stand: createSkin(art['sibling-stand']), leap: createSkin(art['sibling-leap']) };
   const pool = createPool(() => {
     const body = new Mesh(geometry);
