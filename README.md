@@ -9,7 +9,7 @@ Run the tests:
 
 ```sh
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox
 npm test
 npm run smoke
 ```

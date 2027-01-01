@@ -12,9 +12,19 @@ export default defineConfig({
     viewport: { width: 360, height: 780 },
     deviceScaleFactor: 3,
     hasTouch: true,
-    isMobile: true,
     contextOptions: { reducedMotion: 'reduce' },
-    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
+  projects: [
+    {
+      name: 'chromium',
+      use: { isMobile: true, launchOptions: { args: ['--enable-unsafe-swiftshader'] } },
+    },
+    {
+      name: 'firefox',
+      // Playwright drives several fingers and the clipboard in Chromium alone.
+      grepInvert: /@chromium/,
+      use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } },
+    },
+  ],
   webServer: { command: 'node tools/serve.js', url: URL },
 });

@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
+        browser: [chromium, firefox]
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
@@ -45,8 +46,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run smoke -- --workers=1 --shard=${{ matrix.shard }}/3
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run smoke -- --project=${{ matrix.browser }} --workers=1 --shard=${{ matrix.shard }}/3
 
   publish:
     if: github.event_name == 'push'

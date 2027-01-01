@@ -79,7 +79,7 @@ const recordingOf = (page) => page.evaluate(() => {
   return { options, inputs, checks };
 });
 
-// Drive several fingers at once. Playwright's touchscreen can only tap.
+// Drive several fingers at once, in Chromium alone. Playwright's touchscreen can only tap.
 const createFingers = async (page) => {
   const session = await page.context().newCDPSession(page);
   const points = new Map();
@@ -145,7 +145,7 @@ test('every script, style, and image carries the build ID', async ({ page }) => 
   expect(addresses.filter((address) => !address.endsWith(`?v=${id}`))).toEqual([]);
 });
 
-test('holding forward walks and release stops', async ({ page }) => {
+test('holding forward walks and release stops', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -158,7 +158,7 @@ test('holding forward walks and release stops', async ({ page }) => {
   expect((await puppy(page)).y).toBe(y);
 });
 
-test('two fingers walk and turn together', async ({ page }) => {
+test('two fingers walk and turn together', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -174,7 +174,7 @@ test('two fingers walk and turn together', async ({ page }) => {
   await expect(page.locator('.held')).toHaveCount(0);
 });
 
-test('a farther slide turns faster, and sliding back turns the other way', async ({ page }) => {
+test('a farther slide turns faster, and sliding back turns the other way', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -194,7 +194,7 @@ test('a farther slide turns faster, and sliding back turns the other way', async
   await settled(0);
 });
 
-test('sliding up from forward runs, back down walks, and farther stops', async ({ page }) => {
+test('sliding up from forward runs, back down walks, and farther stops', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -214,7 +214,7 @@ test('sliding up from forward runs, back down walks, and farther stops', async (
   await reach(0);
 });
 
-test('a thumb below the buttons still presses one', async ({ page }) => {
+test('a thumb below the buttons still presses one', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -223,7 +223,7 @@ test('a thumb below the buttons still presses one', async ({ page }) => {
   await fingers.lift();
 });
 
-test('a two-thumb tap resumes one loop, which pauses', async ({ page }) => {
+test('a two-thumb tap resumes one loop, which pauses', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
@@ -248,7 +248,7 @@ test('forward sits in the center, with Poky below', async ({ page }) => {
   expect(poky.y).toBeGreaterThan(forward.y + forward.height);
 });
 
-test('a thumb past the right edge can turn', async ({ page }) => {
+test('a thumb past the right edge can turn', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const fingers = await createFingers(page);
@@ -383,7 +383,7 @@ test('the damage bar and Poky fill follow the world', async ({ page }) => {
   expect(bar.y + bar.height).toBeLessThanOrEqual(pad.y);
 });
 
-test('a tap on Poky spends one letter', async ({ page }) => {
+test('a tap on Poky spends one letter', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const lit = page.locator('[data-button=poky] .lit');
@@ -421,7 +421,7 @@ test('an eye marks a foe behind, above the controls', async ({ page }) => {
   expect(y + height).toBeLessThanOrEqual(controls.y);
 });
 
-test('the first press starts, and already counts', async ({ page }) => {
+test('the first press starts, and already counts', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   const { y } = await puppy(page);
   const fingers = await createFingers(page);
@@ -459,7 +459,7 @@ test('a key starts', async ({ page }) => {
   await expect(curtain(page)).toBeHidden();
 });
 
-test('a paw pats Poky until he first tries it in each life', async ({ page }) => {
+test('a paw pats Poky until he first tries it in each life', { tag: '@chromium' }, async ({ page }) => {
   await open(page);
   await start(page);
   const paw = page.locator('#pat');
@@ -652,7 +652,7 @@ test('each of a pair tints his health bar for his shots', async ({ page }) => {
   expect(new Set([...before, ...after]).size).toBe(4);
 });
 
-test('a blanket covers the view until he spins free', async ({ page }) => {
+test('a blanket covers the view until he spins free', { tag: '@chromium' }, async ({ page }) => {
   await open(page, '?god');
   await start(page);
   await page.evaluate(() => Object.assign(window.pellMell.run.world.puppy, { blanketed: true, spun: 0 }));
@@ -712,6 +712,41 @@ test('the start screen sets each volume, and the next level keeps them', async (
   await expect(volumes).toBeVisible();
   await expect(music).toHaveValue('100');
   await expect(effects).toHaveValue('0');
+});
+
+// Read the color painted partway along an element.
+const colorAt = async (page, target, share) => {
+  const shot = (await target.screenshot()).toString('base64');
+  return page.evaluate(async ([shot, share]) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${shot}`;
+    await image.decode();
+    const { width, height } = image;
+    const context = new OffscreenCanvas(width, height).getContext('2d');
+    context.drawImage(image, 0, 0);
+    return [...context.getImageData(Math.floor(width * share), Math.floor(height / 2), 1, 1).data.slice(0, 3)];
+  }, [shot, share]);
+};
+
+test('each slider fills its track up to its knob', async ({ page }) => {
+  await open(page);
+  const [BERRY, NAPKIN] = [[194, 90, 70], [232, 210, 92]];
+  for (const name of ['music', 'effects']) {
+    const slider = page.locator(`#${name} input`);
+    const { x, y, width, height } = await slider.boundingBox();
+    await slider.tap({ position: { x: width / 2, y: height / 2 } });
+    expect(await colorAt(page, slider, 0.2)).toEqual(BERRY);
+    expect(await colorAt(page, slider, 0.5)).toEqual(NAPKIN);
+    const empty = await colorAt(page, slider, 0.9);
+    expect(empty).not.toEqual(BERRY);
+    expect(empty).not.toEqual(await colorAt(page, page.locator(`#${name}`), 0.01));
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width - 1, y + height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(slider).toHaveValue('100');
+    expect(await colorAt(page, slider, 0.5)).toEqual(BERRY);
+  }
 });
 
 test('the address shows the level and the lives, and honors them', async ({ page }) => {
@@ -819,7 +854,7 @@ test('a changed replay reports where it differed', async ({ page }) => {
   await expect(page.locator('#verdict')).toHaveText('Replay differed at 1 s');
 });
 
-test('the copied run unpacks to the same run', async ({ page, context }) => {
+test('the copied run unpacks to the same run', { tag: '@chromium' }, async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await playToEnd(page);
   await page.locator('#copy').tap();
