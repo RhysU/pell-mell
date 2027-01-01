@@ -6,7 +6,6 @@ Read `DESIGN.md` for what the game is and `README.md` for how to run it.
 
 - Make one change per pull request. Squash and merge it once the tests are green.
 - Update `DESIGN.md` in the same pull request when the game departs from it.
-- Note what players will notice in `CHANGELOG.md`, under Unreleased.
 - Publish by merging. GitHub Actions publishes `main` only when its tests pass.
 
 ## Logic

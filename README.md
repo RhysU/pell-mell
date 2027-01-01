@@ -9,6 +9,7 @@ The [beloved book](https://en.wikipedia.org/wiki/The_Poky_Little_Puppy) admits a
 - Mother teases the poky one for missing the shortcake she gave away.
 
 In this world, our Poky Little Puppy must battle for his strange mother's love.
+He goes backwards through the story, seeking a simpler time when his mother loved him.
 
 Play it on a phone at https://rhysu.github.io/pell-mell/.
 On a computer, press W, A, D, and Space, or the arrow keys.
