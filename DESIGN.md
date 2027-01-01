@@ -27,7 +27,7 @@ Open on the final sign from the book:
 Play three levels backwards through the story, then fight Mother.
 Go through the fence between sections.
 Show the book's earlier signs there as the story rewinds.
-Give each level about 80 seconds of play and a 30-second boss fight.
+Give each level about 75 seconds of play and a 30-second boss fight.
 Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
