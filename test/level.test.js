@@ -158,6 +158,16 @@ test('the boss sets off across his aim, either way at random on every life', () 
   }
 });
 
+test('grass grows back after a fall', () => {
+  const world = createWorld({ seed: 1 });
+  const { clumps } = world;
+  world.clumps = [];
+  world.puppy.health = 0;
+  hold(world, IDLE, LULL);
+  assert.equal(world.lives, LIVES - 1);
+  assert.deepEqual(world.clumps, clumps);
+});
+
 test('felling the boss wins the run', () => {
   const { world, sibling } = bossWorld();
   sibling.health = 1;
