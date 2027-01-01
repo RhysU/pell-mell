@@ -119,6 +119,11 @@ const LEVEL_FOUR = {
 
 export const LEVELS = { 1: LEVEL_ONE, 2: LEVEL_TWO, 3: LEVEL_THREE, 4: LEVEL_FOUR };
 
+// Count the levels before Mother, who is the final boss.
+const COUNT = Object.values(LEVELS).filter(({ phases }) => !phases).length;
+
+export const nameLevel = (number) => (LEVELS[number].phases ? 'Final boss' : `Level ${number} of ${COUNT}`);
+
 function layPath(patterns) {
   let start = 0;
   return PATH.map((stretch) => {
