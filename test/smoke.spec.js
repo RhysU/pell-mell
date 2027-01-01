@@ -363,18 +363,18 @@ test('a tap on Poky spends one letter', async ({ page }) => {
 });
 
 test('an eye marks a foe behind, above the controls', async ({ page }) => {
-  await open(page);
+  await open(page, '?god');
   await start(page);
   await page.evaluate(async () => {
     const { createSnake } = await import(new URL('src/logic/snake.js', location));
     const { world } = window.pellMell.run;
-    const { puppy, foes } = world;
+    const { puppy } = world;
     puppy.y = 30;
     world.spawnClock = 1e6;
     // Pin him in place, since he would crawl into view.
     const pin = (value) => ({ get: () => value, set: () => {} });
     const snake = createSnake({ x: 0, y: puppy.y - 20 }, puppy);
-    foes.push(Object.defineProperties(snake, { x: pin(snake.x), y: pin(snake.y) }));
+    world.foes = [Object.defineProperties(snake, { x: pin(snake.x), y: pin(snake.y) })];
   });
   const eye = page.locator('.alert:not(#notice):visible');
   const controls = await page.locator('#controls').boundingBox();
