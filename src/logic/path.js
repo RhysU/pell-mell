@@ -32,16 +32,19 @@ export function reachAt(level, y) {
   return wallsAt(level, y)?.halfWidth ?? Infinity;
 }
 
+// Nobody gets behind the first fence, at 0.
 export function isOutside(level, { x, y }) {
-  return Math.abs(x) > reachAt(level, y);
+  return y < 0 || Math.abs(x) > reachAt(level, y);
 }
 
 export function isAtWall(level, { x, y }) {
   return Math.abs(x) === reachAt(level, y);
 }
 
-// Stop a mover at the nearest wall or bank. Slide him along a bank toward the bridge.
-export function keepInside(level, { x, y }) {
+// Stop a mover at the nearest fence, wall, or bank. Slide him along a bank toward the bridge.
+export function keepInside(level, spot) {
+  const { x } = spot;
+  const y = Math.max(0, spot.y);
   if (!isOutside(level, { x, y })) return { x, y };
   const { start, length, halfWidth } = wallsAt(level, y);
   const side = Math.sign(x);
@@ -64,7 +67,7 @@ export function clampToHilltop(level, { x, y }) {
   };
 }
 
-// Find a spot at this distance. Slide it along a wall, or turn it back from the water.
+// Find a spot at this distance. Slide it along a wall, or turn it back from the fence and the water.
 export function spotAround(level, { x, y }, angle, distance) {
   const reach = reachAt(level, y);
   const spotX = clamp(x + sin(angle) * distance, -reach, reach);

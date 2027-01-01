@@ -46,8 +46,9 @@ function hasteOf({ idle }) {
   return clamp(1 + (idle - PATIENCE) / DAWDLE_TIME, 1, MAX_HASTE);
 }
 
+// Send a foe ahead when the first fence leaves no room behind.
 function spotAlong({ level, random, puppy }, along) {
-  const y = puppy.y + along;
+  const y = puppy.y + (puppy.y + along < 0 ? -along : along);
   const x = puppy.x + (nextRandom(random) * 2 - 1) * halfWidthAt(level, y);
   return keepInside(level, { x, y });
 }

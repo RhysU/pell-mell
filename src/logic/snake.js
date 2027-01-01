@@ -22,7 +22,7 @@ import {
 } from './geometry.js';
 import { isAtWall, keepInside } from './path.js';
 import { fireShot } from './shots.js';
-import { sin } from './trig.js';
+import { cos, sin } from './trig.js';
 
 export const snake = {
   radius: SNAKE_RADIUS,
@@ -86,4 +86,5 @@ function slither({ level }, snake, elapsed) {
   snake.facing = snake.course + sin(snake.age * SNAKE_WEAVE_RATE) * SNAKE_WEAVE_ANGLE;
   Object.assign(snake, keepInside(level, spotToward(snake, snake.facing, SNAKE_SPEED * elapsed)));
   if (isAtWall(level, snake) && snake.x * sin(snake.course) > 0) snake.course = -snake.course;
+  if (snake.y === 0 && cos(snake.course) < 0) snake.course = (sin(snake.course) < 0 ? -1 : 1) * (Math.PI / 2);
 }
