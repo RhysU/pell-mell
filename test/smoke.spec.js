@@ -450,11 +450,18 @@ test('a fall costs a head', async ({ page }) => {
   await expect(page.locator('#banner')).toHaveText('');
 });
 
+// Fell the boss, and skip to the end of the silence.
+const fellBoss = async (page) => {
+  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await page.waitForFunction(() => window.pellMell.run.world.won);
+  await page.evaluate(() => { window.pellMell.run.world.lull = 0.1; });
+};
+
 test('?boss starts at the boss, and felling him wins the dessert', async ({ page }) => {
   await open(page, '?boss');
   await start(page);
   await expect(page.locator('#journey')).toHaveClass('boss');
-  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await fellBoss(page);
   await expect(message(page)).toHaveText('Tap to go on');
   await expect(page.locator('#verdict')).toHaveText('As happy as a lark');
   await expect(page.locator('#dessert')).toBeVisible();
@@ -466,8 +473,8 @@ test('a win leads to the next level, with every life back', async ({ page }) => 
   await page.evaluate(() => {
     const { world } = window.pellMell.run;
     world.lives = 2;
-    world.foes[0].health = 0;
   });
+  await fellBoss(page);
   await expect(message(page)).toHaveText('Tap to go on');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await curtain(page).tap();
@@ -615,7 +622,7 @@ test('the mute button works before he starts, and lasts into the next level', as
   await expect(button).not.toHaveClass(/muted/);
   await expect(page.locator('.held')).toHaveCount(0);
   await button.tap();
-  await page.evaluate(() => { window.pellMell.run.world.foes[0].health = 0; });
+  await fellBoss(page);
   await expect(message(page)).toHaveText('Tap to go on');
   await page.waitForFunction(() => !document.querySelector('#curtain').inert);
   await curtain(page).tap();
