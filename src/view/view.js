@@ -60,7 +60,7 @@ export const createView = (canvas, art, level) => {
   const puffs = createPuffs(art);
   const leaving = createLeaving(art);
   const mother = level.phases && createMother(art, level);
-  const dusk = level.phases && createDusk([ground.fence, grass.object]);
+  const dusk = level.phases && createDusk();
   const pose = { x: 0, y: 0, facing: 0 };
   const point = new Vector3();
   const hint = { angle: 0 };

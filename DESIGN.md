@@ -279,7 +279,7 @@ Her weapon is love.
 Never show her, even in defeat. The book never draws her, and her absence fits the neglect.
 Loom her shadow across the ground from beyond the fence.
 Cast it from the puppy's own figure, grown huge.
-Darken his whole side as it grows, and leave hers in the sun. The light comes back only as she goes.
+Darken her side of the fence as it grows, land and sky, and leave his in the sun. The light comes back only as she goes.
 Pour her attacks from off screen. Print her words on fence signs.
 Open on a sign of its own: YOUR MOTHER IS GREATLY DISPLEASED. Take that one liberty with the book.
 Start him well back, facing the fence he left by. Leave no hole under it. The four siblings' prints lead in ahead of him.
