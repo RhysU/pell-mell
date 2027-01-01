@@ -753,6 +753,14 @@ test('the lullaby plays once at the end, and on behind the curtain', async ({ pa
       window.pieces.push(this);
       return start.apply(this, args);
     };
+    // Note what the game asks, since a machine without a speaker never runs the sound.
+    for (const name of ['resume', 'suspend']) {
+      const original = AudioContext.prototype[name];
+      AudioContext.prototype[name] = function () {
+        window.lastAsked = name;
+        return original.call(this);
+      };
+    }
   });
   const loops = () => page.evaluate(() => window.pieces.map(({ loop }) => loop));
   await open(page, '?level=4&god');
@@ -762,9 +770,9 @@ test('the lullaby plays once at the end, and on behind the curtain', async ({ pa
   await skipToEnd(page);
   await expect(message(page)).toHaveText('Tap to play again');
   expect(await loops()).toEqual([true, false]);
-  expect(await page.evaluate(() => window.pieces[1].context.state)).toBe('running');
+  expect(await page.evaluate(() => window.lastAsked)).toBe('resume');
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect.poll(() => page.evaluate(() => window.pieces[1].context.state)).toBe('suspended');
+  expect(await page.evaluate(() => window.lastAsked)).toBe('suspend');
 });
 
 test('each level alerts one sense', async ({ page }) => {
