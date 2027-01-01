@@ -8,11 +8,13 @@ import {
   FENCE_LINE,
   FLING_FAR,
   FLING_NEAR,
+  HUSH_RANGE,
   LOB_TIME,
   LOOM_SWING,
   LOWER_TIME,
   MAX_HEALTH,
   MAX_POKINESS,
+  SCOLD_TIME,
   STRING_HEIGHT,
   TICK,
   TICK_RATE,
@@ -54,6 +56,10 @@ function takeHeart(world) {
   hold(world, IDLE, LOWER_TIME + TICK);
   movePuppy(world, world.mother.heart);
   stepWorld(world, IDLE);
+}
+
+function readSign(world) {
+  while (world.mother.scold > 0) stepWorld(world, IDLE);
 }
 
 test('the fight starts at her fence with Pokiness full', () => {
@@ -180,6 +186,43 @@ test('the heart swings both ways behind her shadow, and beats out a ring of shot
   }
 });
 
+test('the heart holds its fire while he is near', () => {
+  const world = calmWorld({ god: true });
+  world.mother.teased = true;
+  movePuppy(world, FAR);
+  untilDangle(world);
+  hold(world, IDLE, LOWER_TIME, () => {
+    const { x, y } = world.mother.heart;
+    movePuppy(world, { x, y: y + HUSH_RANGE - 1 });
+  });
+  for (let gap = 0; gap < 2; gap += 1) {
+    hold(world, IDLE, BEAT_GAP, () => {
+      const { x, y } = world.mother.heart;
+      movePuppy(world, { x, y: y + HUSH_RANGE - 1 });
+      assert.equal(world.shots.length, 0);
+    });
+  }
+  assert.equal(world.mother.act, 'dangle');
+});
+
+test('a heart holds the fight still while he turns to her new sign', () => {
+  const world = calmWorld({ god: true });
+  world.mother.teased = true;
+  world.puppy.blanketed = true;
+  takeHeart(world);
+  const { puppy, mother } = world;
+  const { x, y } = puppy;
+  puppy.facing = 0;
+  assert.ok(!puppy.blanketed && mother.scold > 0);
+  hold(world, { ...IDLE, forward: 1, turn: 1 }, SCOLD_TIME - 2 * TICK, () => {
+    assert.deepEqual([puppy.x, puppy.y, world.barks, world.lobs, cuesOf(world)], [x, y, [], [], []]);
+  });
+  const sign = angleTo(puppy, { x: mother.post, y: FENCE_LINE });
+  assert.ok(Math.abs(turnBetween(puppy.facing, sign)) < 1e-9);
+  hold(world, { ...IDLE, forward: 1 }, 0.5);
+  assert.ok(puppy.y < y);
+});
+
 test('she snatches the heart straight up', () => {
   const world = calmWorld({ god: true });
   takeHeart(world);
@@ -209,6 +252,7 @@ test('a fall keeps his hearts, and a new game does not', () => {
   const world = calmWorld({ god: true });
   world.mother.teased = true;
   takeHeart(world);
+  readSign(world);
   world.puppy.health = 0;
   hold(world, IDLE, 2);
   const { lives, lull, mother, puppy } = world;
@@ -222,6 +266,7 @@ test('the third heart ends in silence', () => {
   for (let heart = 1; heart <= 3; heart += 1) {
     takeHeart(world);
     assert.equal(world.mother.hearts, heart);
+    readSign(world);
     calm(world);
   }
   assert.ok(world.won && !world.over);

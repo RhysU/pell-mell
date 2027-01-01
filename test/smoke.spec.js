@@ -582,6 +582,7 @@ test('Mother’s bar follows her shadow, then the heart', async ({ page }) => {
   });
   await expect(page.locator('#stretch')).toHaveText('Come have some!');
   await expect(page.locator('#paw')).toBeVisible();
+  await expect(page.locator('#notice')).toBeHidden();
 });
 
 test('custard and a shove show while they last', async ({ page }) => {

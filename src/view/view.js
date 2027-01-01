@@ -175,7 +175,9 @@ export const createView = (canvas, art, level) => {
     .sort((a, b) => distanceBetween(a, pose) - distanceBetween(b, pose))
     .map(({ x, y }) => ({ angle: angleTo(x, y) }));
 
+  // Leave the heart in plain sight.
   const notice = () => {
+    if (world.mother?.act === 'dangle') return null;
     const foe = world.foes.findLast(({ age, hidden }) => !hidden && age < NOTICE_TIME);
     if (!foe) return null;
     project(pose.x, NOTICE_HEIGHT, pose.y);
