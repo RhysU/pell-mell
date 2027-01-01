@@ -141,7 +141,7 @@ Draw every enemy shot as one flickering round pellet, as the arcades did. Color 
 Keep the dessert weapons as desserts.
 
 The puppy bosses are the four siblings.
-Their motive is nosiness. "What in the world are you doing?" they asked. Then each pounces.
+Their motive is nosiness. "What is he doing?" they ask one another, and pounce.
 They fight with weapons based on the level's dessert.
 Each also shoots like both of his level's monsters, picking one by chance each time.
 Keep them moving. Each circles the puppy and sets off either way by chance on every life, so standing still to shoot misses.

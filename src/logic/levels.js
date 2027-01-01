@@ -15,7 +15,7 @@ const LEVEL_ONE = {
   prelude: 7,
   siblings: ['thrower'],
   bossHealth: 25,
-  taunt: '“What in the world are you doing?” they asked.',
+  taunt: 'What is he doing?',
   triumph: 'As happy as a lark',
   crowd: ['snakeAhead', 'snakeBehind', 'grasshopper'],
   stretches: layPath({
@@ -35,7 +35,7 @@ const LEVEL_TWO = {
   prelude: 4,
   siblings: ['shover'],
   bossHealth: 25,
-  taunt: '“What in the world are you doing?” they asked.',
+  taunt: 'What is he doing?',
   triumph: 'As happy as a lark',
   crowd: ['toad', 'spider', 'spiderBehind'],
   stretches: layPath({
@@ -55,7 +55,7 @@ const LEVEL_THREE = {
   prelude: 15,
   siblings: ['cook', 'bully'],
   bossHealth: 19,
-  taunt: '“What in the world are you doing?” they asked.',
+  taunt: 'What is he doing?',
   triumph: 'As happy as a lark',
   crowd: ['caterpillar', 'lizard', 'lizardBehind'],
   stretches: layPath({
