@@ -119,15 +119,15 @@ Give each creature one movement that forces a different response.
 Draw them smaller than the puppy, though larger than life so they read on a phone.
 Keep them slow, since the puppy is poky. Let their shots expire within seconds.
 
-Draw each shot for how it moves, in its own shape and color:
+Draw every enemy shot as one flickering round pellet, as the arcades did. Color it for how it moves:
 
-| Movement | Look |
+| Movement | Color |
 | --- | --- |
-| Ring bursting outward | Red bead |
-| Stream trailing a snake | Orange diamond |
-| Fan aimed at the puppy | Violet star |
-| Spiral winding outward | Blue curl |
-| Chase from behind, faster than he runs | Pink glob, trailing its tail |
+| Rings and spirals winding outward | Blue |
+| Streams and aimed fans | Orange |
+| Chasers from behind, faster than he runs | Pink |
+
+Keep the dessert weapons as desserts.
 
 The puppy bosses are the four siblings.
 Their motive is nosiness. Each asks "What in the world are you doing?" and pounces.
