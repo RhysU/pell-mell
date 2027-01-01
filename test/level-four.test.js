@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  DANGLE_TIME, ENDING_TIME, FENCE_LINE, LOB_TIME, LOWER_TIME, MAX_HEALTH, MAX_POKINESS, TICK, TICK_RATE, YANK_TIME,
+  BEAT_GAP,
+  DANGLE_TIME,
+  DROP_SCATTER,
+  ENDING_TIME,
+  FENCE_LINE,
+  FLING_FAR,
+  FLING_NEAR,
+  LOB_TIME,
+  LOOM_SWING,
+  LOWER_TIME,
+  MAX_HEALTH,
+  MAX_POKINESS,
+  STRING_HEIGHT,
+  TICK,
+  TICK_RATE,
+  YANK_TIME,
 } from '../src/logic/config.js';
-import { launch } from '../src/logic/geometry.js';
+import { angleTo, distanceBetween, launch, turnBetween } from '../src/logic/geometry.js';
 import { dropLob, lob } from '../src/logic/lobs.js';
 import { headOf, phaseOf } from '../src/logic/mother.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -58,6 +73,13 @@ test('she dangles the heart only once her shadow is barked down', () => {
   assert.equal(world.mother.act, 'dangle');
 });
 
+test('her shadow paces across his aim', () => {
+  const world = calmWorld();
+  const places = [];
+  hold(world, IDLE, 10, () => places.push(world.mother.x - world.puppy.x));
+  assert.ok(Math.min(...places) < -LOOM_SWING / 2 && Math.max(...places) > LOOM_SWING / 2);
+});
+
 test('a bark that misses her shadow flies on', () => {
   const world = calmWorld();
   const { health } = world.mother;
@@ -83,6 +105,91 @@ test('she snatches back a heart he leaves too long', () => {
   untilDangle(world);
   hold(world, IDLE, DANGLE_TIME + TICK);
   assert.equal(world.mother.act, 'yank');
+});
+
+// Gather each lob as she throws it, and clear the yard to make room for more.
+function thrownOver(world, seconds) {
+  const thrown = new Map();
+  hold(world, IDLE, seconds, () => {
+    for (const one of world.lobs) if (!thrown.has(one)) thrown.set(one, world.tick * TICK);
+    world.foes = [];
+  });
+  return thrown;
+}
+
+test('she flings every monster of the phase, one per gap, from the fence to around him', () => {
+  for (const hearts of [0, 1, 2]) {
+    const world = calmWorld({ god: true });
+    Object.assign(world.mother, { hearts, flingClock: 0 });
+    movePuppy(world, FAR);
+    const { flung, flingGap } = phaseOf(world);
+    const thrown = thrownOver(world, 40);
+    const times = [...thrown.values()];
+    times.slice(1).forEach((time, index) => assert.ok(Math.abs(time - times[index] - flingGap) < 2 * TICK));
+    assert.deepEqual(new Set([...thrown.keys()].map(({ kind }) => kind)), new Set(flung));
+    for (const { fromY, landX, landY } of thrown.keys()) {
+      const distance = distanceBetween({ x: landX, y: landY }, FAR);
+      assert.equal(fromY, FENCE_LINE);
+      assert.ok(distance > FLING_NEAR - 1e-9 && distance < FLING_FAR + 1e-9);
+    }
+  }
+});
+
+test('she flings no more than the yard may hold', () => {
+  const world = calmWorld({ god: true });
+  world.mother.flingClock = 0;
+  movePuppy(world, FAR);
+  const { maxFoes } = phaseOf(world);
+  let most = 0;
+  hold(world, IDLE, 20, () => { most = Math.max(most, world.foes.length + world.lobs.length); });
+  assert.equal(most, maxFoes);
+});
+
+test('she drops blankets right over him, and bowls all around him', () => {
+  const dropsIn = (hearts) => {
+    const world = calmWorld({ god: true });
+    Object.assign(world.mother, { hearts, dropClock: 0 });
+    movePuppy(world, FAR);
+    const drops = [...thrownOver(world, 4).keys()];
+    return drops.map(({ kind, landX, landY }) => ({ kind, distance: distanceBetween({ x: landX, y: landY }, FAR) }));
+  };
+  assert.deepEqual(dropsIn(1), [{ kind: 'blanket', distance: 0 }]);
+  const bowls = dropsIn(2);
+  assert.ok(bowls.every(({ kind, distance }) => kind === 'empty' && distance <= DROP_SCATTER.empty + 1e-9));
+  assert.ok(bowls.some(({ distance }) => distance > DROP_SCATTER.empty / 2));
+});
+
+test('the heart swings both ways behind her shadow, and beats out a ring of shots per gap', () => {
+  for (const hearts of [0, 1, 2]) {
+    const world = calmWorld({ god: true });
+    world.mother.hearts = hearts;
+    movePuppy(world, FAR);
+    untilDangle(world);
+    const { swing, beat } = phaseOf(world);
+    const sways = [];
+    const fired = new Set();
+    hold(world, IDLE, DANGLE_TIME - 2 * TICK, () => {
+      const { heart } = world.mother;
+      const head = headOf(world.mother);
+      sways.push(heart.x - head.x);
+      assert.ok(heart.y < head.y + swing.depth);
+      for (const shot of world.shots) fired.add(shot);
+    });
+    assert.ok(Math.min(...sways) < -swing.width / 2 && Math.max(...sways) > swing.width / 2);
+    assert.equal(fired.size, Math.floor(DANGLE_TIME / BEAT_GAP) * beat);
+  }
+});
+
+test('she snatches the heart straight up', () => {
+  const world = calmWorld({ god: true });
+  takeHeart(world);
+  const { heart } = world.mother;
+  const { x, y } = heart;
+  hold(world, IDLE, YANK_TIME - 2 * TICK, () => {
+    assert.deepEqual([heart.x, heart.y], [x, y]);
+    assert.ok(heart.height > heart.lastHeight);
+  });
+  assert.ok(heart.height > 0.8 * STRING_HEIGHT && heart.height < STRING_HEIGHT);
 });
 
 test('a heart heals him, clears the yard, and grows her shadow', () => {
@@ -118,10 +225,13 @@ test('the third heart ends in silence', () => {
     calm(world);
   }
   assert.ok(world.won && !world.over);
+  world.puppy.facing = 0;
   hold(world, IDLE, ENDING_TIME - 1, () => {
     assert.deepEqual([world.foes, world.shots, world.lobs, cuesOf(world)], [[], [], [], []]);
   });
   assert.equal(world.mother.reach, FENCE_LINE);
+  const home = angleTo(world.puppy, { x: world.mother.post, y: FENCE_LINE });
+  assert.ok(Math.abs(turnBetween(world.puppy.facing, home)) < 1e-9);
   hold(world, IDLE, 1 + TICK);
   assert.ok(world.over);
 });

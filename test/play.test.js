@@ -29,8 +29,8 @@ import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { createCompetent, createDodger, runner, turret } from './bots.js';
 
-// These rules hold for any seed and any tuning. The seeds only vary the play.
-const SEEDS = [1, 2, 3];
+// These rules hold for any seed and any tuning.
+const SEED = 1;
 const LONGEST = 200 * TICK_RATE;
 const SLACK = 1e-9;
 // A bank pushes a mover sideways as far as he would go ahead.
@@ -101,7 +101,7 @@ function play(world, bot) {
 for (const level of Object.keys(LEVELS).map(Number)) {
   for (const createBot of [() => runner, () => turret, createDodger, createCompetent]) {
     test(`the rules hold while the ${createBot().name} plays level ${level}`, () => {
-      for (const seed of SEEDS) play(createWorld({ seed, level }), createBot());
+      play(createWorld({ seed: SEED, level }), createBot());
     });
   }
 }

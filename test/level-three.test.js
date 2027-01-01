@@ -55,6 +55,16 @@ test('a caterpillar crawls to and fro across his way, on the bridge too', () => 
   }
 });
 
+test('a caterpillar turns back once he strays from the puppy', () => {
+  const { world, foe } = caterpillarAt({ x: 20, y: 60 });
+  movePuppy(world, { x: 20, y: 50 });
+  const halfWidth = halfWidthAt(world.level, foe.y);
+  const strays = [];
+  hold(world, IDLE, 30, () => strays.push(foe.x - 20));
+  assert.ok(Math.abs(Math.min(...strays) + halfWidth) < 2 * CRAWL_SPEED * TICK);
+  assert.ok(Math.abs(Math.max(...strays) - halfWidth) < 2 * CRAWL_SPEED * TICK);
+});
+
 test('bristles drift to a stop and linger', () => {
   const { world, foe } = caterpillarAt({ x: 0, y: 60 });
   const bristles = [...untilShots(world)];
@@ -107,6 +117,15 @@ test('a lizard holds still after its snap, then darts again', () => {
   assert.deepEqual([foe.phase, foe.x, foe.y], ['poise', x, y]);
   hold(world, IDLE, POISE_TIME / 2);
   assert.equal(foe.phase, 'dart');
+});
+
+test('a lizard snaps once each time he poises', () => {
+  const { world, foe } = lizardAt({ x: 0, y: 56 });
+  Object.assign(foe, { phase: 'poise', clock: 0 });
+  const fired = new Set();
+  hold(world, IDLE, POISE_TIME - 2 * TICK, () => world.shots.forEach((shot) => fired.add(shot)));
+  assert.equal(foe.phase, 'poise');
+  assert.equal(fired.size, SNAP_COUNT);
 });
 
 test('a lizard met head on fans its shots', () => {
