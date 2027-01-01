@@ -215,6 +215,8 @@ addEventListener('keydown', pressKey);
 for (const name of ['pointerup', 'keydown']) volumes.addEventListener(name, (event) => event.stopPropagation());
 // Hand the keys back to the game once a thumb or mouse lifts.
 volumes.addEventListener('pointerup', () => document.activeElement.blur());
+// Follow the link without starting.
+element('source').addEventListener('pointerdown', (event) => event.stopPropagation());
 addEventListener('resize', resize);
 addEventListener('blur', pause);
 addEventListener('pagehide', pause);
