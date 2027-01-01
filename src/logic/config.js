@@ -33,9 +33,9 @@ export const LETTER_TIME = 3;
 export const SLOW_SCALE = 0.15;
 export const FAST_SCALE = 2;
 export const HIT_CHARGE = 30;
-export const KILL_CHARGE = 8;
+export const KILL_CHARGE = 20;
 export const MISS_CHARGE = 2;
-export const PROGRESS_CHARGE = 0.5;
+export const PROGRESS_CHARGE = 0.1;
 export const MISS_RADIUS = 0.9;
 
 export const BARK_GAP = 0.18;
