@@ -324,6 +324,18 @@ test('?shots=300 draws 300 shots', async ({ page }) => {
   expect(await page.evaluate(() => [...window.instanceCounts])).toContain(300);
 });
 
+test.describe('on a sharp screen', () => {
+  test.use({ deviceScaleFactor: 3 });
+
+  test('the scene draws at twice its size', async ({ page }) => {
+    await open(page);
+    await start(page);
+    const { width, height } = page.viewportSize();
+    const size = await page.locator('#game').evaluate((canvas) => [canvas.width, canvas.height]);
+    expect(size).toEqual([2 * width, 2 * height]);
+  });
+});
+
 test('the hint points at the trail once it leaves view', async ({ page }) => {
   await open(page);
   const hintAt = (x, facing) => page.evaluate(([x, facing]) => {
