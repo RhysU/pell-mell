@@ -15,7 +15,9 @@ import {
   WALK_SPEED,
 } from '../src/logic/config.js';
 import { lobBerry } from '../src/logic/berries.js';
+import { distanceBetween } from '../src/logic/geometry.js';
 import { goalOf } from '../src/logic/path.js';
+import { stepPuppy } from '../src/logic/puppy.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
 import { addShot, FORWARD, hold, hushPuppy, IDLE, movePuppy, quietWorld, RIGHT } from './helpers.js';
 
@@ -101,11 +103,26 @@ test('a fall at the boss starts the fight over, not the level', () => {
   assert.ok(world.foes[0].health > 5);
 });
 
-test('he cannot leave the boss', () => {
+test('the hilltop is open on every side', () => {
+  for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const { world } = bossWorld();
+    world.puppy.facing = facing;
+    const { x, y } = world.puppy;
+    for (let tick = 0; tick < 3 / TICK; tick += 1) stepPuppy(world, FORWARD);
+    assert.ok(Math.hypot(world.puppy.x - x, world.puppy.y - y) > 2.9 * WALK_SPEED);
+  }
+});
+
+test('the boss heads off a puppy who runs away', () => {
   const { world, goal } = bossWorld();
-  world.puppy.facing = Math.PI;
-  hold(world, FORWARD, 1);
-  assert.ok(world.puppy.y >= goal);
+  world.god = true;
+  world.puppy.facing = Math.PI / 2;
+  let farthest = 0;
+  hold(world, { ...IDLE, forward: 1 }, 12, () => {
+    farthest = Math.max(farthest, distanceBetween(world.puppy, world.foes[0]));
+  });
+  assert.ok(Math.hypot(world.puppy.x, world.puppy.y - goal) > 30);
+  assert.ok(farthest < 25);
 });
 
 test('felling the boss wins the run', () => {

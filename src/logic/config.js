@@ -4,8 +4,8 @@ export const TICK = 1 / TICK_RATE;
 export const LIVES = 3;
 export const LULL_TIME = 1.5;
 
-export const ARENA_HALF_WIDTH = 7;
-export const ARENA_DEPTH = 15;
+// The hilltop is open, but for a limit too far to meet.
+export const HILLTOP_REACH = 100;
 
 // Buttons and slides report shares of full effect in this many steps.
 export const INPUT_STEPS = 12;
@@ -54,6 +54,8 @@ export const SNAKE_WEAVE_RATE = 4;
 export const SNAKE_NEAR_RANGE = 2.5;
 export const SNAKE_SHOT_GAP = 0.4;
 export const SNAKE_SHOT_SPEED = 3.5;
+export const SNAKE_CHASE_SPEED = 9;
+export const SNAKE_CHASE_LIFE = 4.5;
 export const SNAKE_ROUSE_RANGE = 8;
 
 export const GRASSHOPPER_HEALTH = 1;
@@ -82,12 +84,15 @@ export const MAX_HASTE = 9;
 export const IDLE_PER_STEP = 2;
 export const MAX_IDLE = PATIENCE + DAWDLE_TIME * (MAX_HASTE - 1);
 
-export const SIBLING_HEALTH = 70;
+export const SIBLING_HEALTH = 35;
 export const SIBLING_RADIUS = 0.8;
 export const SIBLING_REACH_HEIGHT = 1.2;
 export const PROWL_SPEED = 3;
 export const PROWL_TIME = 1.4;
 export const PROWL_DISTANCE = 8;
+export const BOSS_DISTANCE = 12;
+export const CHASE_RANGE = 12;
+export const CHASE_LEAD = 3.5;
 export const MERCY_TIME = 4;
 export const POUNCE_TIME = 1;
 export const POUNCE_HEIGHT = 3;

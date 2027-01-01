@@ -19,6 +19,7 @@ import {
   REST_TIME,
   RUN_SPEED,
   SLOW_SCALE,
+  SNAKE_BEHIND_DISTANCE,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
   SNAKE_SHOT_GAP,
@@ -97,6 +98,13 @@ test('a snake fires along its weaving body at a steady rate', () => {
     assertClose(turnBetween(Math.atan2(vx, vy), facing), 0);
   }
   assert.ok(new Set(fired.values()).size > 1);
+});
+
+test('he cannot outrun shots from a snake behind', () => {
+  const { world } = worldWithSnake({ x: 0, y: 50 - SNAKE_BEHIND_DISTANCE });
+  while (world.shots.length === 0) stepWorld(world, IDLE);
+  const [{ vx, vy, life, y }] = world.shots;
+  assert.ok((hypot(vx, vy) - RUN_SPEED) * life > world.puppy.y - y);
 });
 
 test('a snake weaves both ways about its course', () => {

@@ -18,9 +18,9 @@ const KINDS = {
   blanket: { radius: BLANKET_RADIUS, land: blanketPuppy },
 };
 
-export function fireShot(world, foe, angle, speed, kind = 'shot') {
+export function fireShot(world, foe, angle, speed, { kind = 'shot', life = FOE_SHOT_LIFE } = {}) {
   const flight = launch(foe, angle, speed);
-  world.shots.push({ kind, from: foe.kind, ...flight, life: FOE_SHOT_LIFE, missed: false });
+  world.shots.push({ kind, from: foe.kind, ...flight, life, missed: false });
 }
 
 export function fireRing(world, foe, count, speed) {

@@ -36,9 +36,8 @@ const journeyOf = ({ level, progress, atBoss, foes }) => {
   return { name: level.taunt, share: (foes[0]?.health ?? 0) / SIBLING_HEALTH };
 };
 
-const bannerOf = ({ lull, won, lives, puppy }) => {
-  if (won) return '';
-  if (lull <= 0) return puppy.blanketed ? 'Spin!' : '';
+const bannerOf = ({ lull, won, lives }) => {
+  if (lull <= 0 || won) return '';
   return lives === 1 ? '1 life left' : `${lives || 'No'} lives left`;
 };
 
@@ -54,6 +53,7 @@ export const createHud = () => {
   const stretch = element('stretch');
   const banner = element('banner');
   const blanket = element('blanket');
+  const spunRing = element('spun');
   const kerchiefs = element('lives');
   const kerchief = kerchiefs.firstElementChild;
   const headEye = document.querySelector('.eye');
@@ -71,11 +71,13 @@ export const createHud = () => {
     stretch.animate(ENTRANCE, ENTRANCE_TIME);
   };
 
-  // Let the blanket slip as he spins.
+  // Close the ring as he spins, whichever way he goes.
   const showBlanket = ({ lull, puppy: { blanketed, spun } }) => {
-    blanket.toggleAttribute('hidden', !blanketed || lull > 0);
-    const share = spun / (2 * Math.PI);
-    blanket.style.transform = `translateY(${Math.abs(share) * 70}%) rotate(${share * 30}deg)`;
+    const blinded = blanketed && lull <= 0;
+    blanket.toggleAttribute('hidden', !blinded);
+    document.body.classList.toggle('blinded', blinded);
+    blanket.classList.toggle('left', spun < 0);
+    spunRing.style.strokeDashoffset = 1 - Math.abs(spun) / (2 * Math.PI);
   };
 
   const placePaw = (trail, top, bottom) => {

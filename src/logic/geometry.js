@@ -21,6 +21,10 @@ export function turnBetween(from, to) {
   return atan2(sin(to - from), cos(to - from));
 }
 
+export function spotToward({ x, y }, angle, distance) {
+  return { x: x + sin(angle) * distance, y: y + cos(angle) * distance };
+}
+
 export function placeAt({ x, y }) {
   return { x, y, lastX: x, lastY: y };
 }

@@ -52,6 +52,7 @@ Make standing still costly. Crowd a puppy who dawdles, and give him no Pokiness 
 Set one heading per level. Count only movement toward it as progress, whether or not the puppy is turning.
 Do not make the player navigate a course.
 Bound a corridor along the heading, so nobody walks around a web or a bridge.
+Leave the hilltop open on every side for the boss fight. Have the boss head off a puppy who runs away.
 Mark the heading with the four siblings' paw prints running across the ground. They went ahead, so the poky one trails them.
 Point back with a small paw at the screen edge when the prints leave view.
 
@@ -99,7 +100,7 @@ Mother counts as her own level. The last life clears hearts and checkpoints.
 Pause automatically when the player leaves the game.
 
 Hinder the puppy one way at a time. Never blind him in the mud.
-Spinning free of a blanket takes one full turn.
+Spinning free of a blanket takes one full turn, either way.
 
 Alert the player to danger with an icon, like a ! above a head.
 Draw an eye, an ear, or a nose to match the level's sense. Point it toward the danger.
@@ -125,6 +126,7 @@ One bark fells any foe here but the boss.
 The grass snake teaches aiming.
 It slithers in low and weaving, trailing a wavy stream of shots.
 It is thin and hard to hit, so the player lines up and times each shot.
+From behind, its shots fly faster than the puppy runs.
 
 The grasshopper teaches spinning and dodging.
 It leaps in from any side, often from behind. Its shadow warns where.
@@ -147,6 +149,7 @@ The boss is one sibling, armed with strawberry shortcake:
 - Pounce where the puppy stands, scattering a ring of crumbs.
 - Spray whipped cream that briefly slows the puppy.
 - Throw a blanket that blinds the view until the puppy spins free. Hold off a while as he spins.
+  Show him under it in a small lit circle, ringed by arrows, and close the ring as he turns.
 
 ## Level 2
 

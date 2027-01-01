@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ARENA_DEPTH, ARENA_HALF_WIDTH } from '../src/logic/config.js';
 import { angleTo, distanceBetween, turnBetween } from '../src/logic/geometry.js';
 import { LEVELS } from '../src/logic/levels.js';
-import { clampToArena, goalOf, halfWidthAt, spotAround, stretchAt } from '../src/logic/path.js';
+import { goalOf, halfWidthAt, spotAround, stretchAt } from '../src/logic/path.js';
 import { assertClose, HALF_WIDTH } from './helpers.js';
 
 const [LEVEL] = Object.values(LEVELS);
@@ -26,12 +25,6 @@ test('the path tapers into a narrow stretch and back out', () => {
   assert.equal(halfWidthAt(LEVEL, start + length + 1), halfWidth + 1);
   assert.equal(halfWidthAt(LEVEL, start - 20), HALF_WIDTH);
   assert.equal(halfWidthAt(LEVEL, -20), HALF_WIDTH);
-});
-
-test('the arena bounds both ways', () => {
-  const goal = goalOf(LEVEL);
-  assert.deepEqual(clampToArena(LEVEL, { x: 50, y: goal + 50 }), { x: ARENA_HALF_WIDTH, y: goal + ARENA_DEPTH });
-  assert.deepEqual(clampToArena(LEVEL, { x: 1, y: 0 }), { x: 1, y: goal });
 });
 
 test('a spot in the open lies at its angle and distance', () => {

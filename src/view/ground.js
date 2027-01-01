@@ -1,7 +1,7 @@
 import {
   BoxGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
 } from 'three';
-import { ARENA_DEPTH } from '../logic/config.js';
+import { HILLTOP_REACH } from '../logic/config.js';
 import { goalOf, halfWidthAt } from '../logic/path.js';
 import { createRandom, nextRandom } from '../logic/random.js';
 import { cutout, tile } from './art.js';
@@ -33,7 +33,7 @@ const ORDER = { turf: 0, sides: 1, path: 2, plants: 3, water: 3.2, planks: 3.4, 
 const CLUMP_SIZE = 1.7;
 const FENCE = { y: -3.6, width: 72, height: 1.7, aspect: 4 };
 const HOLE = { y: -2.9, width: 2.6, height: 1.3 };
-const DESSERT = { beyond: 4, size: 5 };
+const DESSERT = { beyond: 20, size: 5 };
 
 // Skip depth on the ground, so coplanar layers never flicker.
 const FLAT = { depthTest: false, depthWrite: false };
@@ -120,9 +120,9 @@ const createStretch = (art, level, random, stretch) => {
   const lay = (name, reach, order, to, fade) => createRibbon(art[name], {
     from, to, left: (y) => -reach(y), right: reach, order, period: PERIOD, fade: from && fade,
   });
-  const pathEnd = last ? end + ARENA_DEPTH : end + FADE;
+  const pathEnd = last ? end : end + FADE;
   return [
-    sides && lay(sides, far, ORDER.sides, last ? end + REACH : end, FADE),
+    sides && lay(sides, far, ORDER.sides, last ? end + HILLTOP_REACH + REACH : end, FADE),
     water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE),
     water && lay(water, far, ORDER.water, end, 0),
     flowers && createFlowers(random, art.daisy, flowers, stretch),
@@ -132,7 +132,7 @@ const createStretch = (art, level, random, stretch) => {
 };
 
 const createEdges = (texture, level) => {
-  const to = goalOf(level) + ARENA_DEPTH;
+  const to = goalOf(level);
   const inner = (y) => halfWidthAt(level, y);
   const outer = (y) => inner(y) + EDGE_WIDTH;
   const shape = { from: FENCE.y, to, order: ORDER.edges, period: PERIOD, across: 'edge' };
@@ -143,16 +143,14 @@ const createEdges = (texture, level) => {
 };
 
 const createPosts = (map, level) => {
-  const end = goalOf(level) + ARENA_DEPTH;
+  const end = goalOf(level);
   const height = POST.height / 2;
   const along = steps(POST_GAP, FENCE.y, end).flatMap((y) => {
     const x = halfWidthAt(level, y) + EDGE_WIDTH;
     return [-x, x].map((side) => ({ x: side, y, height }));
   });
-  const reach = halfWidthAt(level, end);
-  const across = steps(1, -reach, reach).map((x) => ({ x, y: end + EDGE_WIDTH, height }));
   const geometry = new BoxGeometry(POST.width, POST.height, POST.width);
-  const mesh = scatter(geometry, new MeshBasicMaterial({ map }), [...along, ...across]);
+  const mesh = scatter(geometry, new MeshBasicMaterial({ map }), along);
   mesh.renderOrder = ORDER.props;
   return mesh;
 };
@@ -171,18 +169,9 @@ const createHole = (texture) => {
   return mesh;
 };
 
-// Mark the crest, since he cannot go back once he meets the boss.
-const createCrest = (texture, level) => {
-  const goal = goalOf(level);
-  const reach = halfWidthAt(level, goal);
-  return createRibbon(texture, {
-    from: goal - EDGE_WIDTH, to: goal, left: () => -reach, right: () => reach, order: ORDER.edges, period: PERIOD,
-  });
-};
-
 const createDessert = (texture, level) => {
-  const mesh = new Mesh(new PlaneGeometry(DESSERT.size, DESSERT.size), cutout(texture));
-  mesh.position.set(0, DESSERT.size / 2, -(goalOf(level) + ARENA_DEPTH + DESSERT.beyond));
+  const mesh = new Mesh(new PlaneGeometry(DESSERT.size, DESSERT.size), cutout(texture, { side: DoubleSide }));
+  mesh.position.set(0, DESSERT.size / 2, -(goalOf(level) + DESSERT.beyond));
   mesh.renderOrder = ORDER.props;
   return mesh;
 };
@@ -200,7 +189,6 @@ export const createGround = (art, level) => {
     createPosts(art.board, level),
     createFence(art.fence),
     createHole(art.hole),
-    createCrest(art.road, level),
     createDessert(art[level.dessert], level),
   );
   // Jump by whole periods, so the endless ground looks still.

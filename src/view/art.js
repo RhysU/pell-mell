@@ -6,6 +6,7 @@ const NAMES = [
   'clump',
   'cream',
   'daisy',
+  'draped',
   'fence',
   'gold',
   'hole',

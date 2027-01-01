@@ -1,5 +1,4 @@
 import {
-  ARENA_DEPTH,
   CREAM_SHARE,
   GRACE_TIME,
   HIT_CHARGE,
@@ -23,7 +22,7 @@ import {
 } from './config.js';
 import { angleTo, approach, clamp, placeAt, rememberPlace, turnBetween } from './geometry.js';
 import { isSlipping, shedHindrance } from './hindrance.js';
-import { clampToPath, goalOf } from './path.js';
+import { clampToHilltop, clampToPath, goalOf } from './path.js';
 import { cos, hypot, sin } from './trig.js';
 
 export function createPuppy(y = 0) {
@@ -118,10 +117,13 @@ function slide(world) {
 }
 
 function move({ puppy, level, atBoss }, dx, dy) {
-  const goal = goalOf(level);
-  puppy.x += dx;
-  puppy.y = clamp(puppy.y + dy, atBoss ? goal : 0, goal + ARENA_DEPTH);
-  puppy.x = clampToPath(level, puppy);
+  const spot = { x: puppy.x + dx, y: puppy.y + dy };
+  Object.assign(puppy, atBoss ? clampToHilltop(level, spot) : clampToRoute(level, spot));
+}
+
+function clampToRoute(level, { x, y }) {
+  const inside = clamp(y, 0, goalOf(level));
+  return { x: clampToPath(level, { x, y: inside }), y: inside };
 }
 
 // Each quarter of the meter latches a letter: P, O, K, Y.
@@ -153,6 +155,7 @@ function drain(world) {
 }
 
 function advanceProgress(world) {
+  if (world.atBoss) return;
   const { puppy } = world;
   const gained = Math.max(0, puppy.y - world.progress);
   world.progress = Math.max(world.progress, puppy.y);

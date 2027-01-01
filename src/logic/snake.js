@@ -1,4 +1,6 @@
 import {
+  SNAKE_CHASE_LIFE,
+  SNAKE_CHASE_SPEED,
   SNAKE_HEALTH,
   SNAKE_NEAR_RANGE,
   SNAKE_RADIUS,
@@ -53,7 +55,14 @@ function step(world, snake, elapsed) {
   snake.reload = Math.max(0, snake.reload - elapsed);
   if (near || snake.reload > 0) return;
   snake.reload = SNAKE_SHOT_GAP;
-  fireShot(world, snake, snake.facing, SNAKE_SHOT_SPEED);
+  fire(world, snake);
+}
+
+// Fire faster from behind, so he cannot outrun the shots.
+function fire(world, snake) {
+  const behind = snake.y < world.puppy.y;
+  if (behind) fireShot(world, snake, snake.facing, SNAKE_CHASE_SPEED, { life: SNAKE_CHASE_LIFE });
+  else fireShot(world, snake, snake.facing, SNAKE_SHOT_SPEED);
 }
 
 // Lie in the grass until he comes near, then strike as new.

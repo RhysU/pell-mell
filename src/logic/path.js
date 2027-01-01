@@ -1,4 +1,4 @@
-import { ARENA_DEPTH, ARENA_HALF_WIDTH } from './config.js';
+import { HILLTOP_REACH } from './config.js';
 import { clamp } from './geometry.js';
 import { cos, sin } from './trig.js';
 
@@ -15,8 +15,7 @@ export function stretchAt({ stretches }, y) {
 // Taper into a narrow stretch, a step in for each step along. Keep the first width behind the start.
 export function halfWidthAt({ stretches }, spotY) {
   const y = Math.max(0, spotY);
-  const goal = goalOf({ stretches });
-  let narrowest = y > goal ? ARENA_HALF_WIDTH : Infinity;
+  let narrowest = Infinity;
   for (const { start, length, halfWidth } of stretches) {
     narrowest = Math.min(narrowest, halfWidth + Math.max(0, start - y, y - start - length));
   }
@@ -28,10 +27,12 @@ export function clampToPath(level, { x, y }) {
   return clamp(x, -halfWidth, halfWidth);
 }
 
-export function clampToArena(level, { x, y }) {
+export function clampToHilltop(level, { x, y }) {
   const goal = goalOf(level);
-  const inside = clamp(y, goal, goal + ARENA_DEPTH);
-  return { x: clampToPath(level, { x, y: inside }), y: inside };
+  return {
+    x: clamp(x, -HILLTOP_REACH, HILLTOP_REACH),
+    y: clamp(y, goal - HILLTOP_REACH, goal + HILLTOP_REACH),
+  };
 }
 
 // Find a spot at this distance on the path, sliding along a wall if need be.
