@@ -141,8 +141,8 @@ export const BLANKET_WINDUP = 0.7;
 export const BLANKET_SPEED = 6;
 export const BLANKET_RADIUS = 0.8;
 
-export const DOLLOPS = 4;
-export const DOLLOP_GAP = 0.3;
+export const CUSTARDS = 4;
+export const CUSTARD_GAP = 0.3;
 export const MIRE_SHARE = 0.25;
 
 export const BOWLS = 3;
@@ -173,8 +173,8 @@ export const TOAD_NEAR_RANGE = 5;
 export const HOP_DISTANCE = 5;
 export const HOP_HEIGHT = 1.5;
 export const HOP_TIME = 0.7;
-export const CROAK_RANGE = 10;
-export const CROAK_GAP = 1.3;
+export const CROAK_RANGE = 12;
+export const CROAK_GAP = 0.8;
 export const CROAK_BEATS = 16;
 export const CROAK_BEAT = 0.09;
 export const CROAK_ARMS = 2;
@@ -184,6 +184,7 @@ export const CROAK_LIFE = 3;
 
 export const SPIDER_HEALTH = 3;
 export const SPIDER_RADIUS = 0.5;
+export const SPIDER_TURN_SPEED = 5;
 export const SCURRY_DISTANCE = 11;
 export const SCURRY_TIME = 1.2;
 export const SCURRY_NEAR = 6;

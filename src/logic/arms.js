@@ -15,8 +15,8 @@ import {
   CREAM_SPEED,
   CROAK_BEAT,
   CROAK_BEATS,
-  DOLLOP_GAP,
-  DOLLOPS,
+  CUSTARD_GAP,
+  CUSTARDS,
   FAN_GAP,
   FANS,
   LOB_SCATTER,
@@ -69,13 +69,14 @@ export const ARMS = {
   },
   shover: {
     distance: PROWL_DISTANCE,
-    routine: ['shoot', 'dollops', 'shove', 'shoot', 'bowls', 'shove'],
+    // Throw more bowls than dollops. A bowl bursts into one more pattern to dodge.
+    routine: ['shoot', 'bowls', 'shove', 'shoot', 'custards', 'shove'],
     patterns: ['fans', 'spiral'],
     volleys: {
       fans: { count: FANS, gap: FAN_GAP, launch: spit },
       spiral: { count: CROAK_BEATS, gap: CROAK_BEAT, launch: croakBeat },
-      dollops: { count: DOLLOPS, gap: DOLLOP_GAP, launch: lobAround('dollop') },
       bowls: { count: BOWLS, gap: BOWL_GAP, launch: lobAround('bowl') },
+      custards: { count: CUSTARDS, gap: CUSTARD_GAP, launch: lobAround('dollop', 'bowl') },
     },
   },
   cook: {
@@ -100,13 +101,13 @@ export const ARMS = {
   },
 };
 
-// Aim the first lob at him, and scatter the rest around him.
-function lobAround(kind) {
+// Aim the first lob at him, and scatter the rest around him. Take the kinds in turn.
+function lobAround(...kinds) {
   return (world, sibling, thrown) => {
     const { random, puppy } = world;
     const angle = nextRandom(random) * 2 * Math.PI;
     const distance = thrown === 0 ? 0 : nextRandom(random) * LOB_SCATTER;
-    lob(world, kind, sibling, spotToward(puppy, angle, distance));
+    lob(world, kinds[thrown % kinds.length], sibling, spotToward(puppy, angle, distance));
   };
 }
 

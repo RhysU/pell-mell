@@ -91,6 +91,14 @@ test('a spider scurries in along the ground, then spits', () => {
   assert.equal(untilShots(world).length, SPIT_COUNT);
 });
 
+test('a spider runs head first, then turns to face him', () => {
+  const { world, foe } = worldWith((world) => createSpider(world, 0));
+  const { landX, landY } = foe;
+  assert.equal(foe.facing, angleTo(foe, { x: landX, y: landY }));
+  hold(world, IDLE, SCURRY_TIME + 1);
+  assert.ok(Math.abs(turnBetween(foe.facing, angleTo(foe, world.puppy))) < 1e-9);
+});
+
 test('a spider keeps clear of the first fence and the water on its way', () => {
   for (let seed = 0; seed < 30; seed += 1) {
     for (const y of [0, 5, 9, BRIDGE.start - 6, BRIDGE_Y, BRIDGE.start + BRIDGE.length - 4]) {

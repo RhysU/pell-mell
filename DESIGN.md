@@ -177,6 +177,7 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 
 The black spider teaches clearing a way.
 The book sends it down the hill on foot, so it scurries in fast from one side. Never lower it on silk.
+Lay it flat on the ground, head first, with its legs working. Turn it to face the puppy once it stops.
 It stops ahead or behind, off to one side, and strings a wide, slanted web strand between itself and the puppy.
 The strand bars the way but lets barks through. Only felling the spider clears it.
 On the bridge it spans rail to rail. Keep its spider within reach of his bark, so no strand traps him.
@@ -203,9 +204,10 @@ Change the pattern at each stretch of the path:
 The boss is one sibling, the size of Level 1's and armed with chocolate custard:
 
 - Shoot fans like the spider, or a spiral like the hop-toad.
+- Lob custard bowls that burst into rings of shots.
 - Lob custard that lands as wide puddles and mires the puppy. He turns freely but crawls.
   Show custard about his legs, a ring that empties as the puddle dries, and a few words.
-- Lob custard bowls that burst into rings of shots.
+  Throw a bowl with each puddle, so bowls come in every batch and outnumber the puddles.
 - Shove the puppy. Introduce the shove here.
   Crouch first, then charge in a straight line, so he can step aside. A shove throws him far without harm.
   Tumble him for a second. He cannot steer or bark, and lands facing any way at all.

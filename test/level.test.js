@@ -20,6 +20,7 @@ import {
   TURN_SPEED,
   WALK_SPEED,
 } from '../src/logic/config.js';
+import { ARMS } from '../src/logic/arms.js';
 import { shovePuppy } from '../src/logic/hindrance.js';
 import { lob } from '../src/logic/lobs.js';
 import { distanceBetween } from '../src/logic/geometry.js';
@@ -230,6 +231,17 @@ test('a dollop leaves a mire without harm, and a bowl bursts without one', () =>
   };
   assert.deepEqual(landed('dollop'), [MAX_HEALTH, ['mire'], false]);
   assert.deepEqual(landed('bowl'), [MAX_HEALTH - HIT_DAMAGE, [], true]);
+});
+
+test('the custard boss throws more bowls than dollops', () => {
+  const { routine, volleys } = ARMS.shover;
+  const thrown = { bowl: 0, dollop: 0 };
+  for (const name of routine.filter((name) => volleys[name])) {
+    const world = createWorld({ level: 2, boss: true });
+    for (let index = 0; index < volleys[name].count; index += 1) volleys[name].launch(world, world.foes[0], index);
+    for (const { kind } of world.lobs) thrown[kind] += 1;
+  }
+  assert.ok(thrown.bowl > thrown.dollop && thrown.dollop > 0);
 });
 
 test('he crawls in a mire, and turns as freely as ever', () => {
