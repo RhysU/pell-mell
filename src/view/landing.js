@@ -9,7 +9,7 @@ const discGeometry = layFlat(oval(0, 0, 1, 1));
 const createMaterial = (opacity) => new MeshBasicMaterial({
   color: WARNING, transparent: true, opacity, depthWrite: false,
 });
-const zoneMaterial = createMaterial(0.4);
+const zoneMaterial = createMaterial(0.55);
 const fillMaterial = createMaterial(0.6);
 
 const leapShare = ({ fromX, fromY, landX, landY }, x, y) =>
@@ -21,6 +21,8 @@ export const createLanding = (size) => {
   const fill = new Mesh(discGeometry, fillMaterial);
   const object = new Group().add(zone, fill);
   zone.scale.setScalar(size);
+  // Warn on top of Mother's shadow.
+  zone.renderOrder = fill.renderOrder = 1;
 
   const place = (leaper, x, y, share = leapShare(leaper, x, y)) => {
     object.position.set(leaper.landX, HEIGHT, -leaper.landY);
