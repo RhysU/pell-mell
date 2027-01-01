@@ -1,10 +1,13 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three';
-import { blendInOrder } from './shapes.js';
+import { blendInOrder, lerp } from './shapes.js';
 
 const ROW = 1;
 
 // Lay a strip along the path between two edges, which vary with y. Fade in its first units.
-export const createRibbon = (map, { from, to, left, right, order, period, across = period, fade = 0 }) => {
+// Cut it into columns to bend across the path.
+export const createRibbon = (map, {
+  from, to, left, right, order, period, across = period, fade = 0, columns = 1,
+}) => {
   const rows = Math.ceil((to - from) / ROW);
   const positions = [];
   const spots = [];
@@ -13,14 +16,17 @@ export const createRibbon = (map, { from, to, left, right, order, period, across
   for (let row = 0; row <= rows; row++) {
     const y = from + ((to - from) * row) / rows;
     const alpha = fade ? Math.min(1, (y - from) / fade) : 1;
-    const edges = [left(y), right(y)];
-    edges.forEach((x, side) => {
+    for (let column = 0; column <= columns; column++) {
+      const share = column / columns;
+      const x = lerp(left(y), right(y), share);
       positions.push(x, 0, -y);
-      spots.push(across === 'edge' ? side : x / across, y / period);
+      spots.push(across === 'edge' ? share : x / across, y / period);
       colors.push(1, 1, 1, alpha);
-    });
-    const corner = 2 * row;
-    if (row < rows) faces.push(corner, corner + 1, corner + 2, corner + 1, corner + 3, corner + 2);
+      if (row === rows || column === columns) continue;
+      const near = row * (columns + 1) + column;
+      const beyond = near + columns + 1;
+      faces.push(near, near + 1, beyond, near + 1, beyond + 1, beyond);
+    }
   }
   map.wrapS = map.wrapT = RepeatWrapping;
   const geometry = new BufferGeometry()

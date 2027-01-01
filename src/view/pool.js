@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { drawAlways } from './terrain.js';
 
 // Keep one reusable figure per item, and hide the spare ones.
 export const createPool = (createFigure) => {
@@ -8,6 +9,7 @@ export const createPool = (createFigure) => {
   const show = (items, pose) => {
     while (figures.length < items.length) {
       const figure = createFigure();
+      drawAlways(figure.object);
       figures.push(figure);
       object.add(figure.object);
     }

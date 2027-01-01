@@ -16,6 +16,7 @@ import { createPuppy } from './puppy.js';
 import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
 import { ENTRANCE_TIME, PLAY, enter, sit } from './stance.js';
+import { createTerrain, drawAlways } from './terrain.js';
 
 const MAX_PIXEL_RATIO = 2;
 const HAZE = 0xc3cf95;
@@ -46,6 +47,7 @@ export const createView = (canvas, art, level) => {
   renderer.localClippingEnabled = true;
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
+  const riseAt = createTerrain(level);
   const ground = createGround(art, level);
   const grass = createGrass(art, level);
   const horizon = createHorizon(art);
@@ -78,13 +80,14 @@ export const createView = (canvas, art, level) => {
     leaving.object,
   );
   if (mother) scene.add(mother.object);
+  drawAlways(scene);
   camera.rotation.order = 'YXZ';
 
   const aimCamera = () => {
     const { x, y } = pose;
     const facing = pose.facing + stance.turn;
     const back = lerp(CAMERA.back, CLOSE.back, stance.near);
-    const height = lerp(CAMERA.height, CLOSE.height, stance.near);
+    const height = riseAt(x, y) + lerp(CAMERA.height, CLOSE.height, stance.near);
     camera.position.set(x - Math.sin(facing) * back, height, -(y - Math.cos(facing) * back));
     camera.rotation.set(LOOK_UP * stance.lift - CAMERA.pitch, -facing, 0);
     camera.updateMatrixWorld();
@@ -119,8 +122,10 @@ export const createView = (canvas, art, level) => {
     camera.updateProjectionMatrix();
   };
 
+  const project = (x, height, y) => point.set(x, riseAt(x, y) + height, -y).project(camera);
+
   const isInView = (x, height, y) => {
-    point.set(x, height, -y).project(camera);
+    project(x, height, y);
     return Math.abs(point.x) < 1 && point.y < 1 && point.y > 2 * BUTTON_SHARE - 1 && point.z < 1;
   };
 
@@ -173,7 +178,7 @@ export const createView = (canvas, art, level) => {
   const notice = () => {
     const foe = world.foes.findLast(({ age, hidden }) => !hidden && age < NOTICE_TIME);
     if (!foe) return null;
-    point.set(pose.x, NOTICE_HEIGHT, -pose.y).project(camera);
+    project(pose.x, NOTICE_HEIGHT, pose.y);
     return {
       x: ((1 + point.x) / 2) * canvas.clientWidth,
       y: ((1 - point.y) / 2) * canvas.clientHeight,

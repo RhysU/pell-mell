@@ -25,7 +25,6 @@ export const createPrints = (level) => {
   const state = { center: NaN, near: [] };
   Object.assign(material, { opacity: OPACITY, ...blendInOrder });
   mesh.renderOrder = 4;
-  mesh.frustumCulled = false;
 
   // Close ranks where the path narrows.
   const squeeze = (print) => ({ ...print, x: (print.x * halfWidthAt(level, print.y)) / TRAIL_HALF_WIDTH });

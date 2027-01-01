@@ -8,6 +8,7 @@ import { cutout, tile } from './art.js';
 import { createRibbon } from './ribbon.js';
 import { scatter, scatterCrossed } from './scatter.js';
 import { layFlat } from './shapes.js';
+import { keepLevel } from './terrain.js';
 
 const REACH = 108;
 const PERIOD = 12;
@@ -15,6 +16,9 @@ const EDGE_WIDTH = 0.45;
 const POST_GAP = 2;
 const POST = { width: 0.22, height: 0.9 };
 const SPREAD = 60;
+// Cut wide ground this finely, so it bends.
+const COLUMNS = 72;
+const TURF_ROW = 4;
 const FADE = 4;
 const PLANTS = [
   { name: 'tuft', count: 150, size: 0.7, margin: 0 },
@@ -50,15 +54,16 @@ const FLAT = { depthTest: false, depthWrite: false };
 
 export const groundMaterial = (color) => new MeshBasicMaterial({ color, ...FLAT });
 
-const strip = (width, length, material, order) => {
-  const mesh = new Mesh(layFlat(new PlaneGeometry(width, length)), material);
+const strip = (width, length, material, order, columns, rows) => {
+  const mesh = new Mesh(layFlat(new PlaneGeometry(width, length, columns, rows)), material);
   mesh.renderOrder = order;
   return mesh;
 };
 
 const createTurf = (texture, width) => {
   const map = tile(texture, width / PERIOD, (2 * REACH) / PERIOD);
-  return strip(width, 2 * REACH, new MeshBasicMaterial({ map, ...FLAT }), ORDER.turf);
+  const material = new MeshBasicMaterial({ map, ...FLAT });
+  return strip(width, 2 * REACH, material, ORDER.turf, COLUMNS, (2 * REACH) / TURF_ROW);
 };
 
 const steps = (gap, from, to) =>
@@ -121,14 +126,14 @@ const createStretch = (art, level, random, stretch) => {
   const end = from + stretch.length;
   const width = (y) => halfWidthAt(level, y);
   const far = () => 2 * REACH;
-  const lay = (name, reach, order, to, fade) => createRibbon(art[name], {
-    from, to, left: (y) => -reach(y), right: reach, order, period: PERIOD, fade: from && fade,
+  const lay = (name, reach, order, to, fade, columns) => createRibbon(art[name], {
+    from, to, left: (y) => -reach(y), right: reach, order, period: PERIOD, fade: from && fade, columns,
   });
   const pathEnd = last ? end : end + FADE;
   return [
-    sides && lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE),
+    sides && lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE, COLUMNS),
     path && (water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE)),
-    water && lay(water, far, ORDER.water, end, 0),
+    water && keepLevel(lay(water, far, ORDER.water, end, 0)),
     trail && createTrail(art[trail], stretch),
     ...(flowers?.names ?? []).map((name) =>
       createFlowers(random, art[name], flowers, from, last ? end + HILLTOP : end)),
