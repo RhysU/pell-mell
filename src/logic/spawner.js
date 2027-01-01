@@ -5,12 +5,15 @@ import {
   PATIENCE,
   SNAKE_AHEAD_DISTANCE,
   SNAKE_BEHIND_DISTANCE,
+  TOAD_DISTANCE,
 } from './config.js';
 import { clamp } from './geometry.js';
 import { createGrasshopper } from './grasshopper.js';
 import { halfWidthAt, keepInside, stretchAt } from './path.js';
 import { nextRandom } from './random.js';
 import { createSnake } from './snake.js';
+import { createSpider } from './spider.js';
+import { createToad } from './toad.js';
 
 const ENTRANCES = {
   snakeAhead: (world) => createSnake(spotAlong(world, SNAKE_AHEAD_DISTANCE), world.puppy),
@@ -21,6 +24,9 @@ const ENTRANCES = {
   }),
   grasshopper: createGrasshopper,
   grasshopperBehind: (world) => createGrasshopper(world, 1),
+  toad: (world) => createToad(spotAlong(world, TOAD_DISTANCE)),
+  spider: (world) => createSpider(world, 0),
+  spiderBehind: (world) => createSpider(world, Math.PI),
 };
 
 export function stepSpawner(world, elapsed) {

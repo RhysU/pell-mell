@@ -70,7 +70,7 @@ body {
   pointer-events: none;
 }
 
-.eye {
+.alert {
   position: absolute;
   top: 0;
   left: 0;
@@ -95,13 +95,22 @@ body {
   stroke: none;
 }
 
-.pupil {
+.gaze {
   fill: var(--umber);
   stroke: none;
 }
 
 .iris {
   fill: #557a94;
+}
+
+.inner {
+  fill: #d98e9b;
+}
+
+.sound {
+  fill: none;
+  stroke: var(--berry);
 }
 
 /* Center on the puppy, who keeps his place on the screen. */
@@ -132,6 +141,14 @@ body {
   stroke-width: 7;
 }
 
+#custard {
+  background: radial-gradient(circle at 50% 35%, transparent 30%, rgb(93 58 44 / 85%));
+}
+
+#shove {
+  background: radial-gradient(circle at 50% 35%, transparent 30%, rgb(194 90 70 / 70%));
+}
+
 #blanket.left svg {
   transform: scaleX(-1);
 }
@@ -145,8 +162,7 @@ body {
   opacity: 0.5;
 }
 
-#spun,
-#rushed {
+.ring {
   stroke: var(--napkin);
   stroke-dasharray: 1;
 }
@@ -166,7 +182,9 @@ body {
   text-wrap: balance;
 }
 
-#cream p {
+#cream p,
+#custard p,
+#shove p {
   text-shadow: 0 0 6px var(--umber), 0 0 3px var(--umber);
 }
 

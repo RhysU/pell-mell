@@ -2,21 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   FAST_SCALE,
+  CHARGE_SPEED,
   GRACE_TIME,
   HIT_DAMAGE,
+  HOP_TIME,
   LEAP_TIME,
   MAX_HASTE,
   MAX_HEALTH,
   MAX_POKINESS,
-  NUDGE_SPEED,
   POUNCE_TIME,
   PROWL_SPEED,
   RUN_SPEED,
+  SHOVE_SPEED,
   SNAKE_SPEED,
   TICK,
   TICK_RATE,
 } from '../src/logic/config.js';
 import { distanceBetween } from '../src/logic/geometry.js';
+import { LEVELS } from '../src/logic/levels.js';
 import { isOutside, stretchAt } from '../src/logic/path.js';
 import { hypot } from '../src/logic/trig.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -32,7 +35,9 @@ const DETOUR = 2;
 const TOP_SPEEDS = {
   snake: () => SNAKE_SPEED,
   grasshopper: (leaper) => leapSpeed(leaper, LEAP_TIME),
-  sibling: (leaper) => Math.max(PROWL_SPEED, leapSpeed(leaper, POUNCE_TIME)),
+  toad: (leaper) => leapSpeed(leaper, HOP_TIME),
+  spider: () => 0,
+  sibling: (leaper) => Math.max(PROWL_SPEED, CHARGE_SPEED, leapSpeed(leaper, POUNCE_TIME)),
 };
 
 function leapSpeed({ fromX = 0, fromY = 0, landX = 0, landY = 0 }, time) {
@@ -44,9 +49,14 @@ function checkStride(mover, before, topSpeed) {
   assert.ok(distanceBetween(mover, before) <= topSpeed * TICK + SLACK);
 }
 
+// A spider climbs out of sight, then drops elsewhere.
+function isRedropping({ phase, clock }) {
+  return phase === 'drop' && clock === 0;
+}
+
 function checkMoves({ puppy, foes, shots }, before) {
-  checkStride(puppy, before.get(puppy), DETOUR * (RUN_SPEED + NUDGE_SPEED));
-  for (const foe of foes.filter((mover) => before.has(mover))) {
+  checkStride(puppy, before.get(puppy), DETOUR * (RUN_SPEED + SHOVE_SPEED));
+  for (const foe of foes.filter((mover) => before.has(mover) && !isRedropping(mover))) {
     checkStride(foe, before.get(foe), FAST_SCALE * DETOUR * TOP_SPEEDS[foe.kind](foe));
   }
   for (const shot of shots.filter((mover) => before.has(mover))) {
@@ -86,8 +96,10 @@ function play(world, bot) {
   return world;
 }
 
-for (const createBot of [() => runner, () => turret, createDodger, createCompetent]) {
-  test(`the rules hold while the ${createBot().name} plays`, () => {
-    for (const seed of SEEDS) play(createWorld({ seed }), createBot());
-  });
+for (const level of Object.keys(LEVELS).map(Number)) {
+  for (const createBot of [() => runner, () => turret, createDodger, createCompetent]) {
+    test(`the rules hold while the ${createBot().name} plays level ${level}`, () => {
+      for (const seed of SEEDS) play(createWorld({ seed, level }), createBot());
+    });
+  }
 }

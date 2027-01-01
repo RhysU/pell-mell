@@ -9,7 +9,8 @@ import {
   LIVES,
   LULL_TIME,
   MAX_HEALTH,
-  PATCH_TIME,
+  MIRE_SHARE,
+  PATCHES,
   RUN_SPEED,
   SEED_COUNT,
   SLOW_SCALE,
@@ -17,7 +18,7 @@ import {
   TURN_SPEED,
   WALK_SPEED,
 } from '../src/logic/config.js';
-import { lobBerry } from '../src/logic/berries.js';
+import { lob } from '../src/logic/lobs.js';
 import { distanceBetween } from '../src/logic/geometry.js';
 import { goalOf } from '../src/logic/path.js';
 import { stepPuppy } from '../src/logic/puppy.js';
@@ -34,8 +35,8 @@ function fell(world) {
   stepWorld(world, IDLE);
 }
 
-function bossWorld() {
-  const world = createWorld({ seed: 1, boss: true });
+function bossWorld(level = 1) {
+  const world = createWorld({ seed: 1, boss: true, level });
   hushPuppy(world);
   return { world, sibling: world.foes[0], goal: goalOf(world.level) };
 }
@@ -54,16 +55,15 @@ test('a fall costs a life, pauses, and starts the level over', () => {
   assert.deepEqual([world.foes, world.shots], [[], []]);
 });
 
-test('everything holds still after a fall', () => {
+test('nothing moves after a fall', () => {
   const world = createWorld({ seed: 1, boss: true });
   hold(world, { ...FORWARD, turn: 1 }, 5);
   assert.ok(world.foes.length > 0);
   fell(world);
-  const { puppy, foes, shots, barks, berries } = world;
-  assert.equal(puppy.lastFacing, puppy.facing);
-  for (const { x, y, lastX, lastY, height, lastHeight } of [puppy, ...foes, ...shots, ...barks, ...berries]) {
-    assert.deepEqual([lastX, lastY, lastHeight], [x, y, height]);
-  }
+  const places = () => [world.puppy, ...world.foes, ...world.shots, ...world.barks, ...world.lobs].map(({ x, y }) => [x, y]);
+  const before = places();
+  hold(world, FORWARD, LULL_TIME / 2);
+  assert.deepEqual(places(), before);
 });
 
 test('a thumb held on Poky through a fall spends nothing', () => {
@@ -143,26 +143,71 @@ test('felling the boss wins the run', () => {
   assert.deepEqual([world.lives, world.over], [LIVES, true]);
 });
 
-test('the boss brings out every weapon', () => {
-  const world = createWorld({ seed: 1, boss: true, god: true });
-  hushPuppy(world);
-  const seen = new Set();
-  hold(world, IDLE, 40, () => {
-    for (const { kind } of [...world.shots, ...world.berries]) seen.add(kind);
-    seen.add(world.foes[0].phase);
+const WEAPONS = {
+  1: ['blanket', 'cream', 'pounce', 'prowl', 'shot', 'strawberry', 'volley'],
+  2: ['bowl', 'brace', 'charge', 'dollop', 'prowl', 'shot', 'volley'],
+};
+
+for (const [level, weapons] of Object.entries(WEAPONS)) {
+  test(`the boss of level ${level} brings out every weapon`, () => {
+    const world = createWorld({ seed: 1, boss: true, god: true, level: Number(level) });
+    hushPuppy(world);
+    const seen = new Set();
+    hold(world, IDLE, 40, () => {
+      for (const { kind } of [...world.shots, ...world.lobs]) seen.add(kind);
+      seen.add(world.foes[0].phase);
+    });
+    assert.deepEqual([...seen].sort(), weapons);
   });
-  assert.deepEqual([...seen].sort(), ['blanket', 'cream', 'pounce', 'prowl', 'shot', 'strawberry', 'volley']);
+}
+
+test('a shove outlasts a nudge', () => {
+  const { world, sibling, goal } = bossWorld(2);
+  Object.assign(sibling, { x: 0, y: goal + 0.5, facing: Math.PI, phase: 'charge', clock: 0 });
+  hold(world, IDLE, 1);
+  assert.ok(goal - world.puppy.y > 4);
+});
+
+test('a dollop leaves a mire without harm, and a bowl bursts without one', () => {
+  const landed = (kind) => {
+    const world = quietWorld();
+    lob(world, kind, { x: 0, y: 8 }, { x: 0.9, y: 0 });
+    while (world.lobs.length > 0) stepWorld(world, IDLE);
+    return [world.puppy.health, world.patches.map((patch) => patch.kind), world.shots.length > 0];
+  };
+  assert.deepEqual(landed('dollop'), [MAX_HEALTH, ['mire'], false]);
+  assert.deepEqual(landed('bowl'), [MAX_HEALTH - HIT_DAMAGE, [], true]);
+});
+
+test('he crawls in a mire, and turns as freely as ever', () => {
+  const world = quietWorld();
+  movePuppy(world, { x: 0, y: 50 });
+  world.patches.push({ kind: 'mire', x: 0, y: 50, age: 0 });
+  hold(world, { ...FORWARD, turn: 1 }, 0.5);
+  assertClose(world.puppy.speed, MIRE_SHARE * WALK_SPEED);
+  assert.equal(world.puppy.turnRate, TURN_SPEED);
+});
+
+test('a charge shoves him far without harm, and a step aside dodges it', () => {
+  const chargeFrom = (x) => {
+    const { world, sibling, goal } = bossWorld(2);
+    Object.assign(sibling, { x, y: goal + 4, facing: Math.PI, phase: 'charge', clock: 0 });
+    hold(world, IDLE, 1);
+    return { moved: goal - world.puppy.y, health: world.puppy.health };
+  };
+  assert.ok(chargeFrom(0).moved > 4);
+  assert.deepEqual([chargeFrom(0).health, chargeFrom(2).moved], [MAX_HEALTH, 0]);
 });
 
 test('a strawberry hurts where it lands, bursts, and leaves a slick for a while', () => {
   const world = quietWorld();
-  lobBerry(world, { x: 0, y: 8 }, { x: 0, y: 0 });
-  while (world.berries.length > 0) stepWorld(world, IDLE);
+  lob(world, 'strawberry', { x: 0, y: 8 }, { x: 0, y: 0 });
+  while (world.lobs.length > 0) stepWorld(world, IDLE);
   assert.equal(world.puppy.health, MAX_HEALTH - HIT_DAMAGE);
   assert.equal(world.puppy.hurtBy, 'strawberry');
   assert.ok(world.shots.length <= SEED_COUNT);
   assert.equal(world.patches.length, 1);
-  hold(world, IDLE, PATCH_TIME + 0.1);
+  hold(world, IDLE, PATCHES.slick.time + 0.1);
   assert.deepEqual(world.patches, []);
 });
 
@@ -171,7 +216,7 @@ function skidFrom(hindrance = {}) {
   movePuppy(world, { x: 0, y: 50 });
   hold(world, { ...IDLE, forward: 1 }, 0.5);
   Object.assign(world.puppy, { facing: Math.PI / 2, ...hindrance });
-  world.patches.push({ x: world.puppy.x, y: world.puppy.y, age: 0 });
+  world.patches.push({ kind: 'slick', x: world.puppy.x, y: world.puppy.y, age: 0 });
   const { y } = world.puppy;
   stepWorld(world, IDLE);
   return world.puppy.y - y;
@@ -184,7 +229,7 @@ test('a slick carries him the old way, whichever way he turns', () => {
 test('a slick lets a standing puppy set off the way he faces', () => {
   const world = quietWorld();
   movePuppy(world, { x: 0, y: 50 });
-  world.patches.push({ x: 0, y: 50, age: 0 });
+  world.patches.push({ kind: 'slick', x: 0, y: 50, age: 0 });
   world.puppy.facing = Math.PI;
   hold(world, FORWARD, 0.2);
   assert.ok(world.puppy.y < 50);

@@ -86,7 +86,6 @@ export const MAX_HASTE = 9;
 export const IDLE_PER_STEP = 2;
 export const MAX_IDLE = PATIENCE + DAWDLE_TIME * (MAX_HASTE - 1);
 
-export const SIBLING_HEALTH = 25;
 export const SIBLING_RADIUS = 0.55;
 export const SIBLING_REACH_HEIGHT = 0.85;
 export const PROWL_SPEED = 3;
@@ -101,16 +100,19 @@ export const POUNCE_HEIGHT = 3;
 export const CRUMB_COUNT = 12;
 export const CRUMB_SPEED = 3.5;
 
+export const LOB_TIME = 1.3;
+export const LOB_HEIGHT = 4;
+export const LOB_SCATTER = 4;
+export const PATCHES = {
+  slick: { radius: 2, time: 6 },
+  mire: { radius: 2, time: 8 },
+};
+
 export const BERRY_COUNT = 3;
 export const BERRY_GAP = 0.45;
-export const BERRY_TIME = 1.3;
-export const BERRY_HEIGHT = 4;
-export const BERRY_SCATTER = 4;
 export const SPLAT_RADIUS = 1;
 export const SEED_COUNT = 7;
 export const SEED_SPEED = 3;
-export const PATCH_RADIUS = 2;
-export const PATCH_TIME = 6;
 export const SLICK_GRIP = 0.12;
 export const SLICK_TURN_SPEED = 0.5;
 
@@ -124,3 +126,55 @@ export const CREAM_TIME = 1.5;
 export const BLANKET_WINDUP = 0.7;
 export const BLANKET_SPEED = 6;
 export const BLANKET_RADIUS = 0.8;
+
+export const DOLLOPS = 4;
+export const DOLLOP_GAP = 0.3;
+export const MIRE_SHARE = 0.25;
+
+export const BOWLS = 3;
+export const BOWL_GAP = 0.6;
+export const BOWL_COUNT = 12;
+export const BOWL_SPEED = 3;
+
+export const BRACE_TIME = 0.7;
+export const CHARGE_SPEED = 9;
+export const CHARGE_TIME = 1.2;
+export const SHOVE_SPEED = 18;
+export const SHOVE_TIME = 1;
+
+export const TOAD_HEALTH = 2;
+export const TOAD_RADIUS = 0.55;
+export const TOAD_DISTANCE = 17;
+export const TOAD_NEAR_RANGE = 5;
+export const HOP_DISTANCE = 5;
+export const HOP_HEIGHT = 1.5;
+export const HOP_TIME = 0.7;
+export const CROAKS = 2;
+export const CROAK_RANGE = 10;
+export const CROAK_GAP = 1.3;
+export const CROAK_COUNT = 20;
+export const CROAK_SPEED = 3;
+export const CROAK_LIFE = 3;
+export const CROAK_OPENING = 1.1;
+export const CROAK_SWING = 0.7;
+
+export const SPIDER_HEALTH = 2;
+export const SPIDER_RADIUS = 0.5;
+export const SPIDER_REACH_HEIGHT = 1;
+export const DROP_TIME = 1.2;
+export const DROP_HEIGHT = 8;
+export const DROP_NEAR = 6;
+export const DROP_FAR = 8;
+export const DROP_VEER = 0.5;
+export const CLIMB_TIME = 1;
+export const SPITS = 2;
+export const SPIT_GAP = 1.4;
+export const SPIT_COUNT = 3;
+export const SPIT_FAN = 0.9;
+export const SPIT_SPEED = 3.5;
+
+export const WEB_HEALTH = 3;
+export const WEB_RADIUS = 0.3;
+export const WEB_AHEAD = 1.3;
+export const WEB_REACH = 3;
+export const MAX_WEBS = 6;

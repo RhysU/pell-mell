@@ -12,8 +12,10 @@ import { grasshopper } from './grasshopper.js';
 import { chargePokiness, pushPuppy } from './puppy.js';
 import { sibling } from './sibling.js';
 import { snake } from './snake.js';
+import { spider } from './spider.js';
+import { toad } from './toad.js';
 
-const KINDS = { snake, grasshopper, sibling };
+const KINDS = { snake, grasshopper, toad, spider, sibling };
 
 export function stepFoes(world, elapsed) {
   for (const foe of world.foes) {
@@ -43,8 +45,9 @@ export function landBarks(world) {
 export function touchPuppy(world) {
   const foe = world.foes.find((candidate) => touches(candidate, world.puppy, PUPPY_RADIUS));
   if (!foe) return;
-  pushPuppy(world, foe, NUDGE_SPEED);
-  KINDS[foe.kind].bump(foe, world.puppy);
+  // Let a shove run its course.
+  if (world.puppy.shoved === 0) pushPuppy(world, foe, NUDGE_SPEED);
+  KINDS[foe.kind].bump(world, foe);
 }
 
 function touches(foe, spot, radius) {

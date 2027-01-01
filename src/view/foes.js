@@ -1,17 +1,16 @@
 import { Group, Mesh, PlaneGeometry } from 'three';
+import { CROAK_GAP, DROP_HEIGHT } from '../logic/config.js';
 import { createSkin, cutout, wear } from './art.js';
-import { createLanding } from './landing.js';
+import { createLeapers, TILT } from './leapers.js';
 import { createPool } from './pool.js';
-import { createShadow, layFlat, lerp, oval, shadowMaterial } from './shapes.js';
+import { createShadow, layFlat, lerp, shadowMaterial } from './shapes.js';
 import { createSiblings } from './siblings.js';
 
 const SNAKE = {
   scale: 1.05, joints: 16, gap: 0.16, width: 0.46, sway: 0.24, swaySpeed: 9, swayPhase: 0.48, height: 0.12,
 };
 const SNAKE_HEAD = { width: 1, height: 1.2, ahead: 0.25 };
-const HOPPER = { tilt: 0.9, lift: 0.4 };
-const HOPPER_SIZES = { leap: { width: 1.7, height: 1.7 }, rest: { width: 1.4, height: 0.72 } };
-const LANDING_SIZE = 1.8;
+const SWELL_TIME = 0.6;
 const CLUMP = { size: 1.9, lift: 0.6 };
 
 const createSnakes = (art) => {
@@ -59,47 +58,50 @@ const poseSnake = ({ object, figure, clump, head, body }, skins, foe, alpha, cam
   object.position.z = -lerp(foe.lastY, foe.y, alpha);
   figure.rotation.y = -foe.facing;
   clump.visible = foe.hidden;
-  clump.rotation.set(HOPPER.tilt - Math.PI / 2, -cameraFacing, 0);
+  clump.rotation.set(TILT - Math.PI / 2, -cameraFacing, 0);
   bend(body.geometry, foe.age);
   wear(head, skins.head, foe);
   wear(body, skins.body, foe);
 };
 
-const createHoppers = (art) => {
-  const looks = Object.fromEntries(Object.entries(HOPPER_SIZES).map(([phase, { width, height }]) =>
-    [phase, { geometry: new PlaneGeometry(width, height), skin: createSkin(art[`hopper-${phase}`]) }]));
-  const discGeometry = layFlat(oval(0, 0, 1, 1));
-  const pool = createPool(() => {
-    const body = new Mesh();
-    const shadow = createShadow(discGeometry);
-    const landing = createLanding(LANDING_SIZE);
-    const object = new Group().add(shadow, landing.object, body);
-    body.rotation.order = 'YXZ';
-    body.renderOrder = 7;
-    return { object, body, shadow, landing };
-  });
-  const pose = (figure, foe, alpha, cameraFacing) => poseHopper(figure, looks, foe, alpha, cameraFacing);
-  return { ...pool, pose };
-};
+const createHoppers = (art) => createLeapers(art, {
+  looks: {
+    leap: { image: 'hopper-leap', width: 1.7, height: 1.7 },
+    rest: { image: 'hopper-rest', width: 1.4, height: 0.72 },
+  },
+  lookOf: ({ phase }) => phase,
+  landsAfter: 'leap',
+});
 
-const poseHopper = ({ body, shadow, landing }, looks, foe, alpha, cameraFacing) => {
-  const x = lerp(foe.lastX, foe.x, alpha);
-  const y = lerp(foe.lastY, foe.y, alpha);
-  const height = lerp(foe.lastHeight, foe.height, alpha);
-  body.position.set(x, HOPPER.lift + height, -y);
-  // Face the camera, since a flat shape vanishes when seen from behind.
-  body.rotation.set(HOPPER.tilt - Math.PI / 2, -cameraFacing, 0);
-  body.scale.x = Math.sin(foe.facing - cameraFacing) < 0 ? -1 : 1;
-  body.geometry = looks[foe.phase].geometry;
-  wear(body, looks[foe.phase].skin, foe);
-  shadow.position.set(x, shadow.position.y, -y);
-  shadow.scale.setScalar(0.8 / (1 + height * 0.2));
-  landing.object.visible = foe.phase === 'leap';
-  landing.place(foe, x, y);
-};
+// Swell a toad's throat to warn of the croak.
+const createToads = (art) => createLeapers(art, {
+  looks: {
+    hop: { image: 'toad-hop', width: 1.67, height: 1.39 },
+    squat: { image: 'toad-squat', width: 1.58, height: 1.14 },
+    croak: { image: 'toad-croak', width: 1.58, height: 1.14 },
+  },
+  lookOf: ({ phase, clock, calling }) =>
+    (phase === 'squat' && calling && clock > CROAK_GAP - SWELL_TIME ? 'croak' : phase),
+  lift: 0.55,
+});
+
+const createSpiders = (art) => createLeapers(art, {
+  looks: { spider: { image: 'spider', width: 1.55, height: 1.65 } },
+  lookOf: () => 'spider',
+  landsAfter: 'drop',
+  shareOf: (height) => 1 - height / DROP_HEIGHT,
+  lift: 0.75,
+  onSilk: true,
+});
 
 export const createFoes = (art) => {
-  const flocks = { snake: createSnakes(art), grasshopper: createHoppers(art), sibling: createSiblings(art) };
+  const flocks = {
+    snake: createSnakes(art),
+    grasshopper: createHoppers(art),
+    toad: createToads(art),
+    spider: createSpiders(art),
+    sibling: createSiblings(art),
+  };
   const object = new Group().add(...Object.values(flocks).map((flock) => flock.object));
 
   const place = (foes, alpha, cameraFacing) => {

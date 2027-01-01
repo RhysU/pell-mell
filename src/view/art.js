@@ -3,9 +3,12 @@ import { MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader } from
 const NAMES = [
   'bark',
   'board',
+  'bowl',
   'clump',
   'cream',
+  'custard',
   'daisy',
+  'dollop',
   'draped',
   'fence',
   'gold',
@@ -16,8 +19,10 @@ const NAMES = [
   'lush',
   'marigold',
   'meadow',
+  'mire',
   'path',
   'planks',
+  'puddle',
   'puff',
   'puppy-left',
   'puppy-right',
@@ -26,12 +31,19 @@ const NAMES = [
   'road',
   'shortcake',
   'shot',
+  'shover-leap',
+  'shover-stand',
   'sibling-leap',
   'sibling-stand',
   'snake-body',
   'snake-head',
+  'spider',
   'splat',
+  'strand',
   'strawberry',
+  'toad-croak',
+  'toad-hop',
+  'toad-squat',
   'tuft',
   'verge',
   'water',
@@ -40,7 +52,7 @@ const FLASH = 8;
 
 // Pass on this script's version, so a new build misses the cache.
 const { search } = new URL(import.meta.url);
-const addressOf = (name) => new URL(`../../art/${name}.webp${search}`, import.meta.url).href;
+export const addressOf = (name) => new URL(`../../art/${name}.webp${search}`, import.meta.url).href;
 
 const loadTexture = async (loader, name) => {
   const texture = await loader.loadAsync(addressOf(name));
@@ -64,13 +76,14 @@ export const tile = (texture, across, along) => {
 export const cutout = (map, options) =>
   new MeshBasicMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, ...options });
 
-const flashing = (map) => {
-  const material = cutout(map);
+const flashing = (map, options) => {
+  const material = cutout(map, options);
   material.color.setScalar(FLASH);
   return material;
 };
 
-export const createSkin = (texture) => ({ plain: cutout(texture), hurt: flashing(texture) });
+export const createSkin = (texture, options) =>
+  ({ plain: cutout(texture, options), hurt: flashing(texture, options) });
 
 export const wear = (mesh, { plain, hurt }, foe) => {
   mesh.material = foe.hurt > 0 ? hurt : plain;

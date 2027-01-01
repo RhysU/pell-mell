@@ -31,7 +31,8 @@ Give each level about 75 seconds of play and a 30-second boss fight.
 Give level 3 a 45-second boss fight.
 Give the fight with Mother about one minute.
 Fight each level's end boss at the top of the hill to win the dessert.
-Greet a win on Level 1 in the book's words: "As happy as a lark".
+Greet a win on Levels 1 and 2 in the book's words: "As happy as a lark".
+Go on to the next level after a win, with every life back.
 
 | Level | Dessert | Enemies | End boss | Alert |
 | --- | --- | --- | --- | --- |
@@ -95,7 +96,7 @@ Forward progress, kills, and near misses charge it too.
 Give the puppy a continuous damage bar, like Street Fighter 2, that empties in roughly five hits.
 Only shots hurt. Touching an enemy nudges him back without harm.
 Give the player three lives, each shown as his face. Resume at the beginning of the level after losing one, or at the boss once reached.
-Fade away every enemy and shot as the boss arrives.
+Fade away every enemy, shot, and web strand as the boss arrives.
 Refill the damage bar at the boss, with each new life, and at each Mother phase.
 Keep collected hearts and boss checkpoints after losing a life.
 After the last life, restart the current level with three lives.
@@ -160,10 +161,15 @@ The boss is one sibling, a fifth larger than the puppy and armed with strawberry
 ## Level 2
 
 The black spider teaches clearing a way.
-It drops in on silk and leaves web strands that block the path until shot.
+It drops in on silk and strings a web strand between itself and the puppy.
+The strand bars the way and stops barks until shot. On the bridge it spans rail to rail.
+The spider spits a small fan of shots, then climbs away and drops again.
+From behind, its shots fly faster than the puppy runs.
 
 The hop-toad teaches timing and positioning.
-It squats and croaks expanding rings of shots, each with a gap.
+It squats and croaks expanding rings of shots, each with a gap near the puppy.
+Its throat swells before each croak. After two it hops closer.
+From behind, its rings fly faster than the puppy runs.
 
 Change the pattern at each stretch of the path:
 
@@ -173,14 +179,16 @@ Change the pattern at each stretch of the path:
 | Meadow | Hop-toads in numbers, to learn the ring gaps |
 | Road | First spiders, one at a time |
 | Bridge | Web strands across the way |
-| Green grass | Spiders dropping behind |
+| Green grass | Spiders dropping behind, with hop-toads ahead |
 | Hill | Both together |
 
-The boss is one sibling, armed with chocolate custard:
+The boss is one sibling, the size of Level 1's and armed with chocolate custard:
 
-- Spill custard puddles that mire the puppy. He turns freely but crawls.
+- Lob custard that lands as wide puddles and mires the puppy. He turns freely but crawls.
+  Show custard about his legs, a ring that empties as the puddle dries, and a few words.
 - Lob custard bowls that burst into rings of shots.
 - Shove the puppy. Introduce the shove here.
+  Crouch first, then charge in a straight line, so he can step aside. A shove throws him far without harm.
 
 ## Level 3
 

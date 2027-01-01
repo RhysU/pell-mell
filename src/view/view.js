@@ -1,6 +1,7 @@
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { distanceBetween, turnBetween } from '../logic/geometry.js';
-import { createBerries } from './berries.js';
+import { patchUnder } from '../logic/hindrance.js';
+import { createLobs } from './lobs.js';
 import { createFoes } from './foes.js';
 import { createGround } from './ground.js';
 import { createHorizon } from './horizon.js';
@@ -10,6 +11,7 @@ import { createPuffs } from './puffs.js';
 import { createPuppy } from './puppy.js';
 import { lerp } from './shapes.js';
 import { createShots } from './shots.js';
+import { createWebs } from './webs.js';
 
 const MAX_PIXEL_RATIO = 2;
 const HAZE = 0xc3cf95;
@@ -34,7 +36,8 @@ export const createView = (canvas, art, level) => {
   const prints = createPrints(level);
   const puppy = createPuppy(art);
   const foes = createFoes(art);
-  const berries = createBerries(art);
+  const lobs = createLobs(art);
+  const webs = createWebs(art);
   const shots = createShots(art);
   const puffs = createPuffs(art);
   const leaving = createLeaving(art);
@@ -51,7 +54,8 @@ export const createView = (canvas, art, level) => {
     prints.object,
     puppy.object,
     foes.object,
-    berries.object,
+    lobs.object,
+    webs.object,
     shots.object,
     puffs.object,
     leaving.object,
@@ -78,9 +82,10 @@ export const createView = (canvas, art, level) => {
     ground.follow(pose.y);
     horizon.follow(pose);
     prints.follow(pose.y);
-    puppy.place(pose, world.puppy);
+    puppy.place(pose, world.puppy, patchUnder(world, 'mire'));
     foes.place(world.foes, alpha, pose.facing);
-    berries.place(world, alpha, camera);
+    lobs.place(world, alpha, camera);
+    webs.place(world.webs, pose.facing);
     shots.place(world, drift, alpha, camera);
     puffs.place(world.puffs, camera);
     leaving.place(world.leaving, camera, pose.facing);
