@@ -33,6 +33,7 @@ export function createWorld({ seed, god = false, level = 1, lives = LIVES, boss 
     over: false,
     god,
     puffs: [],
+    felled: 0,
     seed,
     still: false,
   };

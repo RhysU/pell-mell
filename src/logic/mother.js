@@ -17,6 +17,8 @@ import {
   LOOM_SPEED,
   LOOM_SWING,
   LOWER_TIME,
+  LUNGE_DEPTH,
+  LUNGE_RATE,
   PUPPY_RADIUS,
   READ_TIME,
   RETREAT_SPEED,
@@ -37,7 +39,7 @@ import { nextRandom } from './random.js';
 import { fireRing } from './shots.js';
 import { sin } from './trig.js';
 
-const ACTS = { guard: () => {}, dangle, yank };
+const ACTS = { guard, away, dangle, yank };
 const FLIGHT = { time: LOB_TIME, near: FLING_NEAR, far: FLING_FAR };
 
 // Each heart he holds begins the next phase.
@@ -52,10 +54,15 @@ export function phaseOf({ level: { phases }, mother: { hearts } }) {
   return phases[Math.min(hearts, phases.length - 1)];
 }
 
+// Take her scoldings in turn, one for each heart he wins.
+export function scoldingOf({ level: { scoldings }, mother: { hearts } }) {
+  return scoldings[Math.max(0, hearts - 1) % scoldings.length];
+}
+
 // Begin a phase, or begin it again after a fall.
 export function rouseMother(world) {
   const { mother } = world;
-  Object.assign(mother, { flingClock: FIRST_FLING_TIME, dropClock: FIRST_FLING_TIME });
+  Object.assign(mother, { flingClock: FIRST_FLING_TIME, dropClock: FIRST_FLING_TIME, withdrawn: false });
   guardWith(mother, phaseOf(world).health);
 }
 
@@ -73,14 +80,33 @@ export function stepMother(world, elapsed) {
   if (!puppy.blanketed) pelt(world, elapsed);
 }
 
-// Pace along the fence across his aim, and grow with each phase.
+// Slip behind the fence once in each phase, and leave him to what she flung.
+function guard(world) {
+  const { mother, felled } = world;
+  if (mother.withdrawn || mother.health > mother.fullHealth / 2) return;
+  Object.assign(mother, { act: 'away', clock: 0, withdrawn: true, owed: felled + phaseOf(world).fells });
+}
+
+// Come back once he fells enough.
+function away({ mother, felled }) {
+  if (felled >= mother.owed) Object.assign(mother, { act: 'guard', clock: 0, snatched: false });
+}
+
+// Prowl unevenly across his aim, lunge at him and draw back, and grow with each phase.
 function loom(world, elapsed) {
   const { mother, puppy } = world;
   rememberLoom(mother);
   mother.pace += elapsed;
-  const x = puppy.x + sin(mother.pace * LOOM_RATE) * LOOM_SWING;
-  mother.x = approach(mother.x, x, LOOM_SPEED * elapsed);
-  mother.reach = approach(mother.reach, phaseOf(world).reach, SHADOW_GROWTH * elapsed);
+  const sway = 0.65 * sin(mother.pace * LOOM_RATE) + 0.35 * sin(mother.pace * LOOM_RATE * 2.3);
+  mother.x = approach(mother.x, puppy.x + sway * LOOM_SWING, LOOM_SPEED * elapsed);
+  mother.reach = approach(mother.reach, reachOf(world), SHADOW_GROWTH * elapsed);
+}
+
+// Lunge only on guard. Hold still to dangle the heart.
+function reachOf({ level, mother }) {
+  if (mother.act === 'away') return FENCE_LINE;
+  const lunge = mother.act === 'guard' ? sin(mother.pace * LUNGE_RATE) * LUNGE_DEPTH : 0;
+  return phaseOf({ level, mother }).reach + lunge;
 }
 
 function rememberLoom(mother) {
@@ -168,16 +194,22 @@ export function isHeartCaught({ mother: { act, clock, heart }, puppy }) {
   return act === 'dangle' && clock >= LOWER_TIME && distanceBetween(heart, puppy) <= HEART_RADIUS + PUPPY_RADIUS;
 }
 
+// Hold only as many monsters as he still owes her while she is away.
+function roomFor({ mother, felled, level }) {
+  const { maxFoes } = phaseOf({ mother, level });
+  return mother.act === 'away' ? mother.owed - felled : maxFoes;
+}
+
 // Fling monsters over the fence, and drop blankets or bowls from above.
 function pelt(world, elapsed) {
   const { mother, foes, lobs } = world;
-  const { flung, flingGap, maxFoes, dropped, dropGap } = phaseOf(world);
+  const { flung, flingGap, dropped, dropGap } = phaseOf(world);
   mother.flingClock -= elapsed;
-  mother.dropClock -= elapsed;
+  if (mother.act !== 'away') mother.dropClock -= elapsed;
   if (mother.flingClock <= 0) {
     mother.flingClock += flingGap;
     const incoming = lobs.filter(({ kind }) => flung.includes(kind));
-    if (foes.length + incoming.length < maxFoes) fling(world, flung);
+    if (foes.length + incoming.length < roomFor(world)) fling(world, flung);
   }
   if (dropped && mother.dropClock <= 0) {
     mother.dropClock += dropGap;

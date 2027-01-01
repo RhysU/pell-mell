@@ -63,7 +63,9 @@ function hurtFoe(foe) {
 }
 
 // Reward no kills to a puppy who dawdles.
-function bury({ puffs, puppy, idle }, { x, y }) {
+function bury(world, { x, y }) {
+  const { puffs, puppy, idle } = world;
+  world.felled += 1;
   puffs.push({ x, y, age: 0 });
   if (idle <= PATIENCE) chargePokiness(puppy, KILL_CHARGE);
 }

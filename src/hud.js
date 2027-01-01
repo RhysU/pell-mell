@@ -1,6 +1,6 @@
 import { CREAM_TIME, DANGLE_TIME, MAX_HEALTH, MAX_POKINESS, PATCHES, SHOVE_TIME } from './logic/config.js';
 import { patchUnder } from './logic/hindrance.js';
-import { isTeasing, phaseOf } from './logic/mother.js';
+import { isTeasing, phaseOf, scoldingOf } from './logic/mother.js';
 import { goalOf, stretchAt } from './logic/path.js';
 import { lettersOf } from './logic/puppy.js';
 
@@ -47,7 +47,7 @@ const ordealOf = (world) => {
 
 // Show what is left of her shadow, then of the time to catch the heart.
 const ordealShareOf = ({ act, health, fullHealth, clock }) => {
-  if (act === 'guard') return health / fullHealth;
+  if (act === 'guard' || act === 'away') return health / fullHealth;
   return act === 'dangle' ? 1 - clock / DANGLE_TIME : 0;
 };
 
@@ -100,7 +100,7 @@ const bannerOf = ({ lull, won, lives }) => {
 // Coax him to try Poky, until he first does in each life.
 const isCoaxing = ({ puppy, lull, over }) => !puppy.poked && lettersOf(puppy) > 0 && lull <= 0 && !over;
 
-export const createHud = ({ sense, dessert, phases, scolding, siblings = ['mother'] }, lives) => {
+export const createHud = ({ sense, dessert, phases, siblings = ['mother'] }, lives) => {
   const controls = element('controls');
   const health = element('health');
   const lost = element('lost');
@@ -121,7 +121,6 @@ export const createHud = ({ sense, dessert, phases, scolding, siblings = ['mothe
     if (!senses.some((name) => icon.classList.contains(name))) icon.remove();
   }
   love.hidden = !phases;
-  if (scolding) element('shove').querySelector('p').textContent = scolding;
   element('mire').querySelector('p').textContent = MIRES[dessert];
   const edgeAlerts = Array.from({ length: EDGE_ALERTS }, () => headAlert.cloneNode(true));
   headAlert.id = 'notice';
@@ -161,6 +160,7 @@ export const createHud = ({ sense, dessert, phases, scolding, siblings = ['mothe
     for (const icon of document.querySelectorAll('.sense')) {
       icon.toggleAttribute('hidden', !icon.classList.contains(current));
     }
+    element('shove').querySelector('p').textContent = scoldingOf(world);
     document.body.classList.toggle('silent', world.won);
   };
 

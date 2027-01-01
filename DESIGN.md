@@ -308,10 +308,13 @@ Drop blankets and bowls from straight above, marked too. Hold off as he spins fr
 In the first phase, she dangles the heart, then yanks it away.
 Grow her shadow and make her taunts crueler with each phase.
 After each heart, tumble him back to where he began, so he cannot camp on her shadow.
-Say "So you're the little puppies!" as he flies. Then hold still, so he can read her new sign.
+Say "So you're the little puppies!" or "What? Good little puppies?" as he flies, in turn. Then hold still, so he can read her new sign.
 
 He must shoot her shadow before she will dangle the heart.
-Aim for the head. She paces along the fence across his aim, and each bark pales the shadow.
+Aim for the head. She prowls unevenly along the fence, lunges at him, and draws back. Each bark pales the shadow.
+Sway her ears as she prowls, and flick them as a bark lands.
+Halfway through each phase, slip her behind the fence and leave him to her monsters.
+Bring her back once he fells any one, two, or three of them, one more each phase.
 Show what is left of it in the top bar, then the time left to catch the heart.
 Name the bar in the book's words: "Greatly displeased", then "Without a single bite" while a heart hangs.
 Call "Come have some!" with the first heart alone, since she always snatches it. Gloat "All gone!" after each snatch.

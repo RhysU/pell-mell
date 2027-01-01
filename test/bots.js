@@ -125,7 +125,7 @@ function costOf({ level, puppy, atBoss, mother }, { turn, forward }, { dangers, 
   const facing = puppy.facing + turn * TURN_SPEED * AIM_AT;
   cost += Math.abs(turnBetween(facing, bearing)) * (aim || 1);
   if (heart) cost += distanceBetween(spot, heart) * HEART_PULL;
-  else if (aim && mother) cost += Math.max(0, distanceBetween(spot, headOf(mother)) - BARK_NEAR);
+  else if (aim && mother && mother.act !== 'away') cost += Math.max(0, distanceBetween(spot, headOf(mother)) - BARK_NEAR);
   return atBoss ? cost : cost - (spot.y - puppy.y) + strayFrom(level, spot);
 }
 
@@ -168,6 +168,7 @@ function targetsOf({ puppy, foes, mother }) {
   const barring = foes.filter(isBarring);
   if (barring.length > 0) return barring;
   if (!mother) return foes.filter((foe) => isWorthAiming(foe, puppy));
+  if (mother.act === 'away') return foes;
   const close = foes.filter((foe) => distanceBetween(foe, puppy) < THREAT_RANGE);
   return close.length > 0 ? close : [headOf(mother)];
 }
