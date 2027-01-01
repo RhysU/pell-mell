@@ -134,6 +134,13 @@ const createTrail = (texture, { start, length }) => {
   });
 };
 
+// Hide ground behind its own crest. Then clear the depth, so it hides nothing else.
+const hideBehindItself = (mesh) => {
+  Object.assign(mesh.material, { depthTest: true, depthWrite: true });
+  mesh.onAfterRender = (renderer) => renderer.clearDepth();
+  return mesh;
+};
+
 const createStretch = (art, level, random, stretch) => {
   const { path, sides, water, trail, flowers, trees } = LOOKS[stretch.look];
   const last = stretch === level.stretches.at(-1);
@@ -146,7 +153,9 @@ const createStretch = (art, level, random, stretch) => {
   });
   const pathEnd = last ? end : end + FADE;
   return [
-    sides && lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE, COLUMNS),
+    sides && hideBehindItself(
+      lay(sides, far, ORDER.sides, last ? end + OPEN_REACH + REACH : end, FADE, COLUMNS),
+    ),
     path && (water ? lay(path, width, ORDER.planks, end, 0) : lay(path, width, ORDER.path, pathEnd, FADE)),
     water && keepLevel(lay(water, far, ORDER.water, end, 0)),
     trail && createTrail(art[trail], stretch),
