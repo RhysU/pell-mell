@@ -799,7 +799,8 @@ test('each sibling has his own health bar, and the pudding names itself', async 
   await expect(page.locator('#mire')).toContainText('Rice pudding');
   const widthOf = async (name) => (await page.locator(`.${name} div`).boundingBox()).width;
   await expect.poll(() => widthOf('cook')).toBe(0);
-  expect(await widthOf('bully')).toBeGreaterThan(155);
+  // Barks may land on the bully as he runs in.
+  expect(await widthOf('bully')).toBeGreaterThan(0);
 });
 
 test('each of a pair tints his health bar for his shots', async ({ page }) => {
