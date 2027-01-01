@@ -25,6 +25,7 @@ Open on the final sign from the book:
 > No desserts ever unless puppies never dig holes under this fence again!
 
 Stand it in the open scene, and glow the forward arrow.
+Letter "Pell-Mell" across the top, with "Level 1 of 3" just below. Call Mother "Final boss".
 Start on the first press of any control, and count that press.
 Crawl in under the fence while the camera circles him, past his face and back behind.
 Repeat the crawl on a retry.
@@ -361,6 +362,7 @@ Build a no-install web game that loads straight from GitHub:
 - Host on GitHub Pages from the public repository.
 - Render a perspective view with WebGL and flat sprites. Keep a copy of three.js in the repository.
 - Letter everything in Grandstander, kept in the repository under its open license.
+- Show the build ID and frame rate in the lower left as a faint monospace overlay, such as "a3763e7 vibing at 60 fps".
 - Use no build step. Serve plain HTML and JavaScript modules as committed, but for a build ID stamped on publishing.
 - Support current Android Chrome. Test on a Samsung Galaxy S25.
 - Describe levels as data. Share one path and one engine among them.
