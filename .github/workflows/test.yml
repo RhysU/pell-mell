@@ -9,7 +9,30 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+
+  bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        level: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run bots 100 ${{ matrix.level }}
+
+  smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,16 +42,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: npm run bots
-      - run: npm run bots 100 2
-      - run: npm run bots 100 3
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
 
   publish:
     if: github.event_name == 'push'
-    needs: test
+    needs: [unit, bots, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
