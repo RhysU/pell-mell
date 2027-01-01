@@ -238,7 +238,7 @@ export const SNAP_SPEED = 4.5;
 
 // Mother stands beyond the fence, and only her shadow crosses it.
 export const FENCE_LINE = -3.6;
-export const SHADOW_RADIUS = 2.4;
+export const SHADOW_RADIUS = 1.3;
 export const SHADOW_GROWTH = 5;
 export const LOOM_SPEED = 4;
 export const LOOM_RATE = 0.8;

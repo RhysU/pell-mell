@@ -78,8 +78,8 @@ const LEVEL_FOUR = {
     {
       sign: 'No dessert.',
       sense: 'sight',
-      reach: 4.5,
-      health: 16,
+      reach: 1.5,
+      health: 12,
       flung: ['snake', 'snake', 'grasshopper'],
       flingGap: 1.6,
       maxFoes: 4,
@@ -90,8 +90,8 @@ const LEVEL_FOUR = {
     {
       sign: 'Straight to bed.',
       sense: 'hearing',
-      reach: 6,
-      health: 26,
+      reach: 2.5,
+      health: 20,
       flung: ['toad', 'toad', 'spider'],
       flingGap: 1.6,
       maxFoes: 4,
@@ -103,8 +103,8 @@ const LEVEL_FOUR = {
     {
       sign: 'What a pity you’re so poky.',
       sense: 'smell',
-      reach: 7.5,
-      health: 36,
+      reach: 3.5,
+      health: 27,
       flung: ['caterpillar', 'lizard'],
       flingGap: 1.5,
       maxFoes: 5,
