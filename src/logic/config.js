@@ -283,8 +283,9 @@ export const HURL_TIME = 1.3;
 export const READ_TIME = 0.9;
 
 // End in silence. Count from the last heart.
-export const RETREAT_TIME = 1;
-export const RETREAT_SPEED = 2.2;
-export const FAREWELL_TIME = 5;
-export const TUCK_TIME = 6.5;
-export const ENDING_TIME = 9.5;
+export const RETREAT_TIME = 0.4;
+export const RETREAT_SPEED = 3.2;
+export const CIRCLE_TIME = 2;
+export const TUCK_TIME = 7.8;
+export const TUCKED_TIME = 9.2;
+export const ENDING_TIME = 12;

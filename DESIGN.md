@@ -329,9 +329,11 @@ Often, he must take damage to recharge Pokiness, then slow her enough to reach i
 Tumble him back after the last heart too, then end in silence:
 
 1. Every shot vanishes.
-2. Her shadow slowly pulls back behind the fence without a word.
-3. One last sign goes up: DEAR ME!
-4. The puppy curls under his patchwork quilt beside an empty dessert bowl, still feeling sorry for himself.
+2. One last sign goes up at once: DEAR ME.
+3. Her shadow pulls back behind the fence without a word.
+4. The camera closes in and circles him twice.
+5. His patchwork quilt comes up over him, beside an empty dessert bowl. He still feels sorry for himself.
+6. The camera draws back a little. Add no hearts and no fanfare.
 
 He got her love, and she still left.
 
