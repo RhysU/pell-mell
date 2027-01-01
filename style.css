@@ -277,15 +277,9 @@ body {
   inset: 0;
 }
 
-/* Fit the taunt on one line. */
-.boss #stretch {
-  font-size: min(14px, 3.75vw);
-  white-space: nowrap;
-}
-
 /* Let the divider fall between two words of the taunt. */
 .boss .track + .track ~ #stretch {
-  left: 12px;
+  right: 16px;
 }
 
 #love {
