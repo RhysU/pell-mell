@@ -1,6 +1,5 @@
 import { createCaterpillar } from './caterpillar.js';
 import {
-  BLANKET_RADIUS,
   BOWL_COUNT,
   BOWL_SPEED,
   DROP_HEIGHT,
@@ -8,7 +7,6 @@ import {
   LOB_HEIGHT,
   LOB_TIME,
   PATCHES,
-  PUPPY_RADIUS,
   SANCTUARY_RADIUS,
   SEED_COUNT,
   SEED_SPEED,
@@ -16,7 +14,6 @@ import {
 } from './config.js';
 import { angleTo, distanceBetween, placeAt, rememberPlace, spotToward } from './geometry.js';
 import { landGrasshopper } from './grasshopper.js';
-import { blanketPuppy } from './hindrance.js';
 import { followArc, startLeap } from './leap.js';
 import { createLizard } from './lizard.js';
 import { dessertSpot } from './path.js';
@@ -26,13 +23,12 @@ import { createSnake } from './snake.js';
 import { landSpider } from './spider.js';
 import { createToad } from './toad.js';
 
-// Each lob lands as a patch, a ring of shots, both, a foe, or a cover. Only a ring hurts.
+// Each lob lands as a patch, a ring of shots, both, or a foe. Only a ring hurts.
 const KINDS = {
   strawberry: { patch: 'slick', ring: { count: SEED_COUNT, speed: SEED_SPEED } },
   dollop: { patch: 'mire' },
   bowl: { ring: { count: BOWL_COUNT, speed: BOWL_SPEED } },
   empty: { ring: { count: EMPTY_COUNT, speed: BOWL_SPEED } },
-  blanket: { covers: true },
   snake: { hatch: createSnake },
   grasshopper: { hatch: landGrasshopper },
   toad: { hatch: createToad },
@@ -89,11 +85,10 @@ export function dryPatches(world, elapsed) {
 
 function splat(world, thrown) {
   const { x, y, kind } = thrown;
-  const { patch, ring, hatch, covers } = KINDS[kind];
+  const { patch, ring, hatch } = KINDS[kind];
   if (patch && !isCrowded(world, thrown, patch)) world.patches.push({ kind: patch, x, y, age: 0 });
   if (ring) burst(world, thrown, ring);
   if (hatch) world.foes.push(hatch(world, { x, y }));
-  if (covers && distanceBetween(thrown, world.puppy) <= BLANKET_RADIUS + PUPPY_RADIUS) blanketPuppy(world);
 }
 
 // Keep slicks apart. Mires may overlap.

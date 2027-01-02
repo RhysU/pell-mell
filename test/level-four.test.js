@@ -24,7 +24,7 @@ import {
   YANK_TIME,
 } from '../src/logic/config.js';
 import { distanceBetween, launch } from '../src/logic/geometry.js';
-import { dropLob, lob } from '../src/logic/lobs.js';
+import { lob } from '../src/logic/lobs.js';
 import { headOf, phaseOf, scoldingOf } from '../src/logic/mother.js';
 import { goalOf } from '../src/logic/path.js';
 import { createWorld, stepWorld } from '../src/logic/world.js';
@@ -194,18 +194,34 @@ test('she flings no more than the yard may hold', () => {
   assert.equal(most, maxFoes);
 });
 
-test('she drops blankets right over him, and bowls all around him', () => {
-  const dropsIn = (hearts) => {
+test('she drops bowls all around him', () => {
+  const world = calmWorld({ god: true });
+  Object.assign(world.mother, { hearts: 2, dropClock: 0 });
+  movePuppy(world, FAR);
+  const bowls = [...thrownOver(world, 4).keys()];
+  const distances = bowls.map(({ landX, landY }) => distanceBetween({ x: landX, y: landY }, FAR));
+  assert.ok(bowls.every(({ kind }) => kind === 'empty'));
+  assert.ok(distances.every((distance) => distance <= DROP_SCATTER + 1e-9));
+  assert.ok(distances.some((distance) => distance > DROP_SCATTER / 2));
+});
+
+test('she throws a blanket from the fence, and it covers him only if he stays', () => {
+  const blanketedAt = (x) => {
     const world = calmWorld({ god: true });
-    Object.assign(world.mother, { hearts, dropClock: 0 });
+    Object.assign(world.mother, { hearts: 1, dropClock: 0 });
     movePuppy(world, FAR);
-    const drops = [...thrownOver(world, 4).keys()];
-    return drops.map(({ kind, landX, landY }) => ({ kind, distance: distanceBetween({ x: landX, y: landY }, FAR) }));
+    stepWorld(world, IDLE);
+    const [{ kind, from, life }] = world.shots;
+    assert.deepEqual([kind, from], ['blanket', 'mother']);
+    world.mother.dropClock = 1e6;
+    movePuppy(world, { ...FAR, x });
+    let covered = false;
+    hold(world, IDLE, life + TICK, () => { covered ||= world.puppy.blanketed; });
+    assert.deepEqual(world.shots, []);
+    return covered;
   };
-  assert.deepEqual(dropsIn(1), [{ kind: 'blanket', distance: 0 }]);
-  const bowls = dropsIn(2);
-  assert.ok(bowls.every(({ kind, distance }) => kind === 'empty' && distance <= DROP_SCATTER.empty + 1e-9));
-  assert.ok(bowls.some(({ distance }) => distance > DROP_SCATTER.empty / 2));
+  assert.equal(blanketedAt(0), true);
+  assert.equal(blanketedAt(60), false);
 });
 
 test('the heart swings both ways behind her shadow, and beats out a ring of shots per gap', () => {
@@ -342,18 +358,6 @@ test('each thing she flings lands as itself', () => {
     assert.deepEqual(world.foes.map((foe) => foe.kind), [kind]);
     assert.equal(Boolean(world.foes[0].web), kind === 'spider');
   }
-});
-
-test('a dropped blanket covers him only if he stays', () => {
-  const blanketedAt = (x) => {
-    const world = calmWorld();
-    dropLob(world, 'blanket', world.puppy);
-    movePuppy(world, { x, y: world.puppy.y });
-    hold(world, IDLE, LOB_TIME + TICK);
-    return world.puppy.blanketed;
-  };
-  assert.equal(blanketedAt(0), true);
-  assert.equal(blanketedAt(3), false);
 });
 
 test('she holds her fire while he spins free', () => {
