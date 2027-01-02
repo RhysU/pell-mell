@@ -270,7 +270,8 @@ export const FIRST_FLING_TIME = 1;
 export const FLING_NEAR = 5;
 export const FLING_FAR = 9;
 export const DROP_HEIGHT = 12;
-export const DROP_SCATTER = { blanket: 0, empty: 5 };
+export const DROP_SCATTER = 5;
+export const QUILT_SPEED = 9;
 export const EMPTY_COUNT = 7;
 
 export const HEART_RADIUS = 0.6;

@@ -15,7 +15,6 @@ const LOOKS = {
   dollop: { image: 'dollop', size: SQUARE },
   bowl: { image: 'bowl', size: SQUARE },
   empty: { image: 'empty', size: [1.3, 1.1] },
-  blanket: { image: 'quilt', size: [1.6, 1.6] },
   snake: { image: 'snake-coil', size: [1.5, 1.3] },
   grasshopper: { image: 'hopper-leap', size: [1.5, 1.5] },
   toad: { image: 'toad-hop', size: [1.5, 1.25] },

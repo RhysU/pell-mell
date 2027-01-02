@@ -142,12 +142,12 @@ function sprayCream(world, sibling) {
 }
 
 // Throw it like a boomerang: one full circle out through him, and back to the thrower.
-function throwBlanket(world, sibling) {
+export function throwBlanket(world, thrower, _, speed = BLANKET_SPEED) {
   const { random, puppy } = world;
   const side = pickSide(random);
-  const radius = distanceBetween(sibling, puppy) / (2 * sin(BLANKET_BOW));
-  const turning = BLANKET_SPEED / radius;
-  fireShot(world, sibling, angleTo(sibling, puppy) - side * BLANKET_BOW, {
-    speed: BLANKET_SPEED, kind: 'blanket', bend: side * turning, life: (2 * Math.PI) / turning,
+  const radius = distanceBetween(thrower, puppy) / (2 * sin(BLANKET_BOW));
+  const turning = speed / radius;
+  fireShot(world, thrower, angleTo(thrower, puppy) - side * BLANKET_BOW, {
+    speed, kind: 'blanket', bend: side * turning, life: (2 * Math.PI) / turning,
   });
 }

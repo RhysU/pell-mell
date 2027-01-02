@@ -1,3 +1,4 @@
+import { throwBlanket } from './arms.js';
 import {
   BEAT_GAP,
   BEAT_SPEED,
@@ -20,6 +21,7 @@ import {
   LUNGE_DEPTH,
   LUNGE_RATE,
   PUPPY_RADIUS,
+  QUILT_SPEED,
   READ_TIME,
   RETREAT_SPEED,
   RETREAT_TIME,
@@ -40,6 +42,7 @@ import { fireRing } from './shots.js';
 import { sin } from './trig.js';
 
 const ACTS = { guard, away, dangle, yank };
+const DROPS = { blanket: throwQuilt, empty: dropEmpty };
 const FLIGHT = { time: LOB_TIME, near: FLING_NEAR, far: FLING_FAR };
 
 // Each heart he holds begins the next phase.
@@ -199,7 +202,7 @@ function roomFor(world) {
   return mother.act === 'away' ? mother.owed - felled : phaseOf(world).maxFoes;
 }
 
-// Fling monsters over the fence, and drop blankets or bowls from above.
+// Fling monsters over the fence, and send blankets or bowls after them.
 function pelt(world, elapsed) {
   const { mother, foes, lobs } = world;
   const { flung, flingGap, dropped, dropGap } = phaseOf(world);
@@ -212,7 +215,7 @@ function pelt(world, elapsed) {
   }
   if (dropped && mother.dropClock <= 0) {
     mother.dropClock += dropGap;
-    drop(world, dropped);
+    DROPS[dropped](world);
   }
 }
 
@@ -223,10 +226,16 @@ function fling(world, flung) {
   lob(world, kind, { x: mother.x, y: FENCE_LINE }, spot);
 }
 
-function drop(world, kind) {
+// Throw it as the siblings do, but faster, since it has farther to go.
+function throwQuilt(world) {
+  throwBlanket(world, { kind: 'mother', x: world.mother.x, y: FENCE_LINE }, 0, QUILT_SPEED);
+}
+
+// Drop one from straight above, somewhere around him.
+function dropEmpty(world) {
   const { random, puppy } = world;
-  const distance = nextRandom(random) * DROP_SCATTER[kind];
-  dropLob(world, kind, spotToward(puppy, nextRandom(random) * 2 * Math.PI, distance));
+  const distance = nextRandom(random) * DROP_SCATTER;
+  dropLob(world, 'empty', spotToward(puppy, nextRandom(random) * 2 * Math.PI, distance));
 }
 
 export function isLoved({ level, mother }) {

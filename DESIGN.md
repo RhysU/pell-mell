@@ -303,11 +303,12 @@ Recall a level in each phase, with one attack, one taunt, and that level's alert
 | Phase | Attack | Sign |
 | --- | --- | --- |
 | 1 | Snakes and grasshoppers flung in | NO DESSERTS EVER |
-| 2 | Spiders and hop-toads, with blankets dropping like a bedtime order | STRAIGHT TO BED. |
+| 2 | Spiders and hop-toads, with blankets thrown like a bedtime order | STRAIGHT TO BED. |
 | 3 | Caterpillars and lizards under a rain of empty bowls | WHAT A PITY YOU'RE SO POKY! |
 
 Fling each monster over the fence in an arc, and mark where it will land. It then acts as it did in its level.
-Drop blankets and bowls from straight above, marked too. Hold off as he spins free of a blanket.
+Drop bowls from straight above, marked too.
+Throw blankets over the fence like the siblings' boomerang, out through him and back. Hold off as he spins free of one.
 In the first phase, she dangles the heart, then yanks it away.
 Grow her shadow and make her taunts crueler with each phase.
 After each heart, tumble him back to where he began, so he cannot camp on her shadow.

@@ -1,5 +1,5 @@
-import { DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Mesh, PlaneGeometry } from 'three';
-import { BLANKET_RADIUS } from '../logic/config.js';
+import { DoubleSide, DynamicDrawUsage, Group, InstancedMesh, MathUtils, Mesh, PlaneGeometry } from 'three';
+import { BLANKET_RADIUS, FENCE_LINE, TICK } from '../logic/config.js';
 import { lerp } from '../logic/geometry.js';
 import { cutout } from './art.js';
 import { createPool } from './pool.js';
@@ -11,7 +11,10 @@ const SIZES = { pellet: 0.49, bark: 0.44, cream: 0.8 };
 // Color each pellet for how it moves.
 const PELLETS = { blue: ['ring', 'spiral', 'bristle'], orange: ['stream', 'fan'], pink: ['chase'] };
 const FLICKER_TICKS = 5;
-const BLANKET = { height: 0.7, tilt: 0.5, spin: 6 };
+const BLANKET = { height: 0.8, tilt: 0.85, spin: 6, folds: 8 };
+const RIPPLE = { depth: 0.2, across: 4, along: 2.5, rate: 11 };
+// Lift a blanket clear of the fence as it crosses.
+const CLEAR = { height: 2, near: 1, far: 6 };
 
 const createLayer = (geometry, material, capacity) => {
   const mesh = new InstancedMesh(geometry, material, capacity);
@@ -86,8 +89,9 @@ const createSwarm = (textures, size, shadowSize) => {
   return { object: group, place };
 };
 
+// Ripple the cloth as it spins.
 const createBlankets = (texture) => {
-  const geometry = layFlat(new PlaneGeometry(2 * BLANKET_RADIUS, 2 * BLANKET_RADIUS));
+  const geometry = layFlat(new PlaneGeometry(2 * BLANKET_RADIUS, 2 * BLANKET_RADIUS, BLANKET.folds, BLANKET.folds));
   const material = cutout(texture, { side: DoubleSide });
   const pool = createPool(() => {
     const mesh = new Mesh(geometry, material);
@@ -95,11 +99,24 @@ const createBlankets = (texture) => {
     mesh.renderOrder = 8;
     return { object: mesh };
   });
-  const place = (shots, alpha) => pool.show(shots, ({ object }, shot) => {
+  const cloth = geometry.getAttribute('position');
+  const ripple = (clock) => {
+    for (let i = 0; i < cloth.count; i += 1) {
+      const phase = cloth.getX(i) * RIPPLE.across + cloth.getZ(i) * RIPPLE.along - clock * RIPPLE.rate;
+      cloth.setY(i, Math.sin(phase) * RIPPLE.depth);
+    }
+    cloth.needsUpdate = true;
+  };
+  const pose = ({ object }, shot, alpha) => {
     const { x, y } = spotOf(shot, alpha);
-    object.position.set(x, BLANKET.height, -y);
+    const clearance = 1 - MathUtils.smoothstep(Math.abs(y - FENCE_LINE), CLEAR.near, CLEAR.far);
+    object.position.set(x, BLANKET.height + CLEAR.height * clearance, -y);
     object.rotation.y = shot.life * BLANKET.spin;
-  });
+  };
+  const place = (shots, alpha, tick) => {
+    if (shots.length > 0) ripple(tick * TICK);
+    pool.show(shots, (figure, shot) => pose(figure, shot, alpha));
+  };
   return { object: pool.object, place };
 };
 
@@ -116,7 +133,7 @@ export const createShots = ({ bark, cream, quilt, ...art }) => {
     const ofKind = (...names) => shots.filter(({ kind }) => names.includes(kind));
     for (const { kinds, swarm } of pellets) swarm.place(ofKind(...kinds), alpha, camera, tick);
     creams.place(ofKind('cream'), alpha, camera);
-    blankets.place(ofKind('blanket'), alpha);
+    blankets.place(ofKind('blanket'), alpha, tick);
     barks.place(fired, alpha, camera);
   };
 
